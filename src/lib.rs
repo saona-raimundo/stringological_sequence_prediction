@@ -53,12 +53,15 @@
 #![warn(missing_docs)]
 
 pub mod bwt;
+pub mod exact;
 pub mod lz77;
 pub mod lzp;
+pub mod p3;
 pub mod predictor;
 pub mod rle;
 pub mod rng;
 pub mod seq;
+pub mod tp;
 
 pub use predictor::{Predictor, RunStats, run};
 

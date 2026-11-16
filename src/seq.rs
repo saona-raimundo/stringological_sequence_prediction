@@ -260,6 +260,210 @@ pub fn random_repetitive(sigma: u32, seed: u64, n: usize) -> Vec<Symbol> {
     out
 }
 
+// ---------------------------------------------------------------------------
+// Automata reading the digits of the position
+// ---------------------------------------------------------------------------
+
+/// A deterministic finite automaton with output (DFAO) over the digits
+/// `0..k`, started in state 0.
+///
+/// Feeding it the base-`k` digits of a position defines a sequence; the
+/// number of states of the automaton bounds the *automaticity* of that
+/// sequence (Kosoy 2026b, Definition 3.1), in the direction in which the
+/// digits are read.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Dfao {
+    /// The base: the number of digits.
+    pub k: u32,
+    /// `delta[q][i]`: the state reached from state `q` on the digit `i`.
+    pub delta: Vec<Vec<u32>>,
+    /// `tau[q]`: the symbol output in state `q`.
+    pub tau: Vec<Symbol>,
+}
+
+impl Dfao {
+    /// The number of states.
+    pub fn states(&self) -> usize {
+        self.tau.len()
+    }
+
+    /// The symbol at position `t` when the `depth` lowest base-`k` digits of
+    /// `t` are read **least significant first** (right to left), i.e.
+    /// `M((⟨t⟩_k^depth)^R)` in the notation of the paper.
+    pub fn eval_lsd(&self, mut t: u64, depth: u32) -> Symbol {
+        let k = u64::from(self.k);
+        let mut q = 0usize;
+        for _ in 0..depth {
+            q = self.delta[q][(t % k) as usize] as usize;
+            t /= k;
+        }
+        self.tau[q]
+    }
+
+    /// The symbol at position `t` when the `depth` lowest base-`k` digits of
+    /// `t` are read **most significant first** (left to right).
+    pub fn eval_msd(&self, t: u64, depth: u32) -> Symbol {
+        let k = u64::from(self.k);
+        let mut q = 0usize;
+        for j in (0..depth).rev() {
+            q = self.delta[q][((t / k.pow(j)) % k) as usize] as usize;
+        }
+        self.tau[q]
+    }
+
+    /// A uniformly random automaton with the given number of states over the
+    /// digits `0..k`, with outputs in `0..sigma`.
+    pub fn random(k: u32, states: u32, sigma: u32, rng: &mut SplitMix64) -> Self {
+        let delta = (0..states).map(|_| (0..k).map(|_| rng.below(u64::from(states)) as u32).collect()).collect();
+        let tau = (0..states).map(|_| rng.below(u64::from(sigma)) as Symbol).collect();
+        Dfao { k, delta, tau }
+    }
+
+    /// The sum of the base-`k` digits modulo `modulus` (`modulus` states).
+    /// For `k = modulus = 2` this is the Thue-Morse sequence.
+    pub fn digit_sum(k: u32, modulus: u32) -> Self {
+        let delta = (0..modulus).map(|q| (0..k).map(|i| (q + i) % modulus).collect()).collect();
+        Dfao { k, delta, tau: (0..modulus).collect() }
+    }
+
+    /// The period-doubling sequence, least significant digit first: count
+    /// the trailing ones of `t` modulo 2 (4 states).
+    pub fn period_doubling() -> Self {
+        // 0, 1: an even / odd number of ones so far; 2, 3: decided.
+        Dfao { k: 2, delta: vec![vec![2, 1], vec![3, 0], vec![2, 2], vec![3, 3]], tau: vec![0, 1, 0, 1] }
+    }
+
+    /// The Rudin-Shapiro sequence, least significant digit first: the state
+    /// is the last digit and the parity of the number of `11` so far
+    /// (4 states).
+    pub fn rudin_shapiro() -> Self {
+        // state = 2 * last digit + parity
+        Dfao { k: 2, delta: vec![vec![0, 2], vec![1, 3], vec![0, 3], vec![1, 2]], tau: vec![0, 1, 0, 1] }
+    }
+
+    /// The regular paperfolding sequence, least significant digit first:
+    /// skip the trailing ones of `t` and the zero after them; the next digit
+    /// decides (4 states).
+    pub fn paperfolding() -> Self {
+        // 0: in the trailing ones; 1: just after them; 2, 3: decided 0 / 1.
+        Dfao { k: 2, delta: vec![vec![1, 0], vec![3, 2], vec![2, 2], vec![3, 3]], tau: vec![1, 1, 0, 1] }
+    }
+
+    /// The Cantor word: 1 iff the base-3 expansion contains the digit 1
+    /// (2 states, in either reading direction).
+    pub fn cantor() -> Self {
+        Dfao { k: 3, delta: vec![vec![0, 1, 0], vec![1, 1, 1]], tau: vec![0, 1] }
+    }
+}
+
+/// An exact layered zipline program (Kosoy 2026c, Definitions 5 and 9).
+///
+/// The vertices are arranged in layers; all vertices of layer `j` have
+/// `arities[j]` children, which are vertices of layer `j + 1` or, in the last
+/// layer, symbols. The value of a vertex is the *zip* (round-robin
+/// interleaving) of the values of its children. Equivalently (Lemma 18),
+/// the symbol at position `t` is found like in an automaton reading the
+/// digits of `t` least significant first, in the mixed-radix system whose
+/// radices are the arities -- with a different transition table per layer.
+///
+/// The *width* -- the largest number of vertices in a layer -- bounds the
+/// layered zipline complexity `LZLC_R` of every prefix of the value, for
+/// every `R` that contains the arities.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LayeredZlp {
+    /// The arity of each layer.
+    pub arities: Vec<u64>,
+    /// `children[j][v][i]`: the `i`-th child of the vertex `v` of layer `j`:
+    /// a vertex of layer `j + 1`, or a symbol if `j` is the last layer. The
+    /// root is the vertex 0 of layer 0.
+    pub children: Vec<Vec<Vec<u32>>>,
+}
+
+impl LayeredZlp {
+    /// The length of the value: the product of the arities.
+    pub fn len(&self) -> u64 {
+        self.arities.iter().product()
+    }
+
+    /// Whether the value is empty (it never is).
+    pub fn is_empty(&self) -> bool {
+        false
+    }
+
+    /// The width: the largest number of vertices in a layer.
+    pub fn width(&self) -> usize {
+        self.children.iter().map(Vec::len).max().unwrap_or(0)
+    }
+
+    /// The symbol at position `t` of the value, by descending along the
+    /// mixed-radix digits of `t` (Kosoy 2026c, Lemma 18).
+    pub fn at(&self, mut t: u64) -> Symbol {
+        let mut v = 0usize;
+        for (j, &r) in self.arities.iter().enumerate() {
+            v = self.children[j][v][(t % r) as usize] as usize;
+            t /= r;
+        }
+        v as Symbol
+    }
+
+    /// A random program with the given arity profile, at most `width`
+    /// vertices per layer, and symbols in `0..sigma`.
+    pub fn random(arities: &[u64], width: u32, sigma: u32, rng: &mut SplitMix64) -> Self {
+        assert!(!arities.is_empty() && width >= 1 && sigma >= 1);
+        // Layer 0 is the root alone.
+        let sizes: Vec<u64> =
+            (0..arities.len()).map(|j| if j == 0 { 1 } else { 1 + rng.below(u64::from(width)) }).collect();
+        let children = (0..arities.len())
+            .map(|j| {
+                let targets = if j + 1 < arities.len() { sizes[j + 1] } else { u64::from(sigma) };
+                (0..sizes[j]).map(|_| (0..arities[j]).map(|_| rng.below(targets) as u32).collect()).collect()
+            })
+            .collect();
+        LayeredZlp { arities: arities.to_vec(), children }
+    }
+
+    /// The program that an automaton reading `depth` base-`k` digits least
+    /// significant first amounts to: all arities equal to `k`.
+    pub fn from_dfao(automaton: &Dfao, depth: u32) -> Self {
+        let states = automaton.states();
+        let children = (0..depth)
+            .map(|j| {
+                // Layer 0 is the initial state alone.
+                let layer = if j == 0 { 1 } else { states };
+                (0..layer)
+                    .map(|q| {
+                        automaton.delta[q]
+                            .iter()
+                            .map(|&to| if j + 1 < depth { to } else { automaton.tau[to as usize] })
+                            .collect()
+                    })
+                    .collect()
+            })
+            .collect();
+        LayeredZlp { arities: vec![u64::from(automaton.k); depth as usize], children }
+    }
+}
+
+/// The word `v_n` of length `4^n` of Kosoy 2026b, Example D.1: the symbol at
+/// `t > 0` is the binary digit of `t` that sits `n` places above its lowest
+/// 1 (the top digit, if that falls outside of the `2n` digits); `v_n[0] = 0`.
+///
+/// An automaton reading the digits least significant first needs `O(n)`
+/// states for it; one reading them most significant first needs `Ω(2^n)`.
+pub fn example_d1_rtl(n: u32) -> impl Fn(u64) -> Symbol {
+    move |t| if t == 0 { 0 } else { ((t >> (t.trailing_zeros() + n).min(2 * n - 1)) & 1) as Symbol }
+}
+
+/// The word `u_n` of length `4^n` of Kosoy 2026b, Example D.1, the mirror
+/// image of [`example_d1_rtl`]: the digit `n` places below the highest 1 of
+/// `t` (the lowest digit, if that falls outside); `u_n[0] = 0`.
+///
+/// Easy for an automaton reading most significant digit first (`O(n)`
+/// states), hard in the other direction (`Ω(2^n)`).
+pub fn example_d1_ltr(n: u32) -> impl Fn(u64) -> Symbol {
+    move |t| if t == 0 { 0 } else { ((t >> t.ilog2().saturating_sub(n)) & 1) as Symbol }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -351,6 +555,86 @@ mod tests {
             let direct = ((t + 2) as f64 * theta).floor() - ((t + 1) as f64 * theta).floor();
             assert_eq!(s.at(t), direct as Symbol);
         }
+    }
+
+    #[test]
+    fn automata_compute_the_closed_forms() {
+        // Least significant digit first, with any amount of padding.
+        for depth in [17, 18, 25] {
+            for t in 0..(1u64 << 16) {
+                assert_eq!(Dfao::digit_sum(2, 2).eval_lsd(t, depth), thue_morse(t));
+                assert_eq!(Dfao::period_doubling().eval_lsd(t, depth), period_doubling(t));
+                assert_eq!(Dfao::rudin_shapiro().eval_lsd(t, depth), rudin_shapiro(t));
+            }
+        }
+        // The paperfolding automaton needs two digits beyond the trailing ones.
+        for t in 0..(1u64 << 16) {
+            assert_eq!(Dfao::paperfolding().eval_lsd(t, 18), paperfolding(t));
+        }
+        let cantor = fixed_point(&[&[0, 1, 0], &[1, 1, 1]], 0, 3usize.pow(8));
+        for (t, &c) in cantor.iter().enumerate() {
+            assert_eq!(Dfao::cantor().eval_lsd(t as u64, 8), c);
+            assert_eq!(Dfao::cantor().eval_msd(t as u64, 8), c);
+        }
+        // Digit sums do not depend on the reading direction.
+        let d = Dfao::digit_sum(5, 3);
+        for t in 0..5u64.pow(5) {
+            assert_eq!(d.eval_lsd(t, 5), d.eval_msd(t, 5));
+            assert_eq!(d.eval_lsd(t, 5), (0..5).map(|j| (t / 5u64.pow(j) % 5) as u32).sum::<u32>() % 3);
+        }
+    }
+
+    #[test]
+    fn layered_programs_are_zips() {
+        // The value of a vertex is the round-robin interleaving of the
+        // values of its children (Kosoy 2026b, Equation (8)).
+        fn value(h: &LayeredZlp, layer: usize, vertex: usize) -> Vec<Symbol> {
+            let kids = &h.children[layer][vertex];
+            if layer + 1 == h.arities.len() {
+                return kids.clone();
+            }
+            let parts: Vec<Vec<Symbol>> = kids.iter().map(|&c| value(h, layer + 1, c as usize)).collect();
+            let r = parts.len();
+            (0..r * parts[0].len()).map(|i| parts[i % r][i / r]).collect()
+        }
+        let mut rng = SplitMix64::new(3);
+        for arities in [vec![2u64, 3, 2], vec![3, 3, 2, 2], vec![2, 2, 2, 2, 2], vec![5, 2, 3], vec![4]] {
+            for _ in 0..20 {
+                let h = LayeredZlp::random(&arities, 4, 3, &mut rng);
+                assert!(h.width() <= 4);
+                let direct = value(&h, 0, 0);
+                assert_eq!(direct.len() as u64, h.len());
+                assert_eq!(take(|t| h.at(t), direct.len()), direct);
+            }
+        }
+        // An automaton is the special case of equal arities.
+        for automaton in [Dfao::digit_sum(2, 2), Dfao::rudin_shapiro(), Dfao::cantor(), Dfao::digit_sum(5, 3)] {
+            let depth = 6;
+            let h = LayeredZlp::from_dfao(&automaton, depth);
+            assert!(h.width() <= automaton.states());
+            for t in 0..h.len() {
+                assert_eq!(h.at(t), automaton.eval_lsd(t, depth));
+            }
+        }
+    }
+
+    #[test]
+    fn example_d1_words() {
+        // n = 2, 16 symbols, straight from the definition with ⟨t⟩ written
+        // most significant digit first over 2n = 4 digits.
+        let n = 2u32;
+        let digits = |t: u64| -> Vec<u64> { (0..2 * n).rev().map(|j| (t >> j) & 1).collect() };
+        for t in 1..16u64 {
+            let w = digits(t);
+            let leftmost = w.iter().position(|&b| b == 1).unwrap();
+            let rightmost = w.iter().rposition(|&b| b == 1).unwrap();
+            let u = w[(leftmost + n as usize).min(2 * n as usize - 1)];
+            let v = w[rightmost.saturating_sub(n as usize)];
+            assert_eq!(u64::from(example_d1_ltr(n)(t)), u, "u at {t}");
+            assert_eq!(u64::from(example_d1_rtl(n)(t)), v, "v at {t}");
+        }
+        assert_eq!(example_d1_ltr(n)(0), 0);
+        assert_eq!(example_d1_rtl(n)(0), 0);
     }
 
     #[test]

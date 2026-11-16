@@ -8,6 +8,7 @@
 //! ```text
 //! cargo run --release --example mutation_testing            # a fast subset of the tests
 //! cargo run --release --example mutation_testing -- --full  # the whole suite, about an hour
+//! cargo run --release --example mutation_testing -- --only tp   # only the mutants of one file
 //! ```
 //!
 //! The mutants are tied to the exact text of the sources: when a pattern no
@@ -24,14 +25,15 @@ const BTREE: &str = "src/rle/btree.rs";
 const RLBWT: &str = "src/lzp/rlbwt.rs";
 const REFERENCE: &str = "src/lzp/reference.rs";
 const LZ77: &str = "src/lz77.rs";
+const TP: &str = "src/tp.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
 const TIMEOUT_QUICK: u64 = 240;
 const TIMEOUT_FULL: u64 = 900;
 
-/// The fast subset: all unit tests, the structure tests, and the exhaustive
-/// short-word tests of both predictors.
+/// The fast subset: all unit tests, the structure tests, the exhaustive
+/// short-word tests of the Lempel-Ziv predictors, and the TP tests.
 const QUICK: &[&str] = &[
     "--lib",
     "--test",
@@ -40,6 +42,8 @@ const QUICK: &[&str] = &[
     "lzp_equivalence",
     "--test",
     "lzm",
+    "--test",
+    "tp",
     "--",
     "tests::",
     "uniformly",
@@ -50,6 +54,10 @@ const QUICK: &[&str] = &[
     "every_ternary",
     "every_short_word",
     "majority_respecting_on_every",
+    "random_automata",
+    "classic_automatic",
+    "example_d1",
+    "arbitrary_structured",
 ];
 
 /// A deliberate bug: in `file`, the text `from` (which must occur exactly
@@ -191,6 +199,77 @@ fn mutants() -> Vec<Mutant> {
             "self.state.rle().candidate(a, b - 1).or(self.last)",
             "self.state.rle().candidate(0, b - 1).or(self.last)",
         ),
+        // --- Tabular Plurality ---
+        m(
+            "TP Diverge: the digit is dropped",
+            TP,
+            "best = best.min(self.k * below + i as u64);",
+            "best = best.min(self.k * below);",
+        ),
+        m("TP Diverge: wrong base case", TP, "{ INF } else { 0 }", "{ INF } else { 1 }"),
+        m(
+            "TP Predict: the walk stops one depth early",
+            TP,
+            "while m + 1 < depth && self.levels[m + 1].states[p1] == n % self.pow[m + 1] {",
+            "while m + 2 < depth && self.levels[m + 1].states[p1] == n % self.pow[m + 1] {",
+        ),
+        m(
+            "TP Predict: the current residue is counted",
+            TP,
+            "if self.pow[m] * i as u64 + qh < residue {",
+            "if self.pow[m] * i as u64 + qh <= residue {",
+        ),
+        m(
+            "TP Predict: candidates must agree one row too far",
+            TP,
+            ".filter(|&pt| tables[m + 1][p1 * size + pt] >= row)",
+            ".filter(|&pt| tables[m + 1][p1 * size + pt] > row)",
+        ),
+        m("TP Predict: ties go to the largest state", TP, "if c.1 > winner.1 {", "if c.1 >= winner.1 {"),
+        m("TP Preprocess: the digit 0 does not keep the state", TP, "            delta[p * k] = p as u32;\n", ""),
+        m(
+            "TP Update: repair even when the residue is a state",
+            TP,
+            "if q1 == n % self.pow[m + 1] || self.eval(self.pow[m + 1] * row + q1) == a {",
+            "if self.eval(self.pow[m + 1] * row + q1) == a {",
+        ),
+        m(
+            "TP Update: reroute must agree one row too far",
+            TP,
+            "if tables[m + 1][pt * size + p1] >= row\n",
+            "if tables[m + 1][pt * size + p1] > row\n",
+        ),
+        m(
+            "TP Update: reroute ignores the new symbol",
+            TP,
+            "                    && self.eval(self.pow[m + 1] * row + qt) == a\n",
+            "",
+        ),
+        m(
+            "TP Update: a new state does not inherit transitions",
+            TP,
+            "let inherited = self.levels[m + 1].delta[p1 * k..(p1 + 1) * k].to_vec();",
+            "let inherited = vec![0u32; k];",
+        ),
+        m("TP Update: a new state gets the old output", TP, "self.tau.push(a);", "self.tau.push(self.tau[p1]);"),
+        m(
+            "TP: stale divergence tables after a change",
+            TP,
+            "            if changed {\n                self.diverge_calls += 1;\n                self.div = self.diverge();\n            } else {\n                self.div = tables;\n            }",
+            "            let _ = changed;\n            self.div = tables;",
+        ),
+        m(
+            "TP: stale divergence tables after a new depth",
+            TP,
+            "let tables = if self.cached && !grew {",
+            "let tables = if self.cached {",
+        ),
+        m(
+            "TP Eval: the digits are read from the wrong end",
+            TP,
+            "let digit = ((t / self.pow[m]) % self.k) as usize;",
+            "let digit = ((t / self.pow[self.depth() - 1 - m]) % self.k) as usize;",
+        ),
         // --- the oracles: a bug in one must be caught by the others ---
         m(
             "oracle: the current phrase votes for itself",
@@ -288,7 +367,11 @@ fn main() -> io::Result<()> {
         }
     }
 
-    let mutants = mutants();
+    let only = std::env::args().skip_while(|a| a != "--only").nth(1);
+    let mutants: Vec<Mutant> = mutants()
+        .into_iter()
+        .filter(|m| only.as_deref().is_none_or(|o| m.file.contains(o) || m.name.contains(o)))
+        .collect();
     let mut not_killed = Vec::new();
     for (k, mutant) in mutants.iter().enumerate() {
         let path = work.join(mutant.file);
