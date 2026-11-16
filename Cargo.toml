@@ -1,0 +1,23 @@
+[package]
+name = "strpred"
+version = "0.1.0"
+edition = "2024"
+description = "Stringological sequence prediction: online predictors with provable mistake bounds for highly repetitive sequences"
+publish = false
+
+# No dependencies, on purpose: the whole crate is safe Rust on top of `std`,
+# and `unsafe` is rejected at compile time in every target of the package.
+[dependencies]
+
+[lints.rust]
+unsafe_code = "forbid"
+
+# The test-suite is dominated by long differential runs; optimise it, but keep
+# debug assertions (and overflow checks) switched on.
+[profile.test]
+opt-level = 2
+debug-assertions = true
+overflow-checks = true
+
+[profile.release]
+debug = false
