@@ -1,4 +1,13 @@
-# Results: Lempel-Ziv prediction on noiseless sequences
+# Results on noiseless sequences
+
+Everything below was produced on one core of a cloud VM (rustc 1.97, release
+profile) by running each predictor online from an empty state: guess the next
+symbol, see it, update.
+
+1. [Lempel-Ziv prediction: LZP and LZM](#lempel-ziv-prediction-lzp-and-lzm)
+2. [Prediction from the digits of the position: TP and P³](#prediction-from-the-digits-of-the-position-tp-and-p)
+
+## Lempel-Ziv prediction: LZP and LZM
 
 Output of
 
@@ -106,3 +115,201 @@ Each sequence is fed symbol by symbol to a fresh `RlbwtLzp` and a fresh
 
 z: number of LZ77 phrases, checked against an independent suffix-automaton factorization up to n = 10^7 (beyond that, marked *, it is the predictors' own count).
 The mistake bound z(log₂n+1) was asserted at every row, for both predictors.
+
+## Prediction from the digits of the position: TP and P³
+
+Output of
+
+```text
+cargo run --release --bin digits_report
+```
+
+2 min 34 s in total. The program asserts every bound it prints.
+
+### Which predictor handles what
+
+Mistakes on the first `n` symbols; `z` is the number of LZ77 phrases. TP(k) is
+Tabular Plurality in base `k`; P³ is run over the arities {2, 3}.
+
+`stopped at t (p% wrong)`: after `t` symbols TP held more than 200 states for
+one digit, which proves that no automaton with 200 states computes that prefix
+in that base (Kosoy II, Lemma A.8: the states are pairwise distinguishable
+residues); until then it had mispredicted `p`% of the symbols.
+
+| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 |
+| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 |
+| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 |
+| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 |
+| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 |
+| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 |
+| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 |
+| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 |
+| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 |
+| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 |
+| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 |
+
+The sequences:
+
+* **period 7** — `0110210` repeated.
+* **Fibonacci** — the Sturmian word of slope `1/φ²`.
+* **Thue-Morse**, **Rudin-Shapiro** — parity of the number of `1`, resp. of
+  `11`, in the binary expansion of the position.
+* **Cantor** — 1 iff the ternary expansion of the position contains a 1.
+* **digit sum base 6, mod 2** — parity of the sum of the base-6 digits.
+* **Example D.1** (Kosoy II) — `v_8[t]` is the binary digit of `t` 8 places
+  above its lowest 1: an automaton with 20 states reading the digits from the
+  least significant end computes it, while one reading from the other end
+  needs `Ω(2⁸)` states. `u_8` is the same with the two ends exchanged.
+* **random automaton** — 8 states, base 2, digits read least significant
+  first, random transitions and outputs.
+* **mixed radix** — a random layered zipline program with 6 vertices per
+  layer: an automaton over the number system whose successive radices are
+  2, 3, 2, 3, ... or an irregular sequence of 2s and 3s, with a different
+  random transition table at every digit. Leading zeros leave the state
+  unchanged, so the sequence does not degenerate on its prefixes.
+* **random bits** — the control; 4 096 symbols are enough to see that no
+  predictor does better than chance.
+
+### Mixed radices: eight random programs of each kind
+
+The two mixed-radix rows of the table above for the seeds 0 to 7 (seed 0 is
+the one shown there): 6 vertices per layer, the first 65 536 symbols. The
+radices are listed from the least significant digit.
+
+| radices | seed | z | LZP | TP(6) | P³({2,3}) |
+|---|--:|--:|--:|--:|--:|
+| 2323232323232 | 0 | 329 | 1464 | 149 | 239 |
+| 2323232323232 | 1 | 275 | 1209 | 152 | 233 |
+| 2323232323232 | 2 | 283 | 1183 | 145 | 221 |
+| 2323232323232 | 3 | 326 | 1518 | 150 | 225 |
+| 2323232323232 | 4 | 304 | 1311 | 148 | 254 |
+| 2323232323232 | 5 | 245 | 1079 | 152 | 211 |
+| 2323232323232 | 6 | 285 | 1260 | 146 | 240 |
+| 2323232323232 | 7 | 281 | 1272 | 136 | 232 |
+| 3223222323233 | 0 | 340 | 1493 | 797 | 242 |
+| 333223332323 | 1 | 245 | 1003 | 611 | 234 |
+| 333322332322 | 2 | 244 | 1063 | 749 | 314 |
+| 233223232333 | 3 | 188 | 734 | 121 | 234 |
+| 233223322333 | 4 | 315 | 1401 | 144 | 264 |
+| 23222233232232 | 5 | 235 | 922 | 944 | 261 |
+| 32223322232223 | 6 | 353 | 1567 | 389 | 262 |
+| 22332222222333 | 7 | 229 | 976 | 1071 | 245 |
+
+P³ makes between 211 and 314 mistakes whatever the order of the radices. TP
+in base 6 makes 136 to 152 when the radices alternate, so that every power
+of 6 is a partial product of the radices. In the irregular programs it makes
+121 and 144 where the powers of 6 up to 6⁵ still are partial products (seeds
+3 and 4), and 389 to 1 071 elsewhere.
+
+### TP on sequences that are automatic in its base
+
+One run of `Tp::new(k)` per sequence; a row is its state after `n` symbols.
+
+* **s** — number of states of the generating automaton (digits read least
+  significant first): an upper bound on the right-to-left automaticity of
+  every prefix.
+* **bound** — `(M + 1) + M (3 k s log₂(k s) + s)` with `M = ⌈log_k n⌉`: the
+  mistake bound of Kosoy II, Theorem 3.4, with the constants of its proof.
+* **most states at a depth** — the largest number of states TP holds for one
+  digit; at most `s` by Lemma A.8.
+* **state (bits)** — size of TP's state under the encoding of Kosoy II,
+  §A.3.4.
+* **ns/symbol** — one prediction plus one update, averaged over the prefix.
+
+| sequence | k | s | n | mistakes | bound | most states at a depth | state (bits) | ns/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 2 | 2 | 10^3 | 20 | 271 | 2 | 309 | 294 |
+| Thue-Morse | 2 | 2 | 10^4 | 28 | 379 | 2 | 541 | 353 |
+| Thue-Morse | 2 | 2 | 10^5 | 34 | 460 | 2 | 759 | 452 |
+| Thue-Morse | 2 | 2 | 10^6 | 40 | 541 | 2 | 1011 | 513 |
+| Thue-Morse | 2 | 2 | 10^7 | 48 | 649 | 2 | 1403 | 581 |
+| Rudin-Shapiro | 2 | 4 | 10^3 | 37 | 771 | 4 | 563 | 376 |
+| Rudin-Shapiro | 2 | 4 | 10^4 | 53 | 1079 | 4 | 981 | 432 |
+| Rudin-Shapiro | 2 | 4 | 10^5 | 70 | 1310 | 4 | 1454 | 501 |
+| Rudin-Shapiro | 2 | 4 | 10^6 | 87 | 1541 | 4 | 1955 | 615 |
+| Rudin-Shapiro | 2 | 4 | 10^7 | 103 | 1849 | 4 | 2673 | 619 |
+| paperfolding | 2 | 4 | 10^3 | 19 | 771 | 4 | 565 | 331 |
+| paperfolding | 2 | 4 | 10^4 | 26 | 1079 | 4 | 983 | 376 |
+| paperfolding | 2 | 4 | 10^5 | 33 | 1310 | 4 | 1456 | 445 |
+| paperfolding | 2 | 4 | 10^6 | 39 | 1541 | 4 | 1957 | 532 |
+| paperfolding | 2 | 4 | 10^7 | 46 | 1849 | 4 | 2675 | 617 |
+| Cantor | 3 | 2 | 10^3 | 13 | 348 | 2 | 241 | 212 |
+| Cantor | 3 | 2 | 10^4 | 17 | 447 | 2 | 383 | 233 |
+| Cantor | 3 | 2 | 10^5 | 21 | 546 | 2 | 532 | 408 |
+| Cantor | 3 | 2 | 10^6 | 25 | 645 | 2 | 705 | 353 |
+| Cantor | 3 | 2 | 10^7 | 30 | 744 | 2 | 937 | 361 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^3 | 133 | 3886 | 7 | 739 | 301 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^4 | 195 | 5182 | 7 | 1150 | 213 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^5 | 257 | 6477 | 7 | 1579 | 216 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^6 | 319 | 7772 | 7 | 2050 | 229 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^7 | 381 | 9067 | 7 | 2617 | 271 |
+| random automaton, 20 states | 2 | 20 | 10^3 | 103 | 6597 | 16 | 1379 | 525 |
+| random automaton, 20 states | 2 | 20 | 10^4 | 199 | 9236 | 16 | 2955 | 471 |
+| random automaton, 20 states | 2 | 20 | 10^5 | 303 | 11215 | 16 | 4731 | 498 |
+| random automaton, 20 states | 2 | 20 | 10^6 | 404 | 13194 | 16 | 6799 | 572 |
+| random automaton, 20 states | 2 | 20 | 10^7 | 493 | 15832 | 16 | 9587 | 665 |
+| random automaton, 12 states | 3 | 12 | 10^3 | 125 | 4000 | 12 | 1168 | 504 |
+| random automaton, 12 states | 3 | 12 | 10^4 | 209 | 5143 | 12 | 2129 | 360 |
+| random automaton, 12 states | 3 | 12 | 10^5 | 281 | 6286 | 12 | 3012 | 411 |
+| random automaton, 12 states | 3 | 12 | 10^6 | 371 | 7429 | 12 | 4229 | 441 |
+| random automaton, 12 states | 3 | 12 | 10^7 | 436 | 8571 | 12 | 5512 | 480 |
+
+### P³ on sequences of small layered zipline complexity
+
+One run of `P3::new(R)` per sequence, from capacity 1; a row is its state
+after `n` symbols.
+
+* **s** — an upper bound on the layered zipline complexity over `R` of every
+  prefix: the width of the generating program, or, for a `k`-automatic
+  sequence, the number of states of the automaton times `k / 2` when `k` is a
+  product of two or more arities (Kosoy III, Corollary 15) and times 1 when
+  `k ∈ R` (Proposition 14).
+* **bound** — the mistake bound of Lemma 57 for the observed number of
+  restarts. Its constants are large: it exceeds `n` in most rows.
+* **restarts**, **capacity** — P³ starts with room for one state per
+  modulus. Tables that outgrow the capacity are deleted; when none is left the
+  capacity is doubled and P³ restarts on the rest of the input. Lemma 44: the
+  capacity stays below `4 (s + σ)`.
+* **scales** — the number of moduli for which P³ currently holds a table.
+* **most states at a scale** — the largest table so far.
+* **ns/symbol** — one prediction plus one update, averaged over the prefix.
+  The first rows include the calibration of the weights at every doubling of
+  the time index.
+
+| sequence | R | s | n | mistakes | bound | restarts | capacity | 4(s+σ) | scales | most states at a scale | ns/symbol |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | {2,3} | 2 | 10^3 | 46 | 108018 | 2 | 4 | 16 | 16 | 4 | 17031 |
+| Thue-Morse | {2,3} | 2 | 10^4 | 60 | 190410 | 2 | 4 | 16 | 22 | 4 | 6733 |
+| Thue-Morse | {2,3} | 2 | 10^5 | 74 | 278793 | 2 | 4 | 16 | 23 | 4 | 5732 |
+| Thue-Morse | {2,3} | 2 | 10^6 | 86 | 383971 | 2 | 4 | 16 | 26 | 4 | 6799 |
+| Cantor | {2,3} | 2 | 10^3 | 21 | 108018 | 2 | 4 | 16 | 25 | 4 | 28679 |
+| Cantor | {2,3} | 2 | 10^4 | 31 | 190410 | 2 | 4 | 16 | 31 | 4 | 12108 |
+| Cantor | {2,3} | 2 | 10^5 | 41 | 278793 | 2 | 4 | 16 | 37 | 4 | 11635 |
+| Cantor | {2,3} | 2 | 10^6 | 56 | 383971 | 2 | 4 | 16 | 45 | 4 | 14000 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^3 | 32 | 108018 | 2 | 4 | 32 | 22 | 4 | 26521 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^4 | 43 | 190410 | 2 | 4 | 32 | 24 | 4 | 11865 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^5 | 52 | 278793 | 2 | 4 | 32 | 28 | 4 | 9472 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^6 | 60 | 383971 | 2 | 4 | 32 | 32 | 4 | 10525 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^3 | 63 | 508545 | 3 | 8 | 96 | 22 | 8 | 33404 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^4 | 82 | 882687 | 3 | 8 | 96 | 25 | 8 | 12309 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^5 | 100 | 1279141 | 3 | 8 | 96 | 28 | 8 | 10143 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^6 | 118 | 1748762 | 3 | 8 | 96 | 31 | 8 | 11174 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^3 | 89 | 293476 | 3 | 8 | 24 | 16 | 7 | 25258 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^4 | 117 | 517330 | 3 | 8 | 24 | 19 | 8 | 6858 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^5 | 158 | 757464 | 3 | 8 | 24 | 18 | 8 | 4777 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^6 | 192 | 1043226 | 3 | 8 | 24 | 24 | 8 | 5439 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^3 | 164 | 744488 | 4 | 16 | 40 | 22 | 16 | 42822 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^4 | 265 | 1312360 | 4 | 16 | 40 | 23 | 14 | 11960 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^5 | 349 | 1921531 | 4 | 16 | 40 | 22 | 16 | 9558 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^6 | 418 | 2646449 | 4 | 16 | 40 | 25 | 16 | 9497 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^3 | 136 | 786846 | 3 | 8 | 24 | 25 | 8 | 54063 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^4 | 190 | 1377639 | 3 | 8 | 24 | 30 | 8 | 13886 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^5 | 243 | 2008058 | 3 | 8 | 24 | 32 | 8 | 8947 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^6 | 296 | 2756786 | 3 | 8 | 24 | 37 | 8 | 9760 |
+
+The Rudin-Shapiro sequence is predicted over {2, 3, 5}, two arities more
+than it needs: 296 mistakes at 10⁶ symbols, against 87 for TP in base 2 in the
+previous table.

@@ -411,14 +411,13 @@ impl P3 {
     fn active_incoming(&self, m: u64) -> Vec<(u64, usize)> {
         let mut edges: Vec<(u64, usize)> = Vec::new();
         for (j, &r) in self.arities.iter().enumerate() {
-            if m % r != 0 {
+            if !m.is_multiple_of(r) {
                 continue;
             }
             let source = m / r;
-            if let Some(scale) = self.scales.get(&source) {
-                if scale.out[j].is_some() && scale.index.contains_key(&(self.n % source)) {
-                    edges.push((source, j));
-                }
+            if self.scales.get(&source).is_some_and(|s| s.out[j].is_some() && s.index.contains_key(&(self.n % source)))
+            {
+                edges.push((source, j));
             }
         }
         edges.sort_unstable();

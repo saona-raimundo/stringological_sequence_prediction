@@ -335,6 +335,8 @@ fn classic_automatic_sequences() {
         ("rudin-shapiro", Dfao::rudin_shapiro(), 8192),
         ("paperfolding", Dfao::paperfolding(), 8192),
         ("cantor", Dfao::cantor(), 2187),
+        ("digit sum base 3 mod 4", Dfao::digit_sum(3, 4), 2187),
+        // 3 ≡ 1 (mod 2): this one is the periodic word 0101...
         ("digit sum base 3 mod 2", Dfao::digit_sum(3, 2), 2187),
         ("digit sum base 5 mod 3", Dfao::digit_sum(5, 3), 3125),
         ("digit sum base 10 mod 7", Dfao::digit_sum(10, 7), 3000),

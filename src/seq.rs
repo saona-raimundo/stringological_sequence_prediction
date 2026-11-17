@@ -320,7 +320,9 @@ impl Dfao {
     }
 
     /// The sum of the base-`k` digits modulo `modulus` (`modulus` states).
-    /// For `k = modulus = 2` this is the Thue-Morse sequence.
+    /// For `k = modulus = 2` this is the Thue-Morse sequence. When
+    /// `k ≡ 1 (mod modulus)` the digit sum is congruent to the number itself
+    /// and the sequence is just `t mod modulus`: periodic.
     pub fn digit_sum(k: u32, modulus: u32) -> Self {
         let delta = (0..modulus).map(|q| (0..k).map(|i| (q + i) % modulus).collect()).collect();
         Dfao { k, delta, tau: (0..modulus).collect() }
@@ -417,6 +419,43 @@ impl LayeredZlp {
             .map(|j| {
                 let targets = if j + 1 < arities.len() { sizes[j + 1] } else { u64::from(sigma) };
                 (0..sizes[j]).map(|_| (0..arities[j]).map(|_| rng.below(targets) as u32).collect()).collect()
+            })
+            .collect();
+        LayeredZlp { arities: arities.to_vec(), children }
+    }
+
+    /// A random program with the given arity profile that behaves like the
+    /// beginning of an infinite mixed-radix sequence: leading zero digits do
+    /// not matter.
+    ///
+    /// Every layer below the root has exactly `width` vertices; the child 0
+    /// of a vertex is the vertex with the same index in the next layer (the
+    /// symbol `v mod sigma` for the vertex `v` of the last layer), and all
+    /// other children are uniformly random. Hence the prefix of length
+    /// `arities[0] * ... * arities[j - 1]` of the value is the value of the
+    /// program cut after `j` layers, for every `j`: all prefixes are as rich
+    /// as the whole word. (In a program with independent layers, the
+    /// positions with many leading zeros run through a composition of random
+    /// maps, which is nearly constant: long prefixes are trivial.)
+    pub fn random_stable(arities: &[u64], width: u32, sigma: u32, rng: &mut SplitMix64) -> Self {
+        assert!(!arities.is_empty() && width >= 1 && sigma >= 1);
+        let layers = arities.len();
+        let children = (0..layers)
+            .map(|j| {
+                let size = if j == 0 { 1 } else { width };
+                let last = j + 1 == layers;
+                let targets = if last { u64::from(sigma) } else { u64::from(width) };
+                (0..size)
+                    .map(|v| {
+                        (0..arities[j])
+                            .map(|i| match i {
+                                0 if last => v % sigma,
+                                0 => v,
+                                _ => rng.below(targets) as u32,
+                            })
+                            .collect()
+                    })
+                    .collect()
             })
             .collect();
         LayeredZlp { arities: arities.to_vec(), children }
@@ -605,6 +644,26 @@ mod tests {
                 let direct = value(&h, 0, 0);
                 assert_eq!(direct.len() as u64, h.len());
                 assert_eq!(take(|t| h.at(t), direct.len()), direct);
+            }
+        }
+        // A stable program: the same, and cutting it after any number of
+        // layers yields a prefix of its value.
+        for arities in [vec![2u64, 3, 2, 3], vec![3, 2, 2, 3, 2], vec![2, 2, 2, 2, 2, 2], vec![5, 2, 3], vec![3]] {
+            for sigma in [2u32, 3] {
+                let h = LayeredZlp::random_stable(&arities, 4, sigma, &mut rng);
+                assert_eq!(h.width(), if arities.len() == 1 { 1 } else { 4 });
+                let whole = value(&h, 0, 0);
+                assert_eq!(take(|t| h.at(t), whole.len()), whole);
+                for cut in 1..arities.len() {
+                    let mut children = h.children[..cut].to_vec();
+                    for vertex in &mut children[cut - 1] {
+                        for child in vertex {
+                            *child %= sigma;
+                        }
+                    }
+                    let head = LayeredZlp { arities: arities[..cut].to_vec(), children };
+                    assert_eq!(value(&head, 0, 0), whole[..head.len() as usize]);
+                }
             }
         }
         // An automaton is the special case of equal arities.

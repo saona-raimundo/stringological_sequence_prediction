@@ -290,7 +290,7 @@ impl Fixed {
     }
 
     /// `ln r` for an integer `r >= 1`: `k ln 2 + ln(r / 2^k)` with
-    /// `1 <= r / 2^k < 2`, both logarithms by [`two_atanh`](Self::two_atanh).
+    /// `1 <= r / 2^k < 2`, both logarithms by the series of `2 atanh`.
     pub fn ln(&self, r: u64) -> Interval {
         assert!(r >= 1);
         let k = r.ilog2();
@@ -616,6 +616,123 @@ mod tests {
             assert_encloses(&fx, &fx.pow_neg(10, &fx.frac(5, 2)), &cut(POW_10_M25));
             assert_eq!(fx.ln(1), fx.int(0));
             assert_eq!(fx.exp_neg(&fx.int(0)), fx.int(1));
+        }
+    }
+
+    #[test]
+    fn interval_operations_round_outwards() {
+        // On exactly known operands the exact result is a rational number;
+        // each operation must enclose it, in an interval at most one unit wide.
+        let mut rng = SplitMix64::new(3);
+        for p in [10u32, 64, 100, 257] {
+            let fx = Fixed { p };
+            let scale = Nat::power_of_two(p);
+            for _ in 0..300 {
+                let (a, b) = (random_nat(&mut rng, 1 + p as usize / 40), random_nat(&mut rng, 1 + p as usize / 50));
+                let (ia, ib) = (fx.exact(a.clone()), fx.exact(b.clone()));
+                // Product: a b / 2^(2p), in units of 2^(-p): a b / 2^p.
+                let product = fx.mul(&ia, &ib);
+                let exact = a.mul(&b);
+                assert!(product.lo.mul(&scale) <= exact && exact <= product.hi.mul(&scale));
+                assert!(product.width() <= Nat::from_u64(1));
+                // Quotient by a small integer.
+                let d = 1 + rng.next_u64() % 1000;
+                let quotient = fx.div_small(&ia, d);
+                assert!(quotient.lo.mul(&Nat::from_u64(d)) <= a && a <= quotient.hi.mul(&Nat::from_u64(d)));
+                assert!(quotient.width() <= Nat::from_u64(1));
+                // Division by a power of two.
+                let bits = rng.below(u64::from(p)) as u32;
+                let shifted = fx.shr(&ia, bits);
+                assert!(shifted.lo.shl(bits) <= a && a <= shifted.hi.shl(bits));
+                assert!(shifted.width() <= Nat::from_u64(1));
+                // Sums are exact.
+                assert_eq!(fx.add(&ia, &ib), fx.exact(a.add(&b)));
+            }
+            // An inexact product must have a strictly larger upper bound.
+            let third = fx.frac(1, 3);
+            let ninth = fx.mul(&third, &third);
+            assert!(ninth.lo < ninth.hi);
+            assert!(ninth.lo.mul(&Nat::from_u64(9)) <= scale && scale <= ninth.hi.mul(&Nat::from_u64(9)));
+        }
+    }
+
+    #[test]
+    fn enclosures_at_different_precisions_intersect() {
+        // The true value lies in the enclosure at every precision, so two
+        // enclosures of the same number can never be disjoint. The one at
+        // the higher precision is far tighter than a unit of the lower one,
+        // which makes this sharp for both bounds of the latter.
+        let (coarse, fine) = (Fixed { p: 70 }, Fixed { p: 330 });
+        let check = |what: &str, low: &Interval, high: &Interval| {
+            let shift = fine.p - coarse.p;
+            assert!(low.lo.shl(shift) <= high.hi, "{what}: lower bound above the true value");
+            assert!(high.lo <= low.hi.shl(shift), "{what}: upper bound below the true value");
+        };
+        for r in [2u64, 3, 5, 6, 7, 10, 12, 100, 12345] {
+            check(&format!("ln {r}"), &coarse.ln(r), &fine.ln(r));
+            for (num, den) in [(1u64, 1u64), (3, 4), (1, 7), (22, 7), (9, 2), (1, 1000)] {
+                check(
+                    &format!("{r}^(-{num}/{den})"),
+                    &coarse.pow_neg(r, &coarse.frac(num, den)),
+                    &fine.pow_neg(r, &fine.frac(num, den)),
+                );
+            }
+        }
+        for (num, den) in [(0u64, 1u64), (1, 3), (1, 2), (2, 3), (1, 1), (5, 2), (17, 3), (40, 1)] {
+            check(
+                &format!("exp(-{num}/{den})"),
+                &coarse.exp_neg(&coarse.frac(num, den)),
+                &fine.exp_neg(&fine.frac(num, den)),
+            );
+        }
+    }
+
+    #[test]
+    fn low_precision_enclosures_contain_the_floating_point_values() {
+        // With few fractional bits the series stop after a term or two, the
+        // roundings are few, and the bounds on the neglected tails are what
+        // keeps the enclosures valid. Sweep small arguments at every low
+        // precision against the standard library, which is exact for this
+        // purpose: its error is far below a unit of 2^(-p).
+        let mut rng = SplitMix64::new(8);
+        for p in 2..=30u32 {
+            let fx = Fixed { p };
+            let unit = 0.5f64.powi(p as i32);
+            let check = |what: &str, got: &Interval, truth: f64| {
+                let (lo, hi) = (got.lo.to_f64() * unit, got.hi.to_f64() * unit);
+                assert!(lo <= truth + 1e-13, "p = {p}, {what}: lower bound {lo} above {truth}");
+                assert!(hi >= truth - 1e-13, "p = {p}, {what}: upper bound {hi} below {truth}");
+            };
+            for r in 1..=600u64 {
+                check(&format!("ln {r}"), &fx.ln(r), (r as f64).ln());
+            }
+            // The series behind the logarithm, on the rationals up to 1/3
+            // (inside `ln`, the slack of `ln 2` hides its rounding).
+            for b in 3..=150u64 {
+                for a in 0..=b / 3 {
+                    let z = a as f64 / b as f64;
+                    check(&format!("2 atanh({a}/{b})"), &fx.two_atanh(&fx.frac(a, b)), 2.0 * z.atanh());
+                }
+            }
+            // exp(-v) on the points of [0, 1/2] (all of them while they are
+            // few), and on larger arguments, which are halved first.
+            let half = 1u64 << (p - 1);
+            for j in 0..=half.min(3000) {
+                let units = if half <= 3000 { j } else { rng.below(half + 1) };
+                let v = units as f64 * unit;
+                check(&format!("exp(-{v})"), &fx.exp_neg(&fx.exact(Nat::from_u64(units))), (-v).exp());
+            }
+            for _ in 0..300 {
+                let units = rng.below(40 << p);
+                let w = units as f64 * unit;
+                check(&format!("exp(-{w})"), &fx.exp_neg(&fx.exact(Nat::from_u64(units))), (-w).exp());
+            }
+            for r in [2u64, 3, 5, 6, 10, 97] {
+                for (num, den) in [(1u64, 2u64), (1, 3), (3, 4), (1, 1), (7, 5), (5, 2)] {
+                    let truth = (r as f64).powf(-(num as f64) / den as f64);
+                    check(&format!("{r}^(-{num}/{den})"), &fx.pow_neg(r, &fx.frac(num, den)), truth);
+                }
+            }
         }
     }
 

@@ -6,7 +6,7 @@
 //! that survives points at something the tests do not check.
 //!
 //! ```text
-//! cargo run --release --example mutation_testing            # a fast subset of the tests
+//! cargo run --release --example mutation_testing            # fast subsets of the tests
 //! cargo run --release --example mutation_testing -- --full  # the whole suite, about an hour
 //! cargo run --release --example mutation_testing -- --only tp   # only the mutants of one file
 //! ```
@@ -26,15 +26,17 @@ const RLBWT: &str = "src/lzp/rlbwt.rs";
 const REFERENCE: &str = "src/lzp/reference.rs";
 const LZ77: &str = "src/lz77.rs";
 const TP: &str = "src/tp.rs";
+const P3: &str = "src/p3.rs";
+const EXACT: &str = "src/exact.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
 const TIMEOUT_QUICK: u64 = 240;
 const TIMEOUT_FULL: u64 = 900;
 
-/// The fast subset: all unit tests, the structure tests, the exhaustive
-/// short-word tests of the Lempel-Ziv predictors, and the TP tests.
-const QUICK: &[&str] = &[
+/// The fast subset for the Lempel-Ziv code: all unit tests, the structure
+/// tests, and the exhaustive short-word tests of both predictors.
+const QUICK_LZ: &[&str] = &[
     "--lib",
     "--test",
     "rle_structure",
@@ -42,8 +44,6 @@ const QUICK: &[&str] = &[
     "lzp_equivalence",
     "--test",
     "lzm",
-    "--test",
-    "tp",
     "--",
     "tests::",
     "uniformly",
@@ -54,11 +54,34 @@ const QUICK: &[&str] = &[
     "every_ternary",
     "every_short_word",
     "majority_respecting_on_every",
-    "random_automata",
-    "classic_automatic",
-    "example_d1",
-    "arbitrary_structured",
 ];
+
+/// The fast subset for TP: all unit tests and the TP tests.
+const QUICK_TP: &[&str] = &["--lib", "--test", "tp"];
+
+/// The fast subset for P³ and its arithmetic: all unit tests, and the P³
+/// tests except the slowest exhaustive one.
+const QUICK_P3: &[&str] = &[
+    "--lib",
+    "--test",
+    "p3",
+    "--",
+    "tests::",
+    "a_single_arity",
+    "random_layered",
+    "automatic_sequences_in",
+    "arbitrary_structured",
+    "with_room",
+];
+
+/// The fast subset of the tests that exercises `file`.
+fn quick_suite(file: &str) -> &'static [&'static str] {
+    match file {
+        TP => QUICK_TP,
+        P3 | EXACT => QUICK_P3,
+        _ => QUICK_LZ,
+    }
+}
 
 /// A deliberate bug: in `file`, the text `from` (which must occur exactly
 /// once) is replaced by `to`.
@@ -270,6 +293,171 @@ fn mutants() -> Vec<Mutant> {
             "let digit = ((t / self.pow[m]) % self.k) as usize;",
             "let digit = ((t / self.pow[self.depth() - 1 - m]) % self.k) as usize;",
         ),
+        // --- P³ ---
+        m(
+            "P3 Diverge: wrong base case at the sinks",
+            P3,
+            "let mut best = if scale.is_sink() { 0 } else { INF };",
+            "let mut best = if scale.is_sink() { 1 } else { INF };",
+        ),
+        m("P3 Diverge: the digit is dropped", P3, "best = best.min(r * d + i as u64);", "best = best.min(r * d);"),
+        m(
+            "P3 Preprocess: the digit 0 does not keep the state",
+            P3,
+            "                table[p * r as usize] =\n",
+            "                table[p * r as usize + 1] =\n",
+        ),
+        m(
+            "P3 Update: reroute must agree one row too far",
+            P3,
+            "if tables[&m][pt * size + p1] >= row",
+            "if tables[&m][pt * size + p1] > row",
+        ),
+        m(
+            "P3 Update: reroute ignores the new symbol",
+            P3,
+            "                            && self.eval(m * row + qt) == a\n",
+            "",
+        ),
+        m(
+            "P3 Update: no output recorded just beyond the horizon",
+            P3,
+            "scale.tau.push((m > n).then_some(a));",
+            "scale.tau.push((m > n + 1).then_some(a));",
+        ),
+        m(
+            "P3 Update: a new state does not inherit transitions",
+            P3,
+            "let inherited = table[p1 * r..(p1 + 1) * r].to_vec();",
+            "let inherited = vec![0u32; r];",
+        ),
+        m(
+            "P3 Update: the other edges are examined after a creation",
+            P3,
+            "                        // Line 15.\n                        break;\n",
+            "                        // Line 15.\n",
+        ),
+        m("P3 Update: routing equality is not restored", P3, "                        *entry = pm;\n", ""),
+        m(
+            "P3 Post-process: deletion at the capacity",
+            P3,
+            "s.states.len() > self.capacity",
+            "s.states.len() >= self.capacity",
+        ),
+        m(
+            "P3 Post-process: sinks below the horizon are kept",
+            P3,
+            "unreachable || (m <= n && scale.is_sink())",
+            "unreachable",
+        ),
+        m("P3 Post-process: the capacity is not doubled", P3, "            self.capacity *= 2;\n", ""),
+        m(
+            "P3 Predict: edges into the state 0 are never leaf edges",
+            P3,
+            "if above.states[p1] == residue {",
+            "if above.states[p1] == residue || p1 == 0 {",
+        ),
+        m("P3 Predict: the current residue is counted", P3, "if i * m + qh < residue {", "if i * m + qh <= residue {"),
+        m(
+            "P3 Predict: candidates must agree one row too far",
+            P3,
+            ".filter(|&pt| tables[&(m * r)][p1 * size + pt] >= row)",
+            ".filter(|&pt| tables[&(m * r)][p1 * size + pt] > row)",
+        ),
+        m("P3 Predict: ties go to the largest state", P3, "if c.1 > winner.1 {", "if c.1 >= winner.1 {"),
+        m(
+            "P3 Predict: the forecast is read at row 0",
+            P3,
+            "let forecast = self.eval(m * r * row + winner.0);",
+            "let forecast = self.eval(winner.0);",
+        ),
+        m(
+            "P3 vote: sinks carry no mass",
+            P3,
+            "            let mass = if scale.is_sink() {\n                weights.one()\n",
+            "            let mass = if scale.is_sink() {\n                Nat::zero()\n",
+        ),
+        m(
+            "P3 vote: a leaf edge votes with the full mass of its target",
+            P3,
+            "let share = weights.scale(j, &theta[&target]);",
+            "let share = theta[&target].clone();",
+        ),
+        m(
+            "P3 vote: votes are not discounted on the way down",
+            P3,
+            "let share = weights.scale(j, mass);",
+            "let share = mass.clone();",
+        ),
+        m(
+            "P3 vote: the smallest mass wins",
+            P3,
+            "if !mass.is_zero() && best.is_none_or(|(most, _)| mass > most) {",
+            "if !mass.is_zero() && best.is_none_or(|(most, _)| mass < most) {",
+        ),
+        m("P3: stale divergence tables after a change", P3, "if changed || pruned || fresh {", "if pruned || fresh {"),
+        m(
+            "P3: stale divergence tables after preprocessing",
+            P3,
+            "let tables = if self.cached && !grew {",
+            "let tables = if self.cached {",
+        ),
+        // --- the exact arithmetic ---
+        m(
+            "exact: products lose their carry",
+            EXACT,
+            "out[i + other.0.len()] = carry as u64;",
+            "out[i + other.0.len()] = 0;",
+        ),
+        m(
+            "exact: upper bounds of products rounded down",
+            EXACT,
+            "hi: a.hi.mul(&b.hi).shr_ceil(self.p) }",
+            "hi: a.hi.mul(&b.hi).shr(self.p) }",
+        ),
+        m("exact: wrong signs in the exponential series", EXACT, "if order % 2 == 1 {", "if order % 2 == 0 {"),
+        m(
+            "exact: upper bounds of quotients rounded down",
+            EXACT,
+            "hi: if rem == 0 { hi } else { hi.add(&Nat::from_u64(1)) }",
+            "hi",
+        ),
+        m(
+            "exact: the tail of the logarithm series is dropped",
+            EXACT,
+            "                sum.hi = sum.hi.add(&Nat::from_u64(2));\n",
+            "",
+        ),
+        m(
+            "exact: the tail of the exponential series is dropped",
+            EXACT,
+            "let hi = plus.hi.add(&unit).sub(&minus.lo).min(one);",
+            "let hi = plus.hi.sub(&minus.lo).min(one);",
+        ),
+        m(
+            "exact: one halving too few",
+            EXACT,
+            "let halvings = (w.hi.bit_len() + 1).saturating_sub(u64::from(self.p)) as u32;",
+            "let halvings = w.hi.bit_len().saturating_sub(u64::from(self.p)) as u32;",
+        ),
+        m(
+            "exact: Bisect keeps the wrong half",
+            EXACT,
+            "if f.lo.add(&f.hi) >= Nat::power_of_two(fx.p + 1) {",
+            "if f.lo.add(&f.hi) < Nat::power_of_two(fx.p + 1) {",
+        ),
+        m(
+            "exact: the exponent is not shifted by 3ε",
+            EXACT,
+            "let three_epsilon = Interval { lo: epsilon.lo.mul(&Nat::from_u64(3)), hi: epsilon.hi.mul(&Nat::from_u64(3)) };",
+            "let three_epsilon = Interval { lo: Nat::zero(), hi: Nat::zero() };",
+        ),
+        m(
+            "exact: the precision F is one bit short",
+            EXACT,
+            "* ceil_log2(2 * u128::from(r_max) * u128::from(n)) + 2",
+            "* ceil_log2(2 * u128::from(r_max) * u128::from(n)) + 1",
+        ),
         // --- the oracles: a bug in one must be caught by the others ---
         m(
             "oracle: the current phrase votes for itself",
@@ -342,7 +530,8 @@ fn run_tests(work: &Path, args: &[&str], limit: u64) -> io::Result<Outcome> {
 
 fn main() -> io::Result<()> {
     let full = std::env::args().any(|a| a == "--full");
-    let (args, limit): (&[&str], u64) = if full { (&[], TIMEOUT_FULL) } else { (QUICK, TIMEOUT_QUICK) };
+    let limit = if full { TIMEOUT_FULL } else { TIMEOUT_QUICK };
+    let suite = |file: &str| -> &'static [&'static str] { if full { &[] } else { quick_suite(file) } };
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let work = std::env::temp_dir().join(format!("strpred-mutants-{}", std::process::id()));
 
@@ -358,20 +547,29 @@ fn main() -> io::Result<()> {
         copy_tree(&root.join(dir), &work.join(dir))?;
     }
 
-    let started = Instant::now();
-    match run_tests(&work, args, limit)? {
-        Outcome::Passed => println!("unmodified crate: tests pass ({:.0?})", started.elapsed()),
-        _ => {
-            eprintln!("the unmodified crate does not pass its tests; nothing to measure");
-            std::process::exit(2);
-        }
-    }
-
     let only = std::env::args().skip_while(|a| a != "--only").nth(1);
     let mutants: Vec<Mutant> = mutants()
         .into_iter()
         .filter(|m| only.as_deref().is_none_or(|o| m.file.contains(o) || m.name.contains(o)))
         .collect();
+
+    // The unmodified crate has to pass every suite that will be used.
+    let mut suites: Vec<&'static [&'static str]> = mutants.iter().map(|m| suite(m.file)).collect();
+    suites.sort_unstable();
+    suites.dedup();
+    for args in suites {
+        let started = Instant::now();
+        match run_tests(&work, args, limit)? {
+            Outcome::Passed => {
+                println!("unmodified crate: `cargo test {}` passes ({:.0?})", args.join(" "), started.elapsed())
+            }
+            _ => {
+                eprintln!("the unmodified crate does not pass `cargo test {}`; nothing to measure", args.join(" "));
+                std::process::exit(2);
+            }
+        }
+    }
+
     let mut not_killed = Vec::new();
     for (k, mutant) in mutants.iter().enumerate() {
         let path = work.join(mutant.file);
@@ -384,7 +582,7 @@ fn main() -> io::Result<()> {
         }
         fs::write(&path, original.replace(mutant.from, mutant.to))?;
         let started = Instant::now();
-        let outcome = run_tests(&work, args, limit)?;
+        let outcome = run_tests(&work, suite(mutant.file), limit)?;
         fs::write(&path, &original)?;
         let verdict = match outcome {
             Outcome::Passed => {

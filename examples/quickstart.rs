@@ -1,4 +1,5 @@
-//! Predicting a sequence online with LZP and LZM.
+//! Predicting sequences online: LZP and LZM on a Sturmian word, TP and P³
+//! on sequences defined through the digits of the position.
 //!
 //! ```text
 //! cargo run --release --example quickstart
@@ -6,7 +7,11 @@
 #![forbid(unsafe_code)]
 
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
+use strpred::p3::P3;
 use strpred::predictor::lz_mistake_bound;
+use strpred::rng::SplitMix64;
+use strpred::seq::LayeredZlp;
+use strpred::tp::{self, Tp};
 use strpred::{Predictor, seq};
 
 fn main() {
@@ -40,4 +45,33 @@ fn main() {
     let mut lzm = RlbwtLzm::new();
     let stats = strpred::run(&mut lzm, word.iter().copied());
     println!("  LZM mistakes            : {}", stats.mistakes);
+
+    // The Rudin-Shapiro sequence: the parity of the number of "11" in the
+    // binary expansion of the position. An automaton with 4 states computes
+    // it from the binary digits, and TP in base 2 finds that automaton.
+    let mut tp = Tp::new(2);
+    let stats = strpred::run(&mut tp, (0..n).map(seq::rudin_shapiro));
+    println!("Rudin-Shapiro sequence, {n} symbols");
+    println!("  TP(2) mistakes          : {}", stats.mistakes);
+    println!("  mistake bound (Thm 3.4) : {:.0}", tp::mistake_bound(2, 4, n));
+    println!("  states per digit        : {} (over {} digits)", tp.width(), tp.depth());
+    println!("  state size              : {} bits", tp.encoded_bits(2));
+
+    // A mixed-radix sequence: the symbol depends on the digits of the
+    // position in a number system whose radices are an irregular mix of 2s
+    // and 3s, through a transition table that changes from digit to digit
+    // (a layered zipline program of width 5). It is not automatic in any
+    // fixed base; P³ is only told that the radices are among {2, 3}.
+    let radices = [3, 2, 2, 3, 2, 3, 3, 2, 3, 2, 2, 3, 2, 2, 3];
+    let program = LayeredZlp::random_stable(&radices, 5, 2, &mut SplitMix64::new(1));
+    let length = program.len().min(200_000);
+    let mut p3 = P3::new(&[2, 3]);
+    let stats = strpred::run(&mut p3, (0..length).map(|t| program.at(t)));
+    println!("Mixed-radix sequence (radices 2 and 3, width 5), {length} symbols");
+    println!("  P³({{2, 3}}) mistakes     : {}", stats.mistakes);
+    println!("  restarts, capacity      : {}, {}", p3.restarts(), p3.capacity());
+    println!("  scales kept             : {}", p3.scales().len());
+    let mut lzp = RlbwtLzp::new();
+    let stats = strpred::run(&mut lzp, (0..length).map(|t| program.at(t)));
+    println!("  LZP mistakes            : {} ({} LZ77 phrases)", stats.mistakes, lzp.state().phrases());
 }

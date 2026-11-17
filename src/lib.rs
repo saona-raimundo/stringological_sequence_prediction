@@ -16,20 +16,37 @@
 //!
 //! # What is here
 //!
+//! Three kinds of predictors, each with the guarantee proved in its paper:
+//!
 //! * [`lzp`] — the Lempel-Ziv Plurality predictor (Kosoy 2026a, §4.3) and the
 //!   Lempel-Ziv Majority predictor (Avnery 2026, §4.3). Both make at most
 //!   `z (log2 n + 1)` mistakes on every sequence of length `n` with `z` LZ77
 //!   phrases. The efficient versions keep a run-length encoded Burrows-Wheeler
 //!   transform of the reversed history (Avnery 2026, Algorithms 1 and 2).
-//! * [`rle`] — the dynamic run-length encoded string the predictors are built
-//!   on (Avnery 2026, Definitions 6 and 7).
+//! * [`tp`] — Tabular Plurality (Kosoy 2026b, §3). It learns an automaton
+//!   that computes the symbol at a position from the base-`k` digits of the
+//!   position, read from the least significant one. If such an automaton
+//!   with `s` states exists, TP makes `O(k s log(k s) log n)` mistakes and
+//!   keeps at most `s` states per digit.
+//! * [`p3`] — Path Plurality of Pluralities (Kosoy 2026c, §4). The same for
+//!   mixed radices: every digit may have its own radix from a set `R` of
+//!   arities, and P³ is not told which (layered zipline programs). Its vote
+//!   is evaluated in certified fixed-point arithmetic.
+//!
+//! What they are built on, and what they are checked against:
+//!
+//! * [`rle`] — the dynamic run-length encoded string under the Lempel-Ziv
+//!   predictors (Avnery 2026, Definitions 6 and 7).
+//! * [`exact`] — arbitrary-precision natural numbers and outward-rounded
+//!   interval arithmetic, for the vote of P³ (Kosoy 2026c, Algorithm 7).
 //! * [`lz77`], [`bwt`] — reference implementations used as test oracles.
 //! * [`seq`] — exact generators for the sequences the theory is about
-//!   (automatic, morphic and Sturmian words) and for high-complexity controls.
+//!   (automatic, morphic and Sturmian words, layered zipline programs) and
+//!   for high-complexity controls.
 //!
 //! The crate has no dependencies and contains no `unsafe` code.
 //!
-//! # Example
+//! # Examples
 //!
 //! ```
 //! use strpred::lzp::RlbwtLzp;
@@ -48,6 +65,30 @@
 //!
 //! // The predictor can be queried at any time.
 //! assert_eq!(predictor.predict(), Some(seq::thue_morse(100_000)));
+//! ```
+//!
+//! The Thue-Morse sequence is also the output of an automaton with two
+//! states that reads the binary digits of the position. The predictors that
+//! look for such an automaton need fewer mistakes:
+//!
+//! ```
+//! use strpred::p3::P3;
+//! use strpred::tp::{self, Tp};
+//! use strpred::{Predictor, seq};
+//!
+//! // TP in base 2 makes 34 mistakes; Theorem 3.4 of Kosoy 2026b allows 460.
+//! let mut predictor = Tp::new(2);
+//! let stats = strpred::run(&mut predictor, (0..100_000).map(seq::thue_morse));
+//! assert_eq!(stats.mistakes, 34);
+//! assert_eq!(tp::mistake_bound(2, 2, 100_000).floor(), 460.0);
+//! // It has found the two states, at every one of the 17 digits.
+//! assert_eq!((predictor.depth(), predictor.width()), (17, 2));
+//!
+//! // P³ over the arities {2, 3} is not told that the base is 2.
+//! let mut predictor = P3::new(&[2, 3]);
+//! let stats = strpred::run(&mut predictor, (0..10_000).map(seq::thue_morse));
+//! assert_eq!(stats.mistakes, 60);
+//! assert_eq!(predictor.predict(), Some(seq::thue_morse(10_000)));
 //! ```
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
