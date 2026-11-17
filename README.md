@@ -331,6 +331,29 @@ error rates, is in [RESULTS.md](RESULTS.md).
 
 Reproduce with `cargo run --release --bin lzp_report -- --max-exp 8 --verify-exp 7`.
 
+### On external data
+
+[BENCHMARKS.md](BENCHMARKS.md) surveys the benchmarks that exist, the earlier
+approaches and their implementations, and runs the predictors on the data
+that could be reached. In short:
+
+* **Real, highly repetitive data** (the 70 releases of one source file, one
+  after the other: 10 MB, one LZ77 phrase per 300 bytes): LZP is wrong on 1%
+  of the bytes, a context model of order 6 on 15 to 18%. Read as a
+  compressor, LZP needs 0.15 bits per byte, between xz (0.06) and bzip2
+  (0.63).
+* **Ordinary files** (the Calgary corpus, far outside the class): LZP is
+  wrong on 38.3% of the bytes, the best context order for each file on
+  35.7%.
+* **The OEIS** (39 559 integer sequences over at most ten values, a hundred
+  terms each): LZP does as well as a context model of order 8. TP and P³ are
+  behind: a hundred terms is still their warm-up.
+* **The sequences of this README**: the context model makes 5.6 to 56 times
+  the mistakes of the vote.
+
+The implementations of PPM, CTW and LZ78 by their authors were located and
+fetched, but not run; that comparison is still to be made.
+
 ## How it is checked
 
 No predictor is trusted on its own. The Lempel-Ziv predictors have a
@@ -555,6 +578,7 @@ src/bin/lzp_report.rs      the experiments on LZP and LZM
 src/bin/digits_report.rs   the experiments on TP, P³ and the vote
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
+bench/                 a separate crate: the harness of BENCHMARKS.md
 ```
 
 `unsafe` is forbidden crate-wide (`#![forbid(unsafe_code)]` and
@@ -562,6 +586,9 @@ examples/              quickstart, mutation testing
 
 ## Next
 
+0. **The head-to-head** with PPM, CTW and LZ78 as implemented by their
+   authors ([BENCHMARKS.md](BENCHMARKS.md), §3). They are fetched and a
+   protocol is defined; running third-party code needs a go-ahead.
 1. **The cost of a losing expert.** The vote runs every expert on every
    symbol, and P³ is slowest exactly where it loses: on the Fibonacci word
    its capacity keeps doubling, its tables are recomputed after every change,

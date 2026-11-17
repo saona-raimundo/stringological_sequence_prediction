@@ -1,0 +1,17 @@
+[package]
+name = "strpred-bench"
+version = "0.1.0"
+edition = "2024"
+description = "Benchmarks of the strpred predictors on external data"
+publish = false
+
+# The harness depends on nothing but the crate it measures. The reference
+# compressors (gzip, bzip2, xz) are the system's own programs.
+[dependencies]
+strpred = { path = ".." }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[profile.release]
+debug = false
