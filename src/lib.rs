@@ -16,7 +16,8 @@
 //!
 //! # What is here
 //!
-//! Three kinds of predictors, each with the guarantee proved in its paper:
+//! Three kinds of predictors, each with the guarantee proved in its paper,
+//! and a vote that combines them:
 //!
 //! * [`lzp`] — the Lempel-Ziv Plurality predictor (Kosoy 2026a, §4.3) and the
 //!   Lempel-Ziv Majority predictor (Avnery 2026, §4.3). Both make at most
@@ -32,6 +33,11 @@
 //!   mixed radices: every digit may have its own radix from a set `R` of
 //!   arities, and P³ is not told which (layered zipline programs). Its vote
 //!   is evaluated in certified fixed-point arithmetic.
+//! * [`wm`] — the Weighted Majority vote (Littlestone and Warmuth 1994) over
+//!   any of the above. If the best of its `N` experts makes `m` mistakes, the
+//!   vote makes at most `2.41 (m + log2 N)`, and at most `2 m + 1` when there
+//!   are two experts: it is as good as the best expert on every sequence, up
+//!   to a constant factor.
 //!
 //! What they are built on, and what they are checked against:
 //!
@@ -90,6 +96,32 @@
 //! assert_eq!(stats.mistakes, 60);
 //! assert_eq!(predictor.predict(), Some(seq::thue_morse(10_000)));
 //! ```
+//!
+//! No predictor is good on every kind of sequence, so they vote:
+//!
+//! ```
+//! use strpred::lzp::RlbwtLzp;
+//! use strpred::p3::P3;
+//! use strpred::wm::{self, WeightedMajority};
+//! use strpred::seq;
+//!
+//! let vote = || WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]));
+//!
+//! // The Fibonacci word is LZP's kind of sequence: 83 mistakes, where P³
+//! // makes 502. The vote makes 83.
+//! let mut fibonacci = vote();
+//! let stats = strpred::run(&mut fibonacci, seq::fibonacci_word(12_000));
+//! assert_eq!((fibonacci.mistakes(0), fibonacci.mistakes(1), stats.mistakes), (83, 502, 83));
+//!
+//! // The Thue-Morse sequence is P³'s kind: 60 mistakes, where LZP makes 102.
+//! // The vote makes 62.
+//! let mut thue_morse = vote();
+//! let stats = strpred::run(&mut thue_morse, (0..10_000).map(seq::thue_morse));
+//! assert_eq!((thue_morse.mistakes(0), thue_morse.mistakes(1), stats.mistakes), (102, 60, 62));
+//!
+//! // The guarantee: never more than twice the better expert, plus one.
+//! assert!(stats.mistakes <= wm::pair_mistake_bound(60));
+//! ```
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
@@ -103,6 +135,7 @@ pub mod rle;
 pub mod rng;
 pub mod seq;
 pub mod tp;
+pub mod wm;
 
 pub use predictor::{Predictor, RunStats, run};
 

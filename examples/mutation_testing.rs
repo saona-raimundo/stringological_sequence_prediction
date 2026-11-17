@@ -28,6 +28,7 @@ const LZ77: &str = "src/lz77.rs";
 const TP: &str = "src/tp.rs";
 const P3: &str = "src/p3.rs";
 const EXACT: &str = "src/exact.rs";
+const WM: &str = "src/wm.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
@@ -59,6 +60,11 @@ const QUICK_LZ: &[&str] = &[
 /// The fast subset for TP: all unit tests and the TP tests.
 const QUICK_TP: &[&str] = &["--lib", "--test", "tp"];
 
+/// The tests of the vote: its own suite. (The unit tests are left out on
+/// purpose: they catch every mutant too, and would hide what this suite
+/// catches.)
+const QUICK_WM: &[&str] = &["--test", "wm"];
+
 /// The fast subset for P³ and its arithmetic: all unit tests, and the P³
 /// tests except the slowest exhaustive one.
 const QUICK_P3: &[&str] = &[
@@ -79,6 +85,7 @@ fn quick_suite(file: &str) -> &'static [&'static str] {
     match file {
         TP => QUICK_TP,
         P3 | EXACT => QUICK_P3,
+        WM => QUICK_WM,
         _ => QUICK_LZ,
     }
 }
@@ -458,6 +465,75 @@ fn mutants() -> Vec<Mutant> {
             "* ceil_log2(2 * u128::from(r_max) * u128::from(n)) + 2",
             "* ceil_log2(2 * u128::from(r_max) * u128::from(n)) + 1",
         ),
+        // --- the weighted majority vote ---
+        m("WM: equal weights do not carry", WM, "carry = Some((e - 1, count / 2));", "carry = None;"),
+        m(
+            "WM: a carry goes to the digit below",
+            WM,
+            "carry = Some((e - 1, count / 2));",
+            "carry = Some((e + 1, count / 2));",
+        ),
+        m("WM: a pair of equal weights vanishes", WM, "if count >= 2 {", "if count > 2 {"),
+        m(
+            "WM: the weights are added from the largest",
+            WM,
+            "exponents.sort_unstable_by(|a, b| b.cmp(a));",
+            "exponents.sort_unstable();",
+        ),
+        m("WM: the larger exponent wins a comparison", WM, "return b.cmp(a);", "return a.cmp(b);"),
+        m(
+            "WM: a sum is smaller than what extends it",
+            WM,
+            "self.exponents.len().cmp(&other.exponents.len())",
+            "other.exponents.len().cmp(&self.exponents.len())",
+        ),
+        m(
+            "WM: the weights ignore the penalty",
+            WM,
+            "(symbol, i128::from(self.penalty_bits) * i128::from(m))",
+            "(symbol, i128::from(m))",
+        ),
+        m("WM: ties go to the largest symbol", WM, "candidate.1 > w.1", "candidate.1 >= w.1"),
+        m("WM: the smallest mass wins", WM, "candidate.1 > w.1", "candidate.1 < w.1"),
+        m(
+            "WM: abstentions are not charged",
+            WM,
+            "if *vote != Some(symbol) {",
+            "if vote.is_some() && *vote != Some(symbol) {",
+        ),
+        m(
+            "WM: the experts that were right are charged",
+            WM,
+            "if *vote != Some(symbol) {",
+            "if *vote == Some(symbol) {",
+        ),
+        m(
+            "WM: the experts are shown the vote, not the truth",
+            WM,
+            "expert.update(symbol);",
+            "expert.update(self.winner.unwrap_or(symbol));",
+        ),
+        m("WM: the experts are not asked again", WM, "            *vote = expert.predict();\n", ""),
+        m(
+            "WM: the outcome of the vote is not refreshed",
+            WM,
+            "        self.rounds += 1;\n        self.winner = self.tally().1;\n",
+            "        self.rounds += 1;\n",
+        ),
+        m(
+            "WM: the first vote is not taken",
+            WM,
+            "        self.experts.push(Box::new(expert));\n        self.winner = self.tally().1;\n",
+            "        self.experts.push(Box::new(expert));\n",
+        ),
+        m(
+            "WM: the vote counts its right predictions",
+            WM,
+            "if self.winner != Some(symbol) {",
+            "if self.winner == Some(symbol) {",
+        ),
+        m("WM bound: the number of experts is ignored", WM, "((experts as f64).log2() + ", "(0.0 + "),
+        m("WM bound: two experts, 2 m", WM, "    2 * best + 1\n", "    2 * best\n"),
         // --- the oracles: a bug in one must be caught by the others ---
         m(
             "oracle: the current phrase votes for itself",

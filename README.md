@@ -24,6 +24,7 @@ guarantees show up in practice on noiseless deterministic sequences?**
 | **LZM**, Lempel-Ziv Majority | few LZ77 phrases | Avnery Alg. 2 | implemented and checked |
 | **TP**, Tabular Plurality | a small automaton reading the digits of the position in a given base, least significant first | Kosoy II §3 | implemented and checked |
 | **P³**, Path Plurality of Pluralities | the same over mixed radices from a given set, in an unknown order | Kosoy III §4 | implemented and checked |
+| **WM**, Weighted Majority vote over any of the above | whatever one of its experts predicts well | Littlestone & Warmuth 1994 (see Kosoy III §D.2) | implemented and checked |
 | HDP, Hierarchical Dictionary Plurality | a small automaton reading the digits most significant first | Kosoy I §3 | not implemented |
 | ARC-MUWU | small arithmetic repetition complexity | Kosoy II §4 | not implemented |
 
@@ -76,6 +77,20 @@ order, with a different transition table at every digit.
 > where `r = max R` and `σ` is the size of the alphabet, and it keeps fewer
 > than `4 (s + σ)` states per modulus.
 
+**WM**, the weighted majority vote, does not look at the sequence itself: it
+runs other predictors, its *experts*, and lets them vote. An expert that has
+been wrong `m` times so far votes with the weight `2^(-m)`, and the symbol
+with the largest total weight is predicted.
+
+> **Theorem** (Littlestone and Warmuth 1994; for two experts, a direct
+> argument given in `src/wm.rs`). If one of `N` experts makes `m` mistakes on
+> a sequence, the vote over them makes at most `2.41 (m + log₂ N)` mistakes
+> on it; with two experts, at most `2 m + 1`.
+
+So the vote over LZP and P³ makes at most `2 min(z (log₂ n + 1), B) + 1`
+mistakes on a sequence on which P³ is guaranteed `B`: it has the better of
+the two guarantees on every sequence, up to the factor 2.
+
 ## Results
 
 Release build, one core. Every number was produced by running the predictor
@@ -86,25 +101,26 @@ online from an empty state. All tables, with every prefix length, are in
 
 Mistakes on the first 65 536 symbols (4 096 for the random bits) of twelve
 sequences; `z` is the number of LZ77 phrases. TP is run in bases 2, 3 and 6,
-P³ over the arities {2, 3}. A cell `stopped at t (p% wrong)` means that after
+P³ over the arities {2, 3}, and the last column is the weighted majority vote
+over LZP and P³. A cell `stopped at t (p% wrong)` means that after
 `t` symbols TP held more than 200 states for one digit — which proves that no
 automaton with 200 states computes that prefix in that base (Kosoy II,
 Lemma A.8) — having mispredicted `p`% of the symbols until then.
 
-| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) |
-|---|---|--:|--:|--:|--:|--:|--:|--:|
-| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 |
-| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 |
-| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 |
-| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 |
-| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 |
-| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 |
-| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 |
-| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 |
-| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 |
-| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 |
-| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 |
-| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 |
+| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) | vote |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 | 9 |
+| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 | 113 |
+| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 | 72 |
+| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 | 167 |
+| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 | 23 |
+| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 | 51 |
+| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 | 348 |
+| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 | 25 |
+| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 | 297 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 | 245 |
+| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 | 243 |
+| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 | 2013 |
 
 * **Each theorem holds where it applies, and each predictor is the right one
   somewhere.** LZP needs 8 mistakes for a periodic sequence and 113 for the
@@ -130,8 +146,16 @@ Lemma A.8) — having mispredicted `p`% of the symbols until then.
   121 to 1 071 when they do not, depending on how many powers of 6 are
   partial products of the radices.
 * **Nobody predicts random bits**: every predictor is at chance on the control.
+* **The vote gets the best of both.** It makes 9 mistakes on the periodic
+  sequence (LZP 8, P³ 86), 113 on the Fibonacci word (LZP 113, P³ 1 688), 72
+  on Thue-Morse (P³ 70, LZP 149), 348 on `v_8` (P³ 348, LZP 2 079) and 243 on
+  the irregular mixed-radix sequence (P³ 242, LZP 1 493). On every row of
+  this table and on the sixteen random mixed-radix programs of
+  [RESULTS.md](RESULTS.md) it is at most 10 mistakes above the better of its
+  two experts; its guarantee would allow it twice that expert's count, plus
+  one.
 
-Reproduce with `cargo run --release --bin digits_report` (two and a half
+Reproduce with `cargo run --release --bin digits_report` (five and a half
 minutes).
 
 ### TP on sequences that are automatic in its base
@@ -142,13 +166,13 @@ for one digit; the state is measured in the encoding of the paper (§A.3.4).
 
 | sequence | k | s | mistakes at n = 10³ | 10⁴ | 10⁵ | 10⁶ | 10⁷ | bound at 10⁷ | states per digit | state at 10⁷ | ns/symbol at 10⁷ |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Thue-Morse | 2 | 2 | 20 | 28 | 34 | 40 | 48 | 649 | 2 | 1403 bits | 581 |
-| Rudin-Shapiro | 2 | 4 | 37 | 53 | 70 | 87 | 103 | 1849 | 4 | 2673 bits | 619 |
-| paperfolding | 2 | 4 | 19 | 26 | 33 | 39 | 46 | 1849 | 4 | 2675 bits | 617 |
-| Cantor | 3 | 2 | 13 | 17 | 21 | 25 | 30 | 744 | 2 | 937 bits | 361 |
-| digit sum base 10, mod 7 | 10 | 7 | 133 | 195 | 257 | 319 | 381 | 9067 | 7 | 2617 bits | 271 |
-| random automaton, 20 states | 2 | 20 | 103 | 199 | 303 | 404 | 493 | 15832 | 16 | 9587 bits | 665 |
-| random automaton, 12 states | 3 | 12 | 125 | 209 | 281 | 371 | 436 | 8571 | 12 | 5512 bits | 480 |
+| Thue-Morse | 2 | 2 | 20 | 28 | 34 | 40 | 48 | 649 | 2 | 1403 bits | 599 |
+| Rudin-Shapiro | 2 | 4 | 37 | 53 | 70 | 87 | 103 | 1849 | 4 | 2673 bits | 641 |
+| paperfolding | 2 | 4 | 19 | 26 | 33 | 39 | 46 | 1849 | 4 | 2675 bits | 650 |
+| Cantor | 3 | 2 | 13 | 17 | 21 | 25 | 30 | 744 | 2 | 937 bits | 408 |
+| digit sum base 10, mod 7 | 10 | 7 | 133 | 195 | 257 | 319 | 381 | 9067 | 7 | 2617 bits | 289 |
+| random automaton, 20 states | 2 | 20 | 103 | 199 | 303 | 404 | 493 | 15832 | 16 | 9587 bits | 693 |
+| random automaton, 12 states | 3 | 12 | 125 | 209 | 281 | 371 | 436 | 8571 | 12 | 5512 bits | 481 |
 
 * **The guarantee holds with a factor 13 to spare or more**: the mistakes are
   between 1.6% and 7.4% of the bound in every row of the full table.
@@ -172,13 +196,13 @@ the given number of restarts; Lemma 44 says that it stays below `4 (s + σ)`.
 
 | sequence | R | s | mistakes at n = 10³ | 10⁴ | 10⁵ | 10⁶ | restarts | capacity | 4(s+σ) | moduli at 10⁶ | µs/symbol at 10⁶ |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Thue-Morse | {2,3} | 2 | 46 | 60 | 74 | 86 | 2 | 4 | 16 | 26 | 6.8 |
-| Cantor | {2,3} | 2 | 21 | 31 | 41 | 56 | 2 | 4 | 16 | 45 | 14.0 |
-| digit sum base 6, mod 2 | {2,3} | 6 | 32 | 43 | 52 | 60 | 2 | 4 | 32 | 32 | 10.5 |
-| digit sum base 10, mod 4 | {2,5} | 20 | 63 | 82 | 100 | 118 | 3 | 8 | 96 | 31 | 11.2 |
-| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 89 | 117 | 158 | 192 | 3 | 8 | 24 | 24 | 5.4 |
-| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 164 | 265 | 349 | 418 | 4 | 16 | 40 | 25 | 9.5 |
-| Rudin-Shapiro | {2,3,5} | 4 | 136 | 190 | 243 | 296 | 3 | 8 | 24 | 37 | 9.8 |
+| Thue-Morse | {2,3} | 2 | 46 | 60 | 74 | 86 | 2 | 4 | 16 | 26 | 7.2 |
+| Cantor | {2,3} | 2 | 21 | 31 | 41 | 56 | 2 | 4 | 16 | 45 | 15.0 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 32 | 43 | 52 | 60 | 2 | 4 | 32 | 32 | 11.2 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 63 | 82 | 100 | 118 | 3 | 8 | 96 | 31 | 11.7 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 89 | 117 | 158 | 192 | 3 | 8 | 24 | 24 | 5.7 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 164 | 265 | 349 | 418 | 4 | 16 | 40 | 25 | 9.8 |
+| Rudin-Shapiro | {2,3,5} | 4 | 136 | 190 | 243 | 296 | 3 | 8 | 24 | 37 | 10.0 |
 
 * **Slow growth.** The mistakes grow by a roughly constant or shrinking
   amount per decade: 12 to 14 for Thue-Morse, 53 or 54 for Rudin-Shapiro over
@@ -194,9 +218,39 @@ the given number of restarts; Lemma 44 says that it stays below `4 (s + σ)`.
   times the measured number of mistakes, and for four of the seven sequences
   still larger than `n` itself. The experiments confirm the shape of the
   theorem, not its constants.
-* **Time**: 5 to 14 µs per symbol at 10⁶ symbols, about two thirds of it in
+* **Time**: 6 to 15 µs per symbol at 10⁶ symbols, about two thirds of it in
   the vote, which is evaluated at every round in certified fixed-point
   arithmetic over all chains of moduli. Nothing has been tuned for speed.
+
+### The vote over LZP and P³
+
+One run of the vote per sequence: the mistakes of its two experts and its
+own at the end of the run, what the theorem guarantees then (`2 min + 1`),
+and how far the vote was above the better expert after 10³, 10⁴, … symbols.
+
+| sequence | n | LZP | P³({2,3}) | vote | guaranteed at most | vote − better expert, at 10³, 10⁴, … | µs/symbol |
+|---|--:|--:|--:|--:|--:|---|--:|
+| period 7 | 10⁶ | 8 | 88 | 9 | 17 | 1, 1, 1, 1 | 71.4 |
+| Fibonacci | 10⁵ | 124 | 2130 | 124 | 249 | 0, 0, 0 | 443.8 |
+| Thue-Morse | 10⁶ | 227 | 86 | 88 | 173 | 2, 2, 2, 2 | 8.4 |
+| Rudin-Shapiro | 10⁶ | 427 | 208 | 211 | 417 | 0, 3, 3, 3 | 9.2 |
+| Example D.1, v_10 | 10⁶ | 9786 | 827 | 827 | 1655 | 0, 0, 0, 0 | 14.6 |
+| random automaton, base 2, 8 states | 10⁶ | 1501 | 379 | 385 | 759 | 6, 6, 6, 6 | 10.4 |
+| mixed radix, irregular 2s and 3s, width 6 | 10⁶ | 2449 | 300 | 303 | 601 | 3, 3, 3, 3 | 15.4 |
+
+* **The vote stays within a handful of mistakes of the better expert**, at
+  every length and on every sequence: 0 to 6 more, where its guarantee
+  `2 min + 1` allows twice the better expert's count. The distance is
+  settled within the first 10⁴ symbols and does not grow after that.
+* **It is not told which expert to trust, and it may change its mind.** On
+  Rudin-Shapiro LZP is ahead after 10³ symbols (87 mistakes against 98) and
+  P³ from 10⁴ on; the vote makes 87, then stays 3 above P³. On `v_10`, where
+  LZP ends with 9 786 mistakes and P³ with 827, the vote makes 827.
+* **The price is time.** The vote runs both experts on every symbol: 8 to 15
+  µs per symbol where P³ is at home, but 71 µs on the periodic sequence and
+  444 µs on the first 10⁵ symbols of the Fibonacci word, where P³ loses. P³
+  is slowest exactly on the sequences it cannot predict, because its capacity
+  keeps doubling; this is why the Fibonacci row stops at 10⁵ symbols.
 
 ### LZP and LZM at scale
 
@@ -322,7 +376,7 @@ multi-level trees and label reassignment happen on short inputs.
 | `P³({k})` is TP in base `k` inside the capacity-doubling wrapper | same prediction in every round, same tables; a fresh TP at every restart | every binary word of length 13 (k = 2) and 11 (k = 5), every ternary word of length 8 (k = 3); 120 random automata in bases 2, 3, 4, 7 |
 | Capacity below `4 (s + σ)` (Lemma 44); no restart from a capacity of `2 (s + σ)` (Lemma 43); wrong forecasts per chain link (Lemma 54); mistakes per epoch (Lemma 56) and in total (**Lemma 57**) | asserted; Lemmas 43, 44 and 57 against the width of the generating program | Lemmas 54 and 56 in every run above; the others on the random layered programs, on automatic sequences through Proposition 14 and Corollary 15, and on the five long sequences |
 
-### The arithmetic of the vote
+### The arithmetic of P³'s vote
 
 P³ needs the root `η` of `Σ r^(-η) = 1` and the weights `r^(-η)` to a
 precision that grows with `n`; a prediction must not depend on floating-point
@@ -336,18 +390,33 @@ arithmetic with outward rounding, and nothing else.
 | `ln r`, `exp(-v)`, `r^(-t)` enclose the true values | 60-digit constants from an independent arbitrary-precision library, at 64 to 260 bits; the standard library's values for all small arguments at every precision from 2 to 30 bits; enclosures at 70 and at 330 bits always intersect |
 | The weights satisfy Lemma 36: `0 ≤ η̂ - η ≤ 6ε` and `0 ≤ r^(-η) - ρ_r ≤ 2^(-F)` | `η` known exactly (`R = {2,3,6}`: 1; one arity: 0) or to 60 digits (`{2,3}`, `{2,4}`), for `F` from 6 to 300 bits |
 
+### The weighted majority vote
+
+| What | How | Coverage |
+|---|---|---|
+| The mass behind every symbol, and the winner | against the definition, evaluated with big integers | every play — every way to vote or abstain, against every outcome — of 2 experts over 5 rounds, 3 experts over 3 rounds, 4 and 5 experts over 2 rounds, with `β` = 1/2, 1/4, 1/8, 1/32 and 2⁻⁶⁴; 400 random plays of up to 9 experts and 400 rounds. With `--ignored`: 72 million plays of up to 6 rounds (one minute) |
+| The proof of the bound, step by step: after `M` mistakes of the vote the total weight is at most `N ((1 + β) / 2)^M` | an exact integer inequality, at every round | same plays |
+| The bound of Littlestone and Warmuth against every expert; `2 m + 1` for two experts, which is attained and so cannot be improved; with two experts the vote follows the one with fewer mistakes | asserted | same plays |
+| The sparse binary sums that hold the masses, and their order | integer arithmetic | 3 000 random pairs of sums with repeated terms, which carry |
+| Inside the vote an expert votes, and errs, exactly as it predicts alone | LZP, LZM, TP and P³ run next to the vote, compared at every round | 28 sequences with LZP and P³; 15 with five experts; five longer runs |
+| The vote over LZP and P³ inherits the Lempel-Ziv bound: at most `2 z (log₂ n + 1) + 1` mistakes | `z` from the independent LZ77 factorization | the 28 sequences |
+| A copy of a vote is independent of the original | a clone is rolled forward on its own forecasts in the middle of a run | — |
+
 ### Do the tests have teeth?
 
-`examples/mutation_testing.rs` injects 80 deliberate one-line bugs, one at a
+`examples/mutation_testing.rs` injects 98 deliberate one-line bugs, one at a
 time, and re-runs a fast subset of the tests: 32 in the Lempel-Ziv code
 (off-by-one errors in `rank`, in the sentinel shift and in the interval
 update, stale tree summaries, a wrong split order, broken labels, wrong
 cancellation, three bugs in the test oracles themselves), 15 in TP and 23 in
 P³ (a dropped digit, a walk that stops one level early, votes that count the
 wrong residues, stale tables, wrong tie-breaks, a capacity that is not
-doubled, votes that are not discounted along a chain), and 10 in the
-arithmetic (lost carries, bounds rounded the wrong way, dropped series tails,
-one bit of precision too few). All 80 are caught.
+doubled, votes that are not discounted along a chain), 10 in the arithmetic
+(lost carries, bounds rounded the wrong way, dropped series tails, one bit of
+precision too few), and 18 in the weighted majority vote (weights that do not
+carry, comparisons the wrong way round, abstentions that are not charged,
+experts that are shown the vote instead of the truth, stale votes). All 98
+are caught.
 
 Two of the arithmetic bugs survived at first: dropping the bound on the
 neglected tail of a series changes nothing at the precisions P³ works with,
@@ -380,6 +449,7 @@ with `cargo test -- --ignored`, and the mutants with
 | Kosoy III Alg. 5, Lemma 36 | `Bisect`, the exponent `η̂` and the weights `ρ_r` | `exact::Weights` |
 | Kosoy III Alg. 6–7 | `Predict` and its fixed-point evaluation | `P3::vote`, `P3::predict` |
 | Kosoy III Lemmas 44, 54, 56, 57 | capacity, per-link, per-epoch and total bounds | `P3::capacity`, `p3::edge_budget`, `p3::epoch_mistake_bound`, `p3::mistake_bound` |
+| Littlestone & Warmuth 1994 (cited in Kosoy III §D.2) | the Weighted Majority algorithm, as a plurality vote with abstentions; its mistake bounds | `wm::WeightedMajority`, `wm::mistake_bound`, `wm::pair_mistake_bound` |
 | Kosoy I App. G; II Ex. D.1–D.2 | automatic, morphic, Sturmian test sequences | `seq.rs` |
 
 ### Where the code departs from the papers
@@ -417,6 +487,13 @@ with `cargo test -- --ignored`, and the mutants with
   compatible state; P³'s `Eval` follows the smallest arity; and when no chain
   has a forecast (the time index is itself a modulus) P³ predicts its model's
   own value, which is what makes `P³({k})` agree with TP round by round.
+* **The vote is not from the four papers.** It is the Weighted Majority
+  algorithm of Littlestone and Warmuth, which Kosoy III §D.2 compares the
+  vote inside P³ with, adapted in three ways: with more than two symbols the
+  vote is a plurality; an expert that abstains is charged like one that is
+  wrong, as in the papers; and `β` is a power of `1/2`, so that the weights
+  are compared exactly however far apart they are. The bound `2 m + 1` for
+  two experts is proved in `src/wm.rs`.
 * **Not implemented:** the alphabet-indexed structure for small fixed
   alphabets (Avnery §3.2, Lemma 13); prediction caching (Avnery §2.2); and a
   bit-level encoding of P³'s state, so the compression bound (6) of
@@ -429,6 +506,7 @@ with `cargo test -- --ignored`, and the mutants with
 use strpred::lzp::RlbwtLzp;
 use strpred::p3::P3;
 use strpred::tp::Tp;
+use strpred::wm::WeightedMajority;
 use strpred::{Predictor, seq};
 
 let mut predictor = RlbwtLzp::new();
@@ -447,11 +525,16 @@ let stats = strpred::run(&mut Tp::new(2), (0..100_000).map(seq::thue_morse));
 assert_eq!(stats.mistakes, 34);                // the theorem allows 460
 let stats = strpred::run(&mut P3::new(&[2, 3]), (0..10_000).map(seq::thue_morse));
 assert_eq!(stats.mistakes, 60);
+
+// One predictor for every kind of sequence above: the vote.
+let mut vote = WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]));
+let stats = strpred::run(&mut vote, (0..10_000).map(seq::thue_morse));
+assert_eq!(stats.mistakes, 62);                // LZP 102, P³ 60; at most 2 · 60 + 1
 ```
 
 Symbols are `u32`; the alphabet does not have to be declared. TP takes its
-base and P³ its set of arities; nothing else is configured. See
-`examples/quickstart.rs`.
+base, P³ its set of arities, and the vote its experts; nothing else is
+configured. See `examples/quickstart.rs`.
 
 ## Layout
 
@@ -464,11 +547,12 @@ src/rle/mod.rs         the IncrementalRle / AugmentedRle interface, NaiveRle
 src/tp.rs              Tabular Plurality (Kosoy II, Algorithms 1-6)
 src/p3.rs              Path Plurality of Pluralities (Kosoy III, Algorithms 1-9)
 src/exact.rs           big naturals, interval arithmetic, the weights of P³
+src/wm.rs              the Weighted Majority vote over any of the predictors
 src/lz77.rs            LZ77 factorization (test oracle)
 src/bwt.rs             brute-force BWT (test oracle)
 src/seq.rs             exact sequence generators
 src/bin/lzp_report.rs      the experiments on LZP and LZM
-src/bin/digits_report.rs   the experiments on TP and P³
+src/bin/digits_report.rs   the experiments on TP, P³ and the vote
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
 ```
@@ -478,14 +562,20 @@ examples/              quickstart, mutation testing
 
 ## Next
 
-1. **One predictor for all of the above**: a deterministic weighted-majority
-   vote over LZP, LZM and P³ keeps the best of their guarantees up to a
-   constant factor, and the table "which predictor handles what" shows why it
-   is needed.
-2. **Speed of P³**: its vote is recomputed from scratch at every round, in
-   exact arithmetic, although the set of chains changes rarely.
-3. **HDP** (Kosoy I §3), for automata that read the digits from the most
-   significant end (the row `u_8` of the first table).
+1. **The cost of a losing expert.** The vote runs every expert on every
+   symbol, and P³ is slowest exactly where it loses: on the Fibonacci word
+   its capacity keeps doubling, its tables are recomputed after every change,
+   and it takes about a millisecond per symbol by 10⁵ symbols. Either the
+   divergence tables are maintained incrementally, or P³ gets a cap on its
+   capacity: by Lemma 43 of Kosoy III it never restarts on a program that
+   fits under the cap, so it keeps its guarantee for those and stays cheap
+   on everything else.
+2. **More experts**: TP and P³ over several sets of arities, and HDP (Kosoy
+   I §3) for automata that read the digits from the most significant end
+   (the row `u_8` of the first table). The vote pays `log₂ N` for them.
+3. **Speed of P³** on the sequences it does predict: its vote is recomputed
+   from scratch at every round, in exact arithmetic, although the set of
+   chains changes rarely.
 4. Speed of LZP: queries that do not build root-to-leaf paths, shared lookups
    across the symbols of a prediction, and counting votes by scanning the runs
    of the interval so that LZP stops paying for the alphabet size.

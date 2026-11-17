@@ -5,7 +5,7 @@ profile) by running each predictor online from an empty state: guess the next
 symbol, see it, update.
 
 1. [Lempel-Ziv prediction: LZP and LZM](#lempel-ziv-prediction-lzp-and-lzm)
-2. [Prediction from the digits of the position: TP and P³](#prediction-from-the-digits-of-the-position-tp-and-p)
+2. [Prediction from the digits of the position, and the vote: TP, P³ and WM](#prediction-from-the-digits-of-the-position-and-the-vote-tp-p-and-wm)
 
 ## Lempel-Ziv prediction: LZP and LZM
 
@@ -116,7 +116,7 @@ Each sequence is fed symbol by symbol to a fresh `RlbwtLzp` and a fresh
 z: number of LZ77 phrases, checked against an independent suffix-automaton factorization up to n = 10^7 (beyond that, marked *, it is the predictors' own count).
 The mistake bound z(log₂n+1) was asserted at every row, for both predictors.
 
-## Prediction from the digits of the position: TP and P³
+## Prediction from the digits of the position, and the vote: TP, P³ and WM
 
 Output of
 
@@ -124,32 +124,33 @@ Output of
 cargo run --release --bin digits_report
 ```
 
-2 min 34 s in total. The program asserts every bound it prints.
+5 min 36 s in total. The program asserts every bound it prints.
 
 ### Which predictor handles what
 
 Mistakes on the first `n` symbols; `z` is the number of LZ77 phrases. TP(k) is
-Tabular Plurality in base `k`; P³ is run over the arities {2, 3}.
+Tabular Plurality in base `k`; P³ is run over the arities {2, 3}; the vote is
+the weighted majority vote over LZP and P³, with `β = 1/2`.
 
 `stopped at t (p% wrong)`: after `t` symbols TP held more than 200 states for
 one digit, which proves that no automaton with 200 states computes that prefix
 in that base (Kosoy II, Lemma A.8: the states are pairwise distinguishable
 residues); until then it had mispredicted `p`% of the symbols.
 
-| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) |
-|---|---|--:|--:|--:|--:|--:|--:|--:|
-| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 |
-| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 |
-| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 |
-| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 |
-| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 |
-| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 |
-| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 |
-| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 |
-| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 |
-| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 |
-| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 |
-| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 |
+| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) | vote |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 | 9 |
+| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 | 113 |
+| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 | 72 |
+| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 | 167 |
+| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 | 23 |
+| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 | 51 |
+| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 | 348 |
+| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 | 25 |
+| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 | 297 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 | 245 |
+| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 | 243 |
+| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 | 2013 |
 
 The sequences:
 
@@ -179,30 +180,31 @@ The two mixed-radix rows of the table above for the seeds 0 to 7 (seed 0 is
 the one shown there): 6 vertices per layer, the first 65 536 symbols. The
 radices are listed from the least significant digit.
 
-| radices | seed | z | LZP | TP(6) | P³({2,3}) |
-|---|--:|--:|--:|--:|--:|
-| 2323232323232 | 0 | 329 | 1464 | 149 | 239 |
-| 2323232323232 | 1 | 275 | 1209 | 152 | 233 |
-| 2323232323232 | 2 | 283 | 1183 | 145 | 221 |
-| 2323232323232 | 3 | 326 | 1518 | 150 | 225 |
-| 2323232323232 | 4 | 304 | 1311 | 148 | 254 |
-| 2323232323232 | 5 | 245 | 1079 | 152 | 211 |
-| 2323232323232 | 6 | 285 | 1260 | 146 | 240 |
-| 2323232323232 | 7 | 281 | 1272 | 136 | 232 |
-| 3223222323233 | 0 | 340 | 1493 | 797 | 242 |
-| 333223332323 | 1 | 245 | 1003 | 611 | 234 |
-| 333322332322 | 2 | 244 | 1063 | 749 | 314 |
-| 233223232333 | 3 | 188 | 734 | 121 | 234 |
-| 233223322333 | 4 | 315 | 1401 | 144 | 264 |
-| 23222233232232 | 5 | 235 | 922 | 944 | 261 |
-| 32223322232223 | 6 | 353 | 1567 | 389 | 262 |
-| 22332222222333 | 7 | 229 | 976 | 1071 | 245 |
+| radices | seed | z | LZP | TP(6) | P³({2,3}) | vote |
+|---|--:|--:|--:|--:|--:|--:|
+| 2323232323232 | 0 | 329 | 1464 | 149 | 239 | 245 |
+| 2323232323232 | 1 | 275 | 1209 | 152 | 233 | 237 |
+| 2323232323232 | 2 | 283 | 1183 | 145 | 221 | 222 |
+| 2323232323232 | 3 | 326 | 1518 | 150 | 225 | 227 |
+| 2323232323232 | 4 | 304 | 1311 | 148 | 254 | 255 |
+| 2323232323232 | 5 | 245 | 1079 | 152 | 211 | 213 |
+| 2323232323232 | 6 | 285 | 1260 | 146 | 240 | 240 |
+| 2323232323232 | 7 | 281 | 1272 | 136 | 232 | 233 |
+| 3223222323233 | 0 | 340 | 1493 | 797 | 242 | 243 |
+| 333223332323 | 1 | 245 | 1003 | 611 | 234 | 236 |
+| 333322332322 | 2 | 244 | 1063 | 749 | 314 | 315 |
+| 233223232333 | 3 | 188 | 734 | 121 | 234 | 235 |
+| 233223322333 | 4 | 315 | 1401 | 144 | 264 | 265 |
+| 23222233232232 | 5 | 235 | 922 | 944 | 261 | 262 |
+| 32223322232223 | 6 | 353 | 1567 | 389 | 262 | 272 |
+| 22332222222333 | 7 | 229 | 976 | 1071 | 245 | 246 |
 
 P³ makes between 211 and 314 mistakes whatever the order of the radices. TP
 in base 6 makes 136 to 152 when the radices alternate, so that every power
 of 6 is a partial product of the radices. In the irregular programs it makes
 121 and 144 where the powers of 6 up to 6⁵ still are partial products (seeds
-3 and 4), and 389 to 1 071 elsewhere.
+3 and 4), and 389 to 1 071 elsewhere. The vote over LZP and P³ follows P³,
+at most 10 mistakes behind it.
 
 ### TP on sequences that are automatic in its base
 
@@ -221,41 +223,41 @@ One run of `Tp::new(k)` per sequence; a row is its state after `n` symbols.
 
 | sequence | k | s | n | mistakes | bound | most states at a depth | state (bits) | ns/symbol |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|
-| Thue-Morse | 2 | 2 | 10^3 | 20 | 271 | 2 | 309 | 294 |
-| Thue-Morse | 2 | 2 | 10^4 | 28 | 379 | 2 | 541 | 353 |
-| Thue-Morse | 2 | 2 | 10^5 | 34 | 460 | 2 | 759 | 452 |
-| Thue-Morse | 2 | 2 | 10^6 | 40 | 541 | 2 | 1011 | 513 |
-| Thue-Morse | 2 | 2 | 10^7 | 48 | 649 | 2 | 1403 | 581 |
-| Rudin-Shapiro | 2 | 4 | 10^3 | 37 | 771 | 4 | 563 | 376 |
-| Rudin-Shapiro | 2 | 4 | 10^4 | 53 | 1079 | 4 | 981 | 432 |
-| Rudin-Shapiro | 2 | 4 | 10^5 | 70 | 1310 | 4 | 1454 | 501 |
-| Rudin-Shapiro | 2 | 4 | 10^6 | 87 | 1541 | 4 | 1955 | 615 |
-| Rudin-Shapiro | 2 | 4 | 10^7 | 103 | 1849 | 4 | 2673 | 619 |
-| paperfolding | 2 | 4 | 10^3 | 19 | 771 | 4 | 565 | 331 |
-| paperfolding | 2 | 4 | 10^4 | 26 | 1079 | 4 | 983 | 376 |
-| paperfolding | 2 | 4 | 10^5 | 33 | 1310 | 4 | 1456 | 445 |
-| paperfolding | 2 | 4 | 10^6 | 39 | 1541 | 4 | 1957 | 532 |
-| paperfolding | 2 | 4 | 10^7 | 46 | 1849 | 4 | 2675 | 617 |
-| Cantor | 3 | 2 | 10^3 | 13 | 348 | 2 | 241 | 212 |
-| Cantor | 3 | 2 | 10^4 | 17 | 447 | 2 | 383 | 233 |
-| Cantor | 3 | 2 | 10^5 | 21 | 546 | 2 | 532 | 408 |
-| Cantor | 3 | 2 | 10^6 | 25 | 645 | 2 | 705 | 353 |
-| Cantor | 3 | 2 | 10^7 | 30 | 744 | 2 | 937 | 361 |
-| digit sum base 10, mod 7 | 10 | 7 | 10^3 | 133 | 3886 | 7 | 739 | 301 |
-| digit sum base 10, mod 7 | 10 | 7 | 10^4 | 195 | 5182 | 7 | 1150 | 213 |
-| digit sum base 10, mod 7 | 10 | 7 | 10^5 | 257 | 6477 | 7 | 1579 | 216 |
-| digit sum base 10, mod 7 | 10 | 7 | 10^6 | 319 | 7772 | 7 | 2050 | 229 |
-| digit sum base 10, mod 7 | 10 | 7 | 10^7 | 381 | 9067 | 7 | 2617 | 271 |
-| random automaton, 20 states | 2 | 20 | 10^3 | 103 | 6597 | 16 | 1379 | 525 |
-| random automaton, 20 states | 2 | 20 | 10^4 | 199 | 9236 | 16 | 2955 | 471 |
-| random automaton, 20 states | 2 | 20 | 10^5 | 303 | 11215 | 16 | 4731 | 498 |
-| random automaton, 20 states | 2 | 20 | 10^6 | 404 | 13194 | 16 | 6799 | 572 |
-| random automaton, 20 states | 2 | 20 | 10^7 | 493 | 15832 | 16 | 9587 | 665 |
-| random automaton, 12 states | 3 | 12 | 10^3 | 125 | 4000 | 12 | 1168 | 504 |
-| random automaton, 12 states | 3 | 12 | 10^4 | 209 | 5143 | 12 | 2129 | 360 |
-| random automaton, 12 states | 3 | 12 | 10^5 | 281 | 6286 | 12 | 3012 | 411 |
-| random automaton, 12 states | 3 | 12 | 10^6 | 371 | 7429 | 12 | 4229 | 441 |
-| random automaton, 12 states | 3 | 12 | 10^7 | 436 | 8571 | 12 | 5512 | 480 |
+| Thue-Morse | 2 | 2 | 10^3 | 20 | 271 | 2 | 309 | 321 |
+| Thue-Morse | 2 | 2 | 10^4 | 28 | 379 | 2 | 541 | 355 |
+| Thue-Morse | 2 | 2 | 10^5 | 34 | 460 | 2 | 759 | 541 |
+| Thue-Morse | 2 | 2 | 10^6 | 40 | 541 | 2 | 1011 | 524 |
+| Thue-Morse | 2 | 2 | 10^7 | 48 | 649 | 2 | 1403 | 599 |
+| Rudin-Shapiro | 2 | 4 | 10^3 | 37 | 771 | 4 | 563 | 335 |
+| Rudin-Shapiro | 2 | 4 | 10^4 | 53 | 1079 | 4 | 981 | 369 |
+| Rudin-Shapiro | 2 | 4 | 10^5 | 70 | 1310 | 4 | 1454 | 467 |
+| Rudin-Shapiro | 2 | 4 | 10^6 | 87 | 1541 | 4 | 1955 | 548 |
+| Rudin-Shapiro | 2 | 4 | 10^7 | 103 | 1849 | 4 | 2673 | 641 |
+| paperfolding | 2 | 4 | 10^3 | 19 | 771 | 4 | 565 | 438 |
+| paperfolding | 2 | 4 | 10^4 | 26 | 1079 | 4 | 983 | 484 |
+| paperfolding | 2 | 4 | 10^5 | 33 | 1310 | 4 | 1456 | 459 |
+| paperfolding | 2 | 4 | 10^6 | 39 | 1541 | 4 | 1957 | 539 |
+| paperfolding | 2 | 4 | 10^7 | 46 | 1849 | 4 | 2675 | 650 |
+| Cantor | 3 | 2 | 10^3 | 13 | 348 | 2 | 241 | 214 |
+| Cantor | 3 | 2 | 10^4 | 17 | 447 | 2 | 383 | 246 |
+| Cantor | 3 | 2 | 10^5 | 21 | 546 | 2 | 532 | 312 |
+| Cantor | 3 | 2 | 10^6 | 25 | 645 | 2 | 705 | 354 |
+| Cantor | 3 | 2 | 10^7 | 30 | 744 | 2 | 937 | 408 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^3 | 133 | 3886 | 7 | 739 | 285 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^4 | 195 | 5182 | 7 | 1150 | 212 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^5 | 257 | 6477 | 7 | 1579 | 215 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^6 | 319 | 7772 | 7 | 2050 | 253 |
+| digit sum base 10, mod 7 | 10 | 7 | 10^7 | 381 | 9067 | 7 | 2617 | 289 |
+| random automaton, 20 states | 2 | 20 | 10^3 | 103 | 6597 | 16 | 1379 | 529 |
+| random automaton, 20 states | 2 | 20 | 10^4 | 199 | 9236 | 16 | 2955 | 474 |
+| random automaton, 20 states | 2 | 20 | 10^5 | 303 | 11215 | 16 | 4731 | 507 |
+| random automaton, 20 states | 2 | 20 | 10^6 | 404 | 13194 | 16 | 6799 | 624 |
+| random automaton, 20 states | 2 | 20 | 10^7 | 493 | 15832 | 16 | 9587 | 693 |
+| random automaton, 12 states | 3 | 12 | 10^3 | 125 | 4000 | 12 | 1168 | 461 |
+| random automaton, 12 states | 3 | 12 | 10^4 | 209 | 5143 | 12 | 2129 | 357 |
+| random automaton, 12 states | 3 | 12 | 10^5 | 281 | 6286 | 12 | 3012 | 361 |
+| random automaton, 12 states | 3 | 12 | 10^6 | 371 | 7429 | 12 | 4229 | 417 |
+| random automaton, 12 states | 3 | 12 | 10^7 | 436 | 8571 | 12 | 5512 | 481 |
 
 ### P³ on sequences of small layered zipline complexity
 
@@ -281,35 +283,85 @@ after `n` symbols.
 
 | sequence | R | s | n | mistakes | bound | restarts | capacity | 4(s+σ) | scales | most states at a scale | ns/symbol |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Thue-Morse | {2,3} | 2 | 10^3 | 46 | 108018 | 2 | 4 | 16 | 16 | 4 | 17031 |
-| Thue-Morse | {2,3} | 2 | 10^4 | 60 | 190410 | 2 | 4 | 16 | 22 | 4 | 6733 |
-| Thue-Morse | {2,3} | 2 | 10^5 | 74 | 278793 | 2 | 4 | 16 | 23 | 4 | 5732 |
-| Thue-Morse | {2,3} | 2 | 10^6 | 86 | 383971 | 2 | 4 | 16 | 26 | 4 | 6799 |
-| Cantor | {2,3} | 2 | 10^3 | 21 | 108018 | 2 | 4 | 16 | 25 | 4 | 28679 |
-| Cantor | {2,3} | 2 | 10^4 | 31 | 190410 | 2 | 4 | 16 | 31 | 4 | 12108 |
-| Cantor | {2,3} | 2 | 10^5 | 41 | 278793 | 2 | 4 | 16 | 37 | 4 | 11635 |
-| Cantor | {2,3} | 2 | 10^6 | 56 | 383971 | 2 | 4 | 16 | 45 | 4 | 14000 |
-| digit sum base 6, mod 2 | {2,3} | 6 | 10^3 | 32 | 108018 | 2 | 4 | 32 | 22 | 4 | 26521 |
-| digit sum base 6, mod 2 | {2,3} | 6 | 10^4 | 43 | 190410 | 2 | 4 | 32 | 24 | 4 | 11865 |
-| digit sum base 6, mod 2 | {2,3} | 6 | 10^5 | 52 | 278793 | 2 | 4 | 32 | 28 | 4 | 9472 |
-| digit sum base 6, mod 2 | {2,3} | 6 | 10^6 | 60 | 383971 | 2 | 4 | 32 | 32 | 4 | 10525 |
-| digit sum base 10, mod 4 | {2,5} | 20 | 10^3 | 63 | 508545 | 3 | 8 | 96 | 22 | 8 | 33404 |
-| digit sum base 10, mod 4 | {2,5} | 20 | 10^4 | 82 | 882687 | 3 | 8 | 96 | 25 | 8 | 12309 |
-| digit sum base 10, mod 4 | {2,5} | 20 | 10^5 | 100 | 1279141 | 3 | 8 | 96 | 28 | 8 | 10143 |
-| digit sum base 10, mod 4 | {2,5} | 20 | 10^6 | 118 | 1748762 | 3 | 8 | 96 | 31 | 8 | 11174 |
-| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^3 | 89 | 293476 | 3 | 8 | 24 | 16 | 7 | 25258 |
-| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^4 | 117 | 517330 | 3 | 8 | 24 | 19 | 8 | 6858 |
-| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^5 | 158 | 757464 | 3 | 8 | 24 | 18 | 8 | 4777 |
-| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^6 | 192 | 1043226 | 3 | 8 | 24 | 24 | 8 | 5439 |
-| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^3 | 164 | 744488 | 4 | 16 | 40 | 22 | 16 | 42822 |
-| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^4 | 265 | 1312360 | 4 | 16 | 40 | 23 | 14 | 11960 |
-| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^5 | 349 | 1921531 | 4 | 16 | 40 | 22 | 16 | 9558 |
-| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^6 | 418 | 2646449 | 4 | 16 | 40 | 25 | 16 | 9497 |
-| Rudin-Shapiro | {2,3,5} | 4 | 10^3 | 136 | 786846 | 3 | 8 | 24 | 25 | 8 | 54063 |
-| Rudin-Shapiro | {2,3,5} | 4 | 10^4 | 190 | 1377639 | 3 | 8 | 24 | 30 | 8 | 13886 |
-| Rudin-Shapiro | {2,3,5} | 4 | 10^5 | 243 | 2008058 | 3 | 8 | 24 | 32 | 8 | 8947 |
-| Rudin-Shapiro | {2,3,5} | 4 | 10^6 | 296 | 2756786 | 3 | 8 | 24 | 37 | 8 | 9760 |
+| Thue-Morse | {2,3} | 2 | 10^3 | 46 | 108018 | 2 | 4 | 16 | 16 | 4 | 17159 |
+| Thue-Morse | {2,3} | 2 | 10^4 | 60 | 190410 | 2 | 4 | 16 | 22 | 4 | 6976 |
+| Thue-Morse | {2,3} | 2 | 10^5 | 74 | 278793 | 2 | 4 | 16 | 23 | 4 | 6717 |
+| Thue-Morse | {2,3} | 2 | 10^6 | 86 | 383971 | 2 | 4 | 16 | 26 | 4 | 7209 |
+| Cantor | {2,3} | 2 | 10^3 | 21 | 108018 | 2 | 4 | 16 | 25 | 4 | 22790 |
+| Cantor | {2,3} | 2 | 10^4 | 31 | 190410 | 2 | 4 | 16 | 31 | 4 | 11688 |
+| Cantor | {2,3} | 2 | 10^5 | 41 | 278793 | 2 | 4 | 16 | 37 | 4 | 12336 |
+| Cantor | {2,3} | 2 | 10^6 | 56 | 383971 | 2 | 4 | 16 | 45 | 4 | 14999 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^3 | 32 | 108018 | 2 | 4 | 32 | 22 | 4 | 22043 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^4 | 43 | 190410 | 2 | 4 | 32 | 24 | 4 | 12157 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^5 | 52 | 278793 | 2 | 4 | 32 | 28 | 4 | 10883 |
+| digit sum base 6, mod 2 | {2,3} | 6 | 10^6 | 60 | 383971 | 2 | 4 | 32 | 32 | 4 | 11225 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^3 | 63 | 508545 | 3 | 8 | 96 | 22 | 8 | 37608 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^4 | 82 | 882687 | 3 | 8 | 96 | 25 | 8 | 13790 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^5 | 100 | 1279141 | 3 | 8 | 96 | 28 | 8 | 10468 |
+| digit sum base 10, mod 4 | {2,5} | 20 | 10^6 | 118 | 1748762 | 3 | 8 | 96 | 31 | 8 | 11722 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^3 | 89 | 293476 | 3 | 8 | 24 | 16 | 7 | 33489 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^4 | 117 | 517330 | 3 | 8 | 24 | 19 | 8 | 9729 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^5 | 158 | 757464 | 3 | 8 | 24 | 18 | 8 | 5669 |
+| mixed radix, irregular 2s and 3s, width 4 | {2,3} | 4 | 10^6 | 192 | 1043226 | 3 | 8 | 24 | 24 | 8 | 5698 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^3 | 164 | 744488 | 4 | 16 | 40 | 22 | 16 | 42854 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^4 | 265 | 1312360 | 4 | 16 | 40 | 23 | 14 | 12038 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^5 | 349 | 1921531 | 4 | 16 | 40 | 22 | 16 | 8790 |
+| mixed radix, irregular 2s and 3s, width 8 | {2,3} | 8 | 10^6 | 418 | 2646449 | 4 | 16 | 40 | 25 | 16 | 9785 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^3 | 136 | 786846 | 3 | 8 | 24 | 25 | 8 | 60067 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^4 | 190 | 1377639 | 3 | 8 | 24 | 30 | 8 | 17031 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^5 | 243 | 2008058 | 3 | 8 | 24 | 32 | 8 | 10869 |
+| Rudin-Shapiro | {2,3,5} | 4 | 10^6 | 296 | 2756786 | 3 | 8 | 24 | 37 | 8 | 10042 |
 
 The Rudin-Shapiro sequence is predicted over {2, 3, 5}, two arities more
 than it needs: 296 mistakes at 10⁶ symbols, against 87 for TP in base 2 in the
 previous table.
+
+### The vote over LZP and P³
+
+One run of `WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]))`
+per sequence; a row is its state after `n` symbols.
+
+* **LZP**, **P³({2,3})** — the mistakes of the two experts. Inside the vote
+  they predict exactly as they do alone.
+* **vote** — the mistakes of the vote, and **vote - min** its distance to the
+  better expert.
+* **bound** — `2 min + 1`, the guarantee of a vote between two experts.
+* **ns/symbol** — the vote and its two experts, averaged over the prefix.
+
+| sequence | n | LZP | P³({2,3}) | vote | vote - min | bound 2 min + 1 | ns/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | 10^3 | 8 | 70 | 9 | 1 | 17 | 43725 |
+| period 7 | 10^4 | 8 | 79 | 9 | 1 | 17 | 35204 |
+| period 7 | 10^5 | 8 | 87 | 9 | 1 | 17 | 53092 |
+| period 7 | 10^6 | 8 | 88 | 9 | 1 | 17 | 71435 |
+| Fibonacci | 10^3 | 42 | 120 | 42 | 0 | 85 | 47268 |
+| Fibonacci | 10^4 | 75 | 439 | 75 | 0 | 151 | 54622 |
+| Fibonacci | 10^5 | 124 | 2130 | 124 | 0 | 249 | 443798 |
+| Thue-Morse | 10^3 | 62 | 46 | 48 | 2 | 93 | 25200 |
+| Thue-Morse | 10^4 | 102 | 60 | 62 | 2 | 121 | 9727 |
+| Thue-Morse | 10^5 | 159 | 74 | 76 | 2 | 149 | 7595 |
+| Thue-Morse | 10^6 | 227 | 86 | 88 | 2 | 173 | 8429 |
+| Rudin-Shapiro | 10^3 | 87 | 98 | 87 | 0 | 175 | 26445 |
+| Rudin-Shapiro | 10^4 | 161 | 135 | 138 | 3 | 271 | 8842 |
+| Rudin-Shapiro | 10^5 | 269 | 173 | 176 | 3 | 347 | 8673 |
+| Rudin-Shapiro | 10^6 | 427 | 208 | 211 | 3 | 417 | 9236 |
+| Example D.1, v_10 | 10^3 | 1 | 1 | 1 | 0 | 3 | 30007 |
+| Example D.1, v_10 | 10^4 | 49 | 93 | 49 | 0 | 99 | 32117 |
+| Example D.1, v_10 | 10^5 | 765 | 335 | 335 | 0 | 671 | 14186 |
+| Example D.1, v_10 | 10^6 | 9786 | 827 | 827 | 0 | 1655 | 14606 |
+| random automaton, base 2, 8 states | 10^3 | 195 | 168 | 174 | 6 | 337 | 39339 |
+| random automaton, base 2, 8 states | 10^4 | 475 | 243 | 249 | 6 | 487 | 12903 |
+| random automaton, base 2, 8 states | 10^5 | 967 | 317 | 323 | 6 | 635 | 10112 |
+| random automaton, base 2, 8 states | 10^6 | 1501 | 379 | 385 | 6 | 759 | 10426 |
+| mixed radix, irregular 2s and 3s, width 6 | 10^3 | 190 | 105 | 108 | 3 | 211 | 51351 |
+| mixed radix, irregular 2s and 3s, width 6 | 10^4 | 622 | 171 | 174 | 3 | 343 | 20199 |
+| mixed radix, irregular 2s and 3s, width 6 | 10^5 | 1406 | 236 | 239 | 3 | 473 | 14027 |
+| mixed radix, irregular 2s and 3s, width 6 | 10^6 | 2449 | 300 | 303 | 3 | 601 | 15369 |
+
+The Fibonacci row stops at 10⁵ symbols: P³ cannot predict that word, its
+capacity keeps doubling, and by then it takes about a millisecond per symbol
+(444 µs on average over the whole prefix). The vote pays for every expert,
+also for the one it does not follow.
+
+The mixed-radix program of this table is drawn for 10⁶ symbols; it is not
+the program of the first table, which is drawn for 65 536.

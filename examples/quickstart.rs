@@ -1,5 +1,6 @@
 //! Predicting sequences online: LZP and LZM on a Sturmian word, TP and P³
-//! on sequences defined through the digits of the position.
+//! on sequences defined through the digits of the position, and the vote
+//! that combines them.
 //!
 //! ```text
 //! cargo run --release --example quickstart
@@ -12,6 +13,7 @@ use strpred::predictor::lz_mistake_bound;
 use strpred::rng::SplitMix64;
 use strpred::seq::LayeredZlp;
 use strpred::tp::{self, Tp};
+use strpred::wm::{self, WeightedMajority};
 use strpred::{Predictor, seq};
 
 fn main() {
@@ -74,4 +76,17 @@ fn main() {
     let mut lzp = RlbwtLzp::new();
     let stats = strpred::run(&mut lzp, (0..length).map(|t| program.at(t)));
     println!("  LZP mistakes            : {} ({} LZ77 phrases)", stats.mistakes, lzp.state().phrases());
+
+    // One predictor for both kinds of sequence: the weighted majority vote
+    // over LZP and P³ follows whichever has been wrong less often, and makes
+    // at most twice the mistakes of the better one, plus one.
+    let both = || WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]));
+    let mut vote = both();
+    let stats = strpred::run(&mut vote, (0..length).map(|t| program.at(t)));
+    println!("  vote over LZP and P³    : {} (guaranteed {})", stats.mistakes, wm::pair_mistake_bound(vote.best()));
+    let short = 20_000;
+    let mut vote = both();
+    let stats = strpred::run(&mut vote, word[..short].iter().copied());
+    println!("Fibonacci word again, the first {short} symbols");
+    println!("  LZP, P³, their vote     : {}, {}, {}", vote.mistakes(0), vote.mistakes(1), stats.mistakes);
 }

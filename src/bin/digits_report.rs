@@ -1,15 +1,17 @@
 //! Experiments: TP and P³, the predictors that read the digits of the
-//! position, next to the Lempel-Ziv predictor.
+//! position, next to the Lempel-Ziv predictor, and the weighted majority
+//! vote over LZP and P³.
 //!
 //! ```text
-//! cargo run --release --bin digits_report -- [--exp E] [--tp-exp A] [--p3-exp B] [--table K]
+//! cargo run --release --bin digits_report -- [--exp E] [--tp-exp A] [--p3-exp B] [--wm-exp C] [--table K]
 //! ```
 //!
-//! Four tables are printed (or the `K`-th one only):
+//! Five tables are printed (or the `K`-th one only):
 //!
 //! 1. which predictor handles which kind of sequence: the mistakes of LZP,
-//!    TP in bases 2, 3 and 6, and P³ over the arities {2, 3}, on the same
-//!    prefixes of length about `2^E` (default `E = 16`);
+//!    TP in bases 2, 3 and 6, P³ over the arities {2, 3}, and the vote over
+//!    LZP and P³, on the same prefixes of length about `2^E` (default
+//!    `E = 16`);
 //! 2. the mixed-radix rows of the first table for eight random programs
 //!    each;
 //! 3. TP on sequences that are automatic in its base, for prefixes of length
@@ -17,7 +19,9 @@
 //!    Kosoy 2026b and the state bound of its Lemma A.8, both asserted;
 //! 4. P³ on sequences of small layered zipline complexity, for prefixes of
 //!    length up to `10^B` (default 6), with the bounds of Lemmas 44 and 57
-//!    of Kosoy 2026c, both asserted.
+//!    of Kosoy 2026c, both asserted;
+//! 5. the vote over LZP and P³ for prefixes of length up to `10^C`
+//!    (default 6), with its bound `2 min + 1`, asserted.
 #![forbid(unsafe_code)]
 
 use std::time::{Duration, Instant};
@@ -27,6 +31,7 @@ use strpred::p3::{self, P3};
 use strpred::rng::SplitMix64;
 use strpred::seq::{self, Dfao, LayeredZlp, Sturmian};
 use strpred::tp::{self, Tp};
+use strpred::wm::{self, WeightedMajority};
 use strpred::{Predictor, Symbol, lz77};
 
 type Sequence = Box<dyn Fn(u64) -> Symbol>;
@@ -71,6 +76,23 @@ fn mixed_radix_program(n: u64, width: u32, alternating: bool, seed: u64) -> Laye
         length *= r;
     }
     LayeredZlp::random_stable(&profile, width, 2, &mut rng)
+}
+
+/// The vote over LZP (expert 0) and P³ over the arities {2, 3} (expert 1).
+fn lzp_and_p3() -> WeightedMajority {
+    WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]))
+}
+
+/// Runs the vote over LZP and P³ on the first `n` symbols and returns the
+/// mistakes of LZP, of P³ and of the vote. Inside the vote the two experts
+/// predict exactly as they do alone.
+fn vote_cells(sequence: &Sequence, n: u64) -> (u64, u64, u64) {
+    let mut vote = lzp_and_p3();
+    let mistakes = play(&mut vote, sequence, 0, n).0;
+    assert_eq!(mistakes, vote.own_mistakes());
+    let (lzp, p3) = (vote.mistakes(0), vote.mistakes(1));
+    assert!(mistakes <= wm::pair_mistake_bound(lzp.min(p3)), "the bound of the vote fails");
+    (lzp, p3, mistakes)
 }
 
 /// In the first table, TP is stopped when a depth holds more states than this.
@@ -158,20 +180,22 @@ fn table_one(exp: u32) {
     println!("### Which predictor handles what");
     println!();
     println!(
-        "Mistakes on the first `n` symbols; `z` is the number of LZ77 phrases. `stopped at t (p% wrong)`: after `t` symbols TP held more than {TP_GIVES_UP} states at one depth, which proves that no automaton with {TP_GIVES_UP} states computes that prefix in that base (Kosoy 2026b, Lemma A.8); until then it had mispredicted `p`% of the symbols."
+        "Mistakes on the first `n` symbols; `z` is the number of LZ77 phrases. The vote is the weighted majority over LZP and P³. `stopped at t (p% wrong)`: after `t` symbols TP held more than {TP_GIVES_UP} states at one depth, which proves that no automaton with {TP_GIVES_UP} states computes that prefix in that base (Kosoy 2026b, Lemma A.8); until then it had mispredicted `p`% of the symbols."
     );
     println!();
-    println!("| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({{2,3}}) |");
-    println!("|---|---|--:|--:|--:|--:|--:|--:|--:|");
+    println!("| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({{2,3}}) | vote |");
+    println!("|---|---|--:|--:|--:|--:|--:|--:|--:|--:|");
     for row in rows {
         let word: Vec<Symbol> = (0..row.n).map(&row.sequence).collect();
         let z = lz77::complexity(&word);
         drop(word);
-        let lzp = play(&mut RlbwtLzp::new(), &row.sequence, 0, row.n).0;
         let tp = |k: u32| tp_cell(k, &row.sequence, row.n);
         let (tp2, tp3, tp6) = (tp(2), tp(3), tp(6));
-        let p3 = play(&mut P3::new(&[2, 3]), &row.sequence, 0, row.n).0;
-        println!("| {} | {} | {} | {z} | {lzp} | {tp2} | {tp3} | {tp6} | {p3} |", row.name, row.structure, row.n);
+        let (lzp, p3, vote) = vote_cells(&row.sequence, row.n);
+        println!(
+            "| {} | {} | {} | {z} | {lzp} | {tp2} | {tp3} | {tp6} | {p3} | {vote} |",
+            row.name, row.structure, row.n
+        );
     }
     println!();
 }
@@ -187,8 +211,8 @@ fn table_mixed(exp: u32) {
         "The mixed-radix rows of the first table (width 6, first `n = {n}` symbols) for the seeds 0 to 7. The radices are listed from the least significant digit."
     );
     println!();
-    println!("| radices | seed | z | LZP | TP(6) | P³({{2,3}}) |");
-    println!("|---|--:|--:|--:|--:|--:|");
+    println!("| radices | seed | z | LZP | TP(6) | P³({{2,3}}) | vote |");
+    println!("|---|--:|--:|--:|--:|--:|--:|");
     for alternating in [true, false] {
         for seed in 0..8 {
             let program = mixed_radix_program(n, 6, alternating, seed);
@@ -197,10 +221,9 @@ fn table_mixed(exp: u32) {
             let word: Vec<Symbol> = (0..n).map(&sequence).collect();
             let z = lz77::complexity(&word);
             drop(word);
-            let lzp = play(&mut RlbwtLzp::new(), &sequence, 0, n).0;
             let tp6 = tp_cell(6, &sequence, n);
-            let p3 = play(&mut P3::new(&[2, 3]), &sequence, 0, n).0;
-            println!("| {radices} | {seed} | {z} | {lzp} | {tp6} | {p3} |");
+            let (lzp, p3, vote) = vote_cells(&sequence, n);
+            println!("| {radices} | {seed} | {z} | {lzp} | {tp6} | {p3} | {vote} |");
         }
     }
     println!();
@@ -308,15 +331,67 @@ fn table_three(max_exp: u32) {
     println!();
 }
 
+/// The vote over LZP and P³ for growing prefixes.
+fn table_vote(max_exp: u32) {
+    let n_max = 10u64.pow(max_exp);
+    // Example D.1 has words of length 4^j: the first one that is long enough.
+    let d1 = (1..).find(|&j| 4u64.pow(j) >= n_max).unwrap();
+    let irregular = mixed_radix_program(n_max, 6, false, 0);
+    let fibonacci = Sturmian::new(|j| if j == 1 { 2 } else { 1 }, n_max);
+    let random_automaton = Dfao::random(2, 8, 2, &mut SplitMix64::new(0));
+    // P³ takes about a millisecond per symbol on the Fibonacci word once it
+    // has read 10^5 symbols: that row stops there.
+    let cases: Vec<(String, u32, Sequence)> = vec![
+        ("period 7".into(), max_exp, Box::new(|t| [0, 1, 1, 0, 2, 1, 0][(t % 7) as usize])),
+        ("Fibonacci".into(), max_exp.min(5), Box::new(move |t| fibonacci.at(t))),
+        ("Thue-Morse".into(), max_exp, Box::new(seq::thue_morse)),
+        ("Rudin-Shapiro".into(), max_exp, Box::new(seq::rudin_shapiro)),
+        (format!("Example D.1, v_{d1}"), max_exp, Box::new(seq::example_d1_rtl(d1))),
+        ("random automaton, base 2, 8 states".into(), max_exp, automaton_sequence(random_automaton, 40)),
+        ("mixed radix, irregular 2s and 3s, width 6".into(), max_exp, Box::new(move |t| irregular.at(t))),
+    ];
+    println!("### The vote over LZP and P³");
+    println!();
+    println!(
+        "The weighted majority vote over LZP and P³({{2,3}}): the mistakes of the two experts, those of the vote, and its bound `2 min + 1`; `ns/symbol` is for the vote, experts included."
+    );
+    println!();
+    println!("| sequence | n | LZP | P³({{2,3}}) | vote | vote - min | bound 2 min + 1 | ns/symbol |");
+    println!("|---|--:|--:|--:|--:|--:|--:|--:|");
+    for (name, top, sequence) in cases {
+        let mut vote = lzp_and_p3();
+        let (mut mistakes, mut elapsed, mut done) = (0u64, Duration::ZERO, 0u64);
+        for exp in 3..=top {
+            let n = 10u64.pow(exp);
+            let (m, e) = play(&mut vote, &sequence, done, n);
+            mistakes += m;
+            elapsed += e;
+            done = n;
+            assert_eq!(mistakes, vote.own_mistakes());
+            let (lzp, p3) = (vote.mistakes(0), vote.mistakes(1));
+            let best = lzp.min(p3);
+            let bound = wm::pair_mistake_bound(best);
+            assert!(mistakes <= bound, "{name}: the bound of the vote fails");
+            println!(
+                "| {name} | 10^{exp} | {lzp} | {p3} | {mistakes} | {} | {bound} | {:.0} |",
+                mistakes as i64 - best as i64,
+                elapsed.as_nanos() as f64 / n as f64
+            );
+        }
+    }
+    println!();
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|k| args.get(k + 1)).cloned();
     let exp: u32 = flag("--exp").map_or(16, |v| v.parse().expect("--exp takes an integer"));
     let tp_exp: u32 = flag("--tp-exp").map_or(7, |v| v.parse().expect("--tp-exp takes an integer"));
     let p3_exp: u32 = flag("--p3-exp").map_or(6, |v| v.parse().expect("--p3-exp takes an integer"));
-    let only: Option<u32> = flag("--table").map(|v| v.parse().expect("--table takes a number from 1 to 4"));
+    let wm_exp: u32 = flag("--wm-exp").map_or(6, |v| v.parse().expect("--wm-exp takes an integer"));
+    let only: Option<u32> = flag("--table").map(|v| v.parse().expect("--table takes a number from 1 to 5"));
     assert!((8..=24).contains(&exp), "--exp must be between 8 and 24");
-    assert!(only.is_none_or(|k| (1..=4).contains(&k)), "--table takes a number from 1 to 4");
+    assert!(only.is_none_or(|k| (1..=5).contains(&k)), "--table takes a number from 1 to 5");
     let wanted = |k: u32| only.is_none_or(|o| o == k);
     if wanted(1) {
         table_one(exp);
@@ -329,5 +404,8 @@ fn main() {
     }
     if wanted(4) {
         table_three(p3_exp);
+    }
+    if wanted(5) {
+        table_vote(wm_exp);
     }
 }
