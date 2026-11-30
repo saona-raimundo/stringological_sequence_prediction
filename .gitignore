@@ -1,2 +1,6 @@
 /target
 /bench/target
+/bench/build
+/bench/third_party
+/bench/drivers/*/target
+__pycache__/

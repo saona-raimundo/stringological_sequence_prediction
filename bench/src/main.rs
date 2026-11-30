@@ -2,9 +2,17 @@
 //!
 //! ```text
 //! strpred-bench corpus TITLE FILE...        byte files: error rates, induced code, compressors
+//! strpred-bench large TITLE FILE...         large byte files: LZM alone, with the size of its state
 //! strpred-bench synthetic [EXP]             the crate's own sequences against the compressors
 //! strpred-bench oeis SEQ_DIR [MIN_TERMS [CSV]]   the sequences of the OEIS over small alphabets
+//! strpred-bench export SUITE...             the sequences of a suite, for other people's predictors
+//! strpred-bench versus SUITE... -- NAME=GUESSES...   the suite, with the guesses those predictors made
+//! strpred-bench sampled CONTEXT SUITE... -- NAME=GUESSES...   the same at the positions the programs answered
+//! strpred-bench agree GUESSES GUESSES [SKIP]         whether two files hold the same guesses
 //! ```
+//!
+//! A suite is `synthetic EXP [SKIP...]`, `small EXP`, `files FILE...`, `head BYTES FILE...`,
+//! `oeis SEQ_DIR MIN_TERMS` or `lines FILE`; see `versus.rs`.
 //!
 //! Every predictor is run online from an empty state: it guesses the next
 //! symbol, then sees it. See BENCHMARKS.md at the root of the repository
@@ -15,6 +23,7 @@ mod eval;
 mod oeis;
 mod synthetic;
 mod tools;
+mod versus;
 mod yardstick;
 
 use std::collections::BTreeMap;
@@ -124,6 +133,61 @@ fn corpus(title: &str, files: &[String]) {
             total_bits[0] / 8.0,
             total_bits[1] / 8.0
         );
+    }
+    println!();
+}
+
+/// Large byte files: LZM alone, with the size of its state. One row per
+/// file, printed as soon as it is ready.
+fn large_files(title: &str, files: &[String]) {
+    use std::io::Write;
+    use strpred::rle::IncrementalRle;
+    println!("### {title}");
+    println!();
+    println!(
+        "| file | bytes | symbols | z | bound z (log₂ n + 1), % of n | LZM mistakes | LZM | LZM code | {} | BWT runs | state | µs/byte |",
+        COMPRESSORS.map(|c| c.name).join(" | ")
+    );
+    println!("|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|");
+    for path in files {
+        let data = std::fs::read(path).unwrap_or_else(|e| panic!("{path}: {e}"));
+        let mut present = [false; 256];
+        for &b in &data {
+            present[usize::from(b)] = true;
+        }
+        let alphabet = present.iter().filter(|&&p| p).count() as u32;
+        let mut lzm = RlbwtLzm::new();
+        let mut code = eval::MistakeCode::new(alphabet);
+        let mut mistakes = 0u64;
+        let started = std::time::Instant::now();
+        for &b in &data {
+            let c = Symbol::from(b);
+            let guess = lzm.predict();
+            let right = guess == Some(c);
+            mistakes += u64::from(!right);
+            code.record(guess.is_some(), right);
+            lzm.update(c);
+        }
+        let seconds = started.elapsed().as_secs_f64();
+        let n = data.len() as f64;
+        let z = lzm.state().phrases();
+        let bound = z as f64 * (n.log2() + 1.0);
+        assert!(mistakes as f64 <= bound, "{path}: the Lempel-Ziv bound fails");
+        let compressed: Vec<u64> =
+            COMPRESSORS.iter().map(|c| c.compressed_size(&data).expect("a system compressor")).collect();
+        let name = Path::new(path).file_name().map_or(path.clone(), |f| f.to_string_lossy().into_owned());
+        println!(
+            "| {name} | {} | {alphabet} | {z} | {:.2} | {mistakes} | {:.3} | {:.3} | {} | {} | {:.1} MiB | {:.1} |",
+            data.len(),
+            100.0 * bound / n,
+            100.0 * mistakes as f64 / n,
+            code.bits() / n,
+            compressed.iter().map(|&c| format!("{:.3}", 8.0 * c as f64 / n)).collect::<Vec<_>>().join(" | "),
+            lzm.state().runs(),
+            lzm.state().rle().heap_bytes() as f64 / (1 << 20) as f64,
+            1e6 * seconds / n,
+        );
+        std::io::stdout().flush().expect("standard output");
     }
     println!();
 }
@@ -332,14 +396,40 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.first().map(String::as_str) {
         Some("corpus") if args.len() >= 3 => corpus(&args[1], &args[2..]),
+        Some("large") if args.len() >= 3 => large_files(&args[1], &args[2..]),
         Some("synthetic") => synthetic_table(args.get(1).map_or(16, |e| e.parse().expect("an exponent"))),
         Some("oeis") if args.len() >= 2 => oeis_tables(
             &args[1],
             args.get(2).map_or(64, |m| m.parse().expect("a number of terms")),
             args.get(3).map(String::as_str),
         ),
+        Some("export") => {
+            let out = std::io::stdout();
+            versus::export(&versus::suite(&args[1..]), &mut std::io::BufWriter::new(out.lock()));
+        }
+        Some("versus") => {
+            let cut = args.iter().position(|a| a == "--").unwrap_or(args.len());
+            let mut programs: Vec<versus::Guesses> =
+                args.iter().skip(cut + 1).map(|spec| versus::Guesses::open(spec)).collect();
+            versus::versus(&versus::suite(&args[1..cut]), &mut programs);
+        }
+        Some("sampled") if args.len() >= 3 => {
+            let context: usize = args[1].parse().expect("a number of symbols");
+            let cut = args.iter().position(|a| a == "--").unwrap_or(args.len());
+            let mut programs: Vec<versus::Guesses> =
+                args.iter().skip(cut + 1).map(|spec| versus::Guesses::open(spec)).collect();
+            versus::sampled(&versus::suite(&args[2..cut]), context, &mut programs);
+        }
+        Some("agree") if args.len() >= 3 => {
+            let skip = args.get(3).map_or(0, |s| s.parse().expect("a position"));
+            if !versus::agree(&args[1], &args[2], skip) {
+                std::process::exit(1);
+            }
+        }
         _ => {
-            eprintln!("usage: strpred-bench corpus TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]]");
+            eprintln!(
+                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | versus SUITE... -- NAME=GUESSES... | sampled CONTEXT SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
+            );
             std::process::exit(2);
         }
     }

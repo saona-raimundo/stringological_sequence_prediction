@@ -54,3 +54,54 @@ pub fn sequences(exp: u32) -> Vec<(String, &'static str, Vec<Symbol>)> {
         ("random bits".into(), "control", seq::random(2, 2026, n.min(1 << 12))),
     ]
 }
+
+/// The polynomials of the shift registers: `(degree, exponents of the other
+/// terms)`, for `x^8 + x^4 + x^3 + x^2 + 1`, `x^12 + x^6 + x^4 + x + 1` and
+/// `x^16 + x^5 + x^3 + x^2 + 1`. They are primitive: the sequences have the
+/// periods `2^8 - 1`, `2^12 - 1` and `2^16 - 1` (checked by a test).
+const REGISTERS: [(usize, &[usize]); 3] = [(8, &[4, 3, 2, 0]), (12, &[6, 4, 1, 0]), (16, &[5, 3, 2, 0])];
+
+/// The first `n` outputs of the linear feedback shift register with the
+/// given polynomial over the field of two elements, started from `1, 0, 0, ...`:
+/// `s_{t+d} = s_{t+e_1} + s_{t+e_2} + ...` for the exponents `e_i`.
+pub fn shift_register(degree: usize, exponents: &[usize], n: usize) -> Vec<Symbol> {
+    let mut s: Vec<Symbol> = vec![0; degree.max(n)];
+    s[0] = 1;
+    for t in 0..n.saturating_sub(degree) {
+        s[t + degree] = exponents.iter().map(|&e| s[t + e]).sum::<Symbol>() % 2;
+    }
+    s.truncate(n);
+    s
+}
+
+/// Sequences outside the classes of the crate's predictors, on which an
+/// algorithm made for them is run: the outputs of three shift registers.
+pub fn registers(n: usize) -> Vec<(String, &'static str, Vec<Symbol>)> {
+    REGISTERS
+        .iter()
+        .map(|&(degree, exponents)| {
+            (
+                format!("shift register of length {degree}, period {}", (1u64 << degree) - 1),
+                "linear recurrence over two elements",
+                shift_register(degree, exponents, n),
+            )
+        })
+        .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_shift_registers_have_maximal_period() {
+        for (degree, exponents) in REGISTERS {
+            let period = (1usize << degree) - 1;
+            let s = shift_register(degree, exponents, 2 * period + degree);
+            // The state comes back after `period` steps and not before.
+            let state = |t: usize| &s[t..t + degree];
+            assert_eq!(state(0), state(period), "degree {degree}");
+            assert!((1..period).all(|t| state(t) != state(0)), "degree {degree}");
+        }
+    }
+}

@@ -1,0 +1,16 @@
+[package]
+name = "lz78-driver"
+version = "0.1.0"
+edition = "2021"
+description = "Next-symbol prediction with the LZ78 sequential probability assignment of Sagan and Weissman"
+publish = false
+
+# The crate being driven is not on crates.io and is fetched by hand; see
+# ../README.md.
+[dependencies]
+lz78 = { package = "lz78-rust", path = "../../third_party/lz78_rust/crates/lz78" }
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[workspace]
