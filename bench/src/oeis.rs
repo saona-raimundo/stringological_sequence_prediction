@@ -65,6 +65,28 @@ pub fn entries(root: &Path) -> Vec<Entry> {
     files.iter().filter_map(|path| parse(path)).collect()
 }
 
+/// Reads a term list (a "b-file" of the encyclopedia: lines `n a(n)`, with
+/// comments after `#`): the first `limit` terms, as symbols numbered in
+/// order of first appearance, and the number of distinct values among them.
+/// `None` if the file cannot be read or holds no terms.
+pub fn term_list(path: &Path, limit: usize) -> Option<(Vec<Symbol>, u32)> {
+    let text = fs::read_to_string(path).ok()?;
+    let mut values: BTreeMap<&str, Symbol> = BTreeMap::new();
+    let mut terms = Vec::new();
+    for line in text.lines() {
+        let line = line.split('#').next().unwrap_or("");
+        let mut fields = line.split_whitespace();
+        let (Some(_index), Some(term)) = (fields.next(), fields.next()) else { continue };
+        if terms.len() == limit {
+            break;
+        }
+        let next = values.len() as Symbol;
+        terms.push(*values.entry(term).or_insert(next));
+    }
+    let alphabet = values.len() as u32;
+    (!terms.is_empty()).then_some((terms, alphabet))
+}
+
 /// A rough description of what a sequence is, from its keywords and its
 /// name; the first that applies.
 pub fn category(entry: &Entry) -> &'static str {
@@ -100,5 +122,20 @@ pub fn category(entry: &Entry) -> &'static str {
         "reduction modulo m, by its name"
     } else {
         "other"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_term_list_is_read() {
+        let path = std::env::temp_dir().join(format!("strpred-bench-term-list-{}", std::process::id()));
+        fs::write(&path, "# A000000\n0 5\n1 -1\n\n2 5 # a comment\n3 7\n4 -1\n").unwrap();
+        assert_eq!(term_list(&path, 100), Some((vec![0, 1, 0, 2, 1], 3)));
+        assert_eq!(term_list(&path, 3), Some((vec![0, 1, 0], 2)));
+        fs::remove_file(&path).unwrap();
+        assert_eq!(term_list(&path, 3), None);
     }
 }

@@ -7,12 +7,13 @@
 //! strpred-bench oeis SEQ_DIR [MIN_TERMS [CSV]]   the sequences of the OEIS over small alphabets
 //! strpred-bench export SUITE...             the sequences of a suite, for other people's predictors
 //! strpred-bench versus SUITE... -- NAME=GUESSES...   the suite, with the guesses those predictors made
+//! strpred-bench guess PREDICTOR SUITE...    the guesses of one of the crate's predictors, in the same format
 //! strpred-bench sampled CONTEXT SUITE... -- NAME=GUESSES...   the same at the positions the programs answered
 //! strpred-bench agree GUESSES GUESSES [SKIP]         whether two files hold the same guesses
 //! ```
 //!
 //! A suite is `synthetic EXP [SKIP...]`, `small EXP`, `files FILE...`, `head BYTES FILE...`,
-//! `oeis SEQ_DIR MIN_TERMS` or `lines FILE`; see `versus.rs`.
+//! `oeis SEQ_DIR MIN_TERMS`, `lists DIR MIN LIMIT` or `lines FILE`; see `versus.rs`.
 //!
 //! Every predictor is run online from an empty state: it guesses the next
 //! symbol, then sees it. See BENCHMARKS.md at the root of the repository
@@ -57,6 +58,13 @@ fn best_backoff(x: &[Symbol], alphabet: u32, max_order: usize) -> (usize, Outcom
 
 fn percent(outcome: &Outcome) -> String {
     format!("{:.2}", 100.0 * outcome.error_rate())
+}
+
+/// A rate with `decimals` decimals, or with as many as it takes to show two
+/// significant digits when it is smaller than that.
+fn small(x: f64, decimals: usize) -> String {
+    let needed = if x > 0.0 { (-x.log10()).ceil().max(0.0) as usize + 1 } else { 0 };
+    format!("{x:.*}", decimals.max(needed.min(12)))
 }
 
 /// Byte files: the Lempel-Ziv predictors, the yardsticks and the
@@ -177,12 +185,12 @@ fn large_files(title: &str, files: &[String]) {
             COMPRESSORS.iter().map(|c| c.compressed_size(&data).expect("a system compressor")).collect();
         let name = Path::new(path).file_name().map_or(path.clone(), |f| f.to_string_lossy().into_owned());
         println!(
-            "| {name} | {} | {alphabet} | {z} | {:.2} | {mistakes} | {:.3} | {:.3} | {} | {} | {:.1} MiB | {:.1} |",
+            "| {name} | {} | {alphabet} | {z} | {} | {mistakes} | {} | {} | {} | {} | {:.1} MiB | {:.1} |",
             data.len(),
-            100.0 * bound / n,
-            100.0 * mistakes as f64 / n,
-            code.bits() / n,
-            compressed.iter().map(|&c| format!("{:.3}", 8.0 * c as f64 / n)).collect::<Vec<_>>().join(" | "),
+            small(100.0 * bound / n, 2),
+            small(100.0 * mistakes as f64 / n, 3),
+            small(code.bits() / n, 3),
+            compressed.iter().map(|&c| small(8.0 * c as f64 / n, 3)).collect::<Vec<_>>().join(" | "),
             lzm.state().runs(),
             lzm.state().rle().heap_bytes() as f64 / (1 << 20) as f64,
             1e6 * seconds / n,
@@ -411,7 +419,13 @@ fn main() {
             let cut = args.iter().position(|a| a == "--").unwrap_or(args.len());
             let mut programs: Vec<versus::Guesses> =
                 args.iter().skip(cut + 1).map(|spec| versus::Guesses::open(spec)).collect();
-            versus::versus(&versus::suite(&args[1..cut]), &mut programs);
+            let programs_only = args.get(1).is_some_and(|a| a == "--programs-only");
+            let suite = versus::suite(&args[1 + usize::from(programs_only)..cut]);
+            versus::versus(&suite, &mut programs, programs_only);
+        }
+        Some("guess") if args.len() >= 3 => {
+            let out = std::io::stdout();
+            versus::guesses(&args[1], &versus::suite(&args[2..]), &mut std::io::BufWriter::new(out.lock()));
         }
         Some("sampled") if args.len() >= 3 => {
             let context: usize = args[1].parse().expect("a number of symbols");
@@ -428,7 +442,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | versus SUITE... -- NAME=GUESSES... | sampled CONTEXT SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
+                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
             );
             std::process::exit(2);
         }
@@ -438,6 +452,17 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn small_rates_keep_two_digits() {
+        assert_eq!(small(15.127, 3), "15.127");
+        assert_eq!(small(0.117, 3), "0.117");
+        assert_eq!(small(0.0211, 3), "0.021");
+        assert_eq!(small(0.000137, 3), "0.00014");
+        assert_eq!(small(0.0, 3), "0.000");
+        assert_eq!(small(51.18, 2), "51.18");
+        assert_eq!(small(0.00044, 2), "0.00044");
+    }
 
     #[test]
     fn the_code_of_a_good_predictor_is_short() {

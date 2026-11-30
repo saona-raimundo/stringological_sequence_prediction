@@ -43,6 +43,9 @@ use crate::{oeis, synthetic};
 /// One sequence of a suite.
 pub struct Row {
     pub name: String,
+    /// A sequence that nobody can predict, there to catch a predictor that
+    /// can: it is left out of the totals.
+    pub control: bool,
     /// The column of the summary this sequence counts in.
     pub group: usize,
     pub alphabet: u32,
@@ -115,7 +118,13 @@ fn vote() -> Box<dyn Predictor> {
 fn bytes_of(path: &str, limit: usize) -> Row {
     let data = fs::read(path).unwrap_or_else(|e| panic!("{path}: {e}"));
     let name = Path::new(path).file_name().map_or_else(|| path.to_owned(), |f| f.to_string_lossy().into_owned());
-    Row { name, group: 0, alphabet: 256, x: data.iter().take(limit).map(|&b| Symbol::from(b)).collect() }
+    Row {
+        name,
+        control: false,
+        group: 0,
+        alphabet: 256,
+        x: data.iter().take(limit).map(|&b| Symbol::from(b)).collect(),
+    }
 }
 
 /// The suite named by the arguments:
@@ -126,6 +135,8 @@ fn bytes_of(path: &str, limit: usize) -> Row {
 /// files FILE...             byte files
 /// head BYTES FILE...        the first BYTES bytes of byte files
 /// oeis SEQ_DIR MIN_TERMS    the OEIS sequences with 2 to 10 values among at least MIN_TERMS terms
+/// lists DIR MIN LIMIT       OEIS term lists (b-files), the first LIMIT terms of each: those with
+///                           at least MIN terms and 2 to 10 values
 /// lines FILE                sequences in the exchange format, as they are
 /// ```
 pub fn suite(args: &[String]) -> Suite {
@@ -136,9 +147,9 @@ pub fn suite(args: &[String]) -> Suite {
             let rows = synthetic::sequences(exp)
                 .into_iter()
                 .filter(|(name, _, _)| !args[2..].iter().any(|skip| name.contains(skip.as_str())))
-                .map(|(name, _, x)| {
+                .map(|(name, kind, x)| {
                     let (alphabet, x) = dense(&x);
-                    Row { name, group: 0, alphabet, x }
+                    Row { name, control: kind == "control", group: 0, alphabet, x }
                 })
                 .collect();
             Suite {
@@ -156,9 +167,9 @@ pub fn suite(args: &[String]) -> Suite {
             let rows = synthetic::sequences(exp)
                 .into_iter()
                 .chain(synthetic::registers(1 << exp))
-                .map(|(name, _, x)| {
+                .map(|(name, kind, x)| {
                     let (alphabet, x) = dense(&x);
-                    Row { name, group: 0, alphabet, x }
+                    Row { name, control: kind == "control", group: 0, alphabet, x }
                 })
                 .collect();
             Suite {
@@ -208,11 +219,54 @@ pub fn suite(args: &[String]) -> Suite {
                         3 | 4 => 1,
                         _ => 2,
                     };
-                    Row { name: e.id, group, alphabet: e.alphabet, x: e.terms }
+                    Row { name: e.id, control: false, group, alphabet: e.alphabet, x: e.terms }
                 })
                 .collect();
             Suite {
                 title: format!("The OEIS sequences over small alphabets, at least {min_terms} terms"),
+                rows,
+                groups: vec!["2 values".into(), "3 or 4 values".into(), "5 to 10 values".into()],
+                by_row: false,
+                percent: true,
+                own: vec![
+                    alone("LZP", lzp),
+                    alone("LZM", lzm),
+                    alone("TP(2)", tp2),
+                    alone("P³({2,3})", p3),
+                    alone("vote(LZP, P³)", vote),
+                ],
+                backoff: 8,
+            }
+        }
+        Some("lists") if args.len() == 4 => {
+            let min_terms: usize = args[2].parse().expect("a number of terms");
+            let limit: usize = args[3].parse().expect("a number of terms");
+            let mut files: Vec<_> = fs::read_dir(&args[1])
+                .unwrap_or_else(|e| panic!("{}: {e}", args[1]))
+                .flatten()
+                .map(|f| f.path())
+                .collect();
+            files.sort();
+            let rows: Vec<Row> = files
+                .iter()
+                .filter_map(|path| {
+                    let (x, alphabet) = oeis::term_list(path, limit)?;
+                    let group = match alphabet {
+                        2 => 0,
+                        3 | 4 => 1,
+                        5..=10 => 2,
+                        _ => return None,
+                    };
+                    let name = path.file_stem().map_or_else(String::new, |f| f.to_string_lossy().into_owned());
+                    (x.len() >= min_terms).then_some(Row { name, control: false, group, alphabet, x })
+                })
+                .collect();
+            Suite {
+                title: format!(
+                    "OEIS term lists: {} of the {} files, those with at least {min_terms} terms and 2 to 10 values; the first {limit} terms",
+                    rows.len(),
+                    files.len()
+                ),
                 rows,
                 groups: vec!["2 values".into(), "3 or 4 values".into(), "5 to 10 values".into()],
                 by_row: false,
@@ -238,7 +292,7 @@ pub fn suite(args: &[String]) -> Suite {
                     let n = fields.next().expect("a length") as usize;
                     let x: Vec<Symbol> = fields.map(|c| c as Symbol).collect();
                     assert_eq!(x.len(), n, "line {}", i + 1);
-                    Row { name: format!("sequence {}", i + 1), group: 0, alphabet, x }
+                    Row { name: format!("sequence {}", i + 1), control: false, group: 0, alphabet, x }
                 })
                 .collect();
             Suite {
@@ -253,7 +307,7 @@ pub fn suite(args: &[String]) -> Suite {
         }
         _ => {
             eprintln!(
-                "a suite: synthetic EXP [SKIP...] | small EXP | files FILE... | head BYTES FILE... | oeis SEQ_DIR MIN_TERMS | lines FILE"
+                "a suite: synthetic EXP [SKIP...] | small EXP | files FILE... | head BYTES FILE... | oeis SEQ_DIR MIN_TERMS | lists DIR MIN LIMIT | lines FILE"
             );
             std::process::exit(2);
         }
@@ -269,6 +323,49 @@ pub fn export(suite: &Suite, out: &mut impl Write) {
             line.push_str(&c.to_string());
         }
         writeln!(out, "{line}").expect("the output");
+    }
+}
+
+/// One of the crate's predictors or yardsticks, by name: `lzp`, `lzm`,
+/// `tp2`, `tp3`, `tp6`, `p3`, `vote`, or `backoff:K`.
+fn named(name: &str) -> Box<dyn Predictor> {
+    match name {
+        "lzp" => lzp(),
+        "lzm" => lzm(),
+        "tp2" => tp2(),
+        "tp3" => tp3(),
+        "tp6" => tp6(),
+        "p3" => p3(),
+        "vote" => vote(),
+        _ => match name.strip_prefix("backoff:").and_then(|k| k.parse().ok()) {
+            Some(k) => Box::new(Backoff::new(k)),
+            None => {
+                eprintln!("a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | backoff:K");
+                std::process::exit(2);
+            }
+        },
+    }
+}
+
+/// Writes the guesses of one of the crate's predictors on a suite, in the
+/// format of the programs, so that a long run is made once and its guesses
+/// are read back by `versus` like anybody else's.
+pub fn guesses(name: &str, suite: &Suite, out: &mut impl Write) {
+    for row in &suite.rows {
+        let mut predictor = named(name);
+        let mut line = String::with_capacity(2 * row.x.len());
+        for &c in &row.x {
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            match predictor.predict() {
+                Some(guess) => line.push_str(&guess.to_string()),
+                None => line.push_str("-1"),
+            }
+            predictor.update(c);
+        }
+        writeln!(out, "{line}").expect("the output");
+        out.flush().expect("the output");
     }
 }
 
@@ -349,7 +446,8 @@ pub struct Guesses {
 impl Guesses {
     /// Opens `NAME=FILE` or `NAME=LABEL:FILE,LABEL:FILE,...`.
     pub fn open(spec: &str) -> Self {
-        let (name, files) = spec.split_once('=').unwrap_or_else(|| panic!("{spec}: expected NAME=FILE"));
+        // The name may hold an equals sign; the files do not.
+        let (name, files) = spec.rsplit_once('=').unwrap_or_else(|| panic!("{spec}: expected NAME=FILE"));
         let runs = files
             .split(',')
             .map(|file| {
@@ -409,6 +507,11 @@ struct Sum {
     best: u64,
 }
 
+/// The sums of a column that saw every sequence of its group.
+fn full(columns: &[Sum]) -> &Sum {
+    columns.iter().max_by_key(|s| s.sequences).expect("a column")
+}
+
 fn mistakes_cell(outcome: &Outcome, percent: bool) -> String {
     if percent { format!("{:.2}", 100.0 * outcome.error_rate()) } else { outcome.mistakes.to_string() }
 }
@@ -419,15 +522,20 @@ fn size_cell(bits: f64, n: u64, percent: bool) -> String {
 }
 
 /// Runs the crate's predictors on a suite and prints them next to the
-/// guesses of the programs.
-pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
-    let own = suite.own.len();
-    let mut names: Vec<String> = suite.own.iter().map(|(name, _)| (*name).to_owned()).collect();
-    names.push(if suite.by_row {
-        format!("back-off (order ≤ {})", suite.backoff)
-    } else {
-        format!("back-off, order {}", suite.backoff)
-    });
+/// guesses of the programs. With `programs_only`, the crate's predictors
+/// are not run: their guesses are expected among the programs' (see
+/// `guesses`).
+pub fn versus(suite: &Suite, programs: &mut [Guesses], programs_only: bool) {
+    let own = if programs_only { 0 } else { suite.own.len() + 1 };
+    let mut names: Vec<String> = Vec::new();
+    if !programs_only {
+        names.extend(suite.own.iter().map(|(name, _)| (*name).to_owned()));
+        names.push(if suite.by_row {
+            format!("back-off (order ≤ {})", suite.backoff)
+        } else {
+            format!("back-off, order {}", suite.backoff)
+        });
+    }
     names.extend(programs.iter().map(|p| p.name.clone()));
     let columns = names.len();
     let mut sums = vec![vec![Sum::default(); columns]; suite.groups.len()];
@@ -435,23 +543,25 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
     let mut code_rows = Vec::new();
     for row in &suite.rows {
         let mut cells: Vec<Cell> = Vec::with_capacity(columns);
-        for (_, runs) in &suite.own {
-            let (label, outcome) = runs
-                .iter()
-                .map(|(label, make)| (*label, evaluate(&mut *make(), &row.x, row.alphabet)))
-                .min_by_key(|(_, outcome)| outcome.mistakes)
-                .expect("a predictor");
-            cells.push(Some((outcome, None, label.to_owned())));
+        if !programs_only {
+            for (_, runs) in &suite.own {
+                let (label, outcome) = runs
+                    .iter()
+                    .map(|(label, make)| (*label, evaluate(&mut *make(), &row.x, row.alphabet)))
+                    .min_by_key(|(_, outcome)| outcome.mistakes)
+                    .expect("a predictor");
+                cells.push(Some((outcome, None, label.to_owned())));
+            }
+            cells.push(Some(if suite.by_row {
+                let (order, outcome) = (1..=suite.backoff)
+                    .map(|k| (k, evaluate(&mut Backoff::new(k), &row.x, row.alphabet)))
+                    .min_by_key(|(_, o)| o.mistakes)
+                    .expect("an order");
+                (outcome, None, order.to_string())
+            } else {
+                (evaluate(&mut Backoff::new(suite.backoff), &row.x, row.alphabet), None, String::new())
+            }));
         }
-        cells.push(Some(if suite.by_row {
-            let (order, outcome) = (1..=suite.backoff)
-                .map(|k| (k, evaluate(&mut Backoff::new(k), &row.x, row.alphabet)))
-                .min_by_key(|(_, o)| o.mistakes)
-                .expect("an order");
-            (outcome, None, order.to_string())
-        } else {
-            (evaluate(&mut Backoff::new(suite.backoff), &row.x, row.alphabet), None, String::new())
-        }));
         let mut failures = vec![0u64; columns];
         for (i, program) in programs.iter_mut().enumerate() {
             cells.push(program.next(row.x.len()).map(|answers| {
@@ -463,7 +573,7 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
                     })
                     .min_by_key(|(_, _, outcome)| outcome.mistakes)
                     .expect("a run");
-                failures[own + 1 + i] = answer.failures;
+                failures[own + i] = answer.failures;
                 (outcome, answer.bits, label.to_owned())
             }));
         }
@@ -525,6 +635,7 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
         .collect();
     if suite.by_row {
         let total = &sums[0];
+        let all = full(total);
         println!("{}.", if suite.percent { "Wrong guesses, in percent of the length" } else { "Wrong guesses" });
         println!();
         println!("| sequence | n | {} |", names.join(" | "));
@@ -535,11 +646,11 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
         if suite.percent {
             println!(
                 "| **all** | {} | {} |",
-                total[0].symbols,
+                all.symbols,
                 total
                     .iter()
                     .map(|s| {
-                        if s.sequences == total[0].sequences {
+                        if s.sequences == all.sequences {
                             format!("{:.2}", 100.0 * s.mistakes as f64 / s.symbols.max(1) as f64)
                         } else {
                             "-".to_owned()
@@ -566,7 +677,7 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
                 total
                     .iter()
                     .map(|s| {
-                        if s.sequences != total[0].sequences {
+                        if s.sequences != all.sequences {
                             "-".to_owned()
                         } else if s.has_loss {
                             format!("{:.3} / {:.3}", s.induced / s.symbols as f64, s.loss / s.symbols as f64)
@@ -583,27 +694,28 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses]) {
             "Mean error rate over the sequences, in percent; in brackets, the share of the sequences on which no other predictor of the table makes fewer mistakes."
         );
         println!();
+        // The groups that have sequences.
+        let shown: Vec<(&String, &Vec<Sum>)> =
+            suite.groups.iter().zip(&sums).filter(|(_, s)| full(s).sequences > 0).collect();
         println!(
             "| predictor | {} |",
-            suite
-                .groups
+            shown
                 .iter()
-                .zip(&sums)
                 .map(|(g, s)| format!(
                     "{g} ({} sequences, {:.0} terms each)",
-                    s[0].sequences,
-                    s[0].symbols as f64 / s[0].sequences.max(1) as f64
+                    full(s).sequences,
+                    full(s).symbols as f64 / full(s).sequences as f64
                 ))
                 .collect::<Vec<_>>()
                 .join(" | ")
         );
-        println!("|---|{}", "--:|".repeat(suite.groups.len()));
+        println!("|---|{}", "--:|".repeat(shown.len()));
         for (i, name) in names.iter().enumerate() {
-            let cells: Vec<String> = sums
+            let cells: Vec<String> = shown
                 .iter()
-                .map(|group| {
+                .map(|(_, group)| {
                     let s = &group[i];
-                    if s.sequences == 0 || s.sequences != group[0].sequences {
+                    if s.sequences != full(group).sequences {
                         return "-".to_owned();
                     }
                     let n = s.sequences as f64;
@@ -665,7 +777,7 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
     println!("### {}: guesses at sampled positions", suite.title);
     println!();
     println!(
-        "Wrong guesses among the positions asked about. \"Same context\": the predictor starts afresh at every position and is given the {context} symbols before it, like the forecasting models."
+        "Wrong guesses among the positions that every program was asked about. \"Same context\": the predictor starts afresh at every position and is given the {context} symbols before it, like the programs."
     );
     println!();
     println!("| sequence | asked | {} |", names.join(" | "));
@@ -673,9 +785,18 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
     for row in &suite.rows {
         let answers: Vec<Option<Answer>> =
             programs.iter_mut().map(|p| p.next(row.x.len()).map(|mut runs| runs.remove(0).1)).collect();
-        let Some(asked) = answers.iter().flatten().find_map(|a| a.asked.clone()) else {
+        // The positions that every program was asked about.
+        let mut asked = vec![true; row.x.len()];
+        for answer in answers.iter().flatten() {
+            if let Some(mask) = &answer.asked {
+                for (a, &m) in asked.iter_mut().zip(mask) {
+                    *a &= m;
+                }
+            }
+        }
+        if !asked.contains(&false) {
             continue;
-        };
+        }
         let count = asked.iter().filter(|&&a| a).count() as u64;
         let mut cells: Vec<Option<u64>> = Vec::new();
         for (_, runs) in &suite.own {
@@ -691,18 +812,21 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
             context,
         )));
         for answer in &answers {
-            cells.push(answer.as_ref().map(|a| {
-                assert_eq!(a.asked.as_ref(), Some(&asked), "the programs were asked at different positions");
-                (0..row.x.len()).filter(|&t| asked[t] && a.guesses[t] != Some(row.x[t])).count() as u64
-            }));
+            cells.push(
+                answer
+                    .as_ref()
+                    .map(|a| (0..row.x.len()).filter(|&t| asked[t] && a.guesses[t] != Some(row.x[t])).count() as u64),
+            );
         }
-        for (i, cell) in cells.iter().enumerate() {
-            match cell {
-                Some(wrong) => totals[i] += wrong,
-                None => complete[i] = false,
+        if !row.control {
+            for (i, cell) in cells.iter().enumerate() {
+                match cell {
+                    Some(wrong) => totals[i] += wrong,
+                    None => complete[i] = false,
+                }
             }
+            total_asked += count;
         }
-        total_asked += count;
         println!(
             "| {} | {count} | {} |",
             row.name,
@@ -710,7 +834,7 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
         );
     }
     println!(
-        "| **all, in percent** | {total_asked} | {} |",
+        "| **all but the random bits, in percent** | {total_asked} | {} |",
         totals
             .iter()
             .zip(&complete)
@@ -778,6 +902,65 @@ mod tests {
     }
 
     #[test]
+    fn written_guesses_score_like_the_predictor_itself() {
+        // LZP on a suite of two sequences: its guesses go to a file, come
+        // back through the reader, and give the mistakes and the code of a
+        // direct run.
+        let rows = vec![
+            Row {
+                name: "a".into(),
+                control: false,
+                group: 0,
+                alphabet: 3,
+                x: (0..300).map(|t| [0, 1, 1, 0, 2][t % 5]).collect(),
+            },
+            Row {
+                name: "b".into(),
+                control: false,
+                group: 0,
+                alphabet: 2,
+                x: (0..200u32).map(|t| t.count_ones() % 2).collect(),
+            },
+        ];
+        let suite = Suite {
+            title: String::new(),
+            rows,
+            groups: vec![String::new()],
+            by_row: true,
+            percent: false,
+            own: Vec::new(),
+            backoff: 2,
+        };
+        let mut written = Vec::new();
+        guesses("lzp", &suite, &mut written);
+        let path = std::env::temp_dir().join(format!("strpred-bench-guesses-{}", std::process::id()));
+        fs::write(&path, &written).unwrap();
+        let mut program = Guesses::open(&format!("LZP={}", path.display()));
+        for row in &suite.rows {
+            let direct = evaluate(&mut *lzp(), &row.x, row.alphabet);
+            let mut answers = program.next(row.x.len()).expect("an answer");
+            let read = score(&answers.remove(0).1, &row.x, row.alphabet);
+            assert_eq!((direct.mistakes, direct.last_right), (read.mistakes, read.last_right));
+            assert!((direct.bits - read.bits).abs() < 1e-9);
+        }
+        assert!(program.next(1).is_none());
+        fs::remove_file(&path).unwrap();
+    }
+
+    #[test]
+    fn a_fresh_predictor_on_a_context_is_scored_at_the_asked_positions() {
+        // The "last symbol" rule on 0 0 1 1 0 0 1 1 ...: wrong at every odd
+        // position, whatever the context length; with the whole past, the same.
+        let x: Vec<Symbol> = (0..40).map(|t| (t / 2) % 2).collect();
+        let asked: Vec<bool> = (0..40).map(|t| t >= 8 && t % 3 == 0).collect();
+        let expected = (0..40).filter(|&t| asked[t] && x[t] != x[t - 1]).count() as u64;
+        assert_eq!(wrong_with_context(|| Box::new(Last::default()), &x, &asked, 4), expected);
+        assert_eq!(wrong_with_whole_past(&mut Last::default(), &x, &asked), expected);
+        // Nothing is asked: nothing is wrong.
+        assert_eq!(wrong_with_whole_past(&mut Last::default(), &x, &[false; 40]), 0);
+    }
+
+    #[test]
     fn symbols_are_renamed_in_order() {
         assert_eq!(dense(&[7, 3, 7, 9, 3]), (3, vec![1, 0, 1, 2, 0]));
     }
@@ -786,7 +969,7 @@ mod tests {
     fn exported_sequences_come_back() {
         let suite = Suite {
             title: String::new(),
-            rows: vec![Row { name: "a".into(), group: 0, alphabet: 3, x: vec![0, 2, 1, 1] }],
+            rows: vec![Row { name: "a".into(), control: false, group: 0, alphabet: 3, x: vec![0, 2, 1, 1] }],
             groups: vec![String::new()],
             by_row: true,
             percent: false,

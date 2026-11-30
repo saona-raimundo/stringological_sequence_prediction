@@ -16,7 +16,7 @@ Input, one sequence per line:   SIGMA N s_0 ... s_{N-1}
 Output, two lines per sequence: g_0 ... g_{N-1}   (-1 where there is no guess)
                                 # failures F
 where F counts the positions after the first for which the machine has no
-transition to follow.
+transition to follow or no output to give.
 """
 
 import math
@@ -41,7 +41,8 @@ def output(model, word: tuple) -> int:
         state = state.transitions.get(d)
         if state is None:
             return -1
-    return state.output
+    # A state that no word of the sample ends in has no output.
+    return -1 if state.output is None else state.output
 
 
 def main() -> None:

@@ -34,7 +34,7 @@ REPOSITORIES = {
     "timesfm-3.0": "google/timesfm-3.0-pytorch",
 }
 MIN_CONTEXT = 16
-BATCH = 32
+BATCH = 256
 
 
 def forecaster(name: str, context: int):

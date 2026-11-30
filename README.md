@@ -331,28 +331,41 @@ error rates, is in [RESULTS.md](RESULTS.md).
 
 Reproduce with `cargo run --release --bin lzp_report -- --max-exp 8 --verify-exp 7`.
 
-### On external data
+### On external data, and against earlier approaches
 
-[BENCHMARKS.md](BENCHMARKS.md) surveys the benchmarks that exist, the earlier
-approaches and their implementations, and runs the predictors on the data
-that could be reached. In short:
+[BENCHMARKS.md](BENCHMARKS.md) surveys the benchmarks that exist and the
+earlier approaches, runs the predictors on outside data, and runs the earlier
+approaches, in the implementations of their authors, on the same sequences.
+In short:
 
-* **Real, highly repetitive data** (the 70 releases of one source file, one
-  after the other: 10 MB, one LZ77 phrase per 300 bytes): LZP is wrong on 1%
-  of the bytes, a context model of order 6 on 15 to 18%. Read as a
-  compressor, LZP needs 0.15 bits per byte, between xz (0.06) and bzip2
-  (0.63).
+* **Against PPM, CTW and LZ78** (the Java code of the JAIR study of
+  Begleiter, El-Yaniv and Yona; DeepMind's CTW; the LZ78 assignment of Sagan
+  and Weissman), on the sequences of this README at 65 536 symbols: the vote
+  makes 2.2 to 9 times fewer mistakes than the best of them, each with its
+  best parameter chosen in hindsight for each sequence (72 against 617 on
+  Thue-Morse, 243 against 1 637 on the irregular mixed radix). PPM-C at its
+  customary order 5 makes 11 340 mistakes on Thue-Morse.
+* **Against algorithms with a class of their own**, at 4 096 symbols: told
+  the base, RPNI (automata learning) needs 4 mistakes on Thue-Morse, where TP
+  needs 24 and the vote 56, and is lost on mixed radices and on the Fibonacci
+  word; Berlekamp-Massey needs 5 on any shift register, where every
+  predictor of this crate is at chance.
+* **Real, highly repetitive data**: on the Fibonacci word of the Pizza&Chili
+  corpus, 268 million symbols, LZM makes 366 mistakes; on 93 MB of versions
+  of a Wikipedia article it is wrong once in 850 bytes. On the releases of
+  one file, one after the other, LZP makes five times fewer mistakes than
+  PPM-C.
 * **Ordinary files** (the Calgary corpus, far outside the class): LZP is
-  wrong on 38.3% of the bytes, the best context order for each file on
-  35.7%.
-* **The OEIS** (39 559 integer sequences over at most ten values, a hundred
-  terms each): LZP does as well as a context model of order 8. TP and P³ are
-  behind: a hundred terms is still their warm-up.
-* **The sequences of this README**: the context model makes 5.6 to 56 times
-  the mistakes of the vote.
-
-The implementations of PPM, CTW and LZ78 by their authors were located and
-fetched, but not run; that comparison is still to be made.
+  wrong on 38.7% of the bytes, PPM-C on 36.7%.
+* **The OEIS** (integer sequences over at most ten values): with a hundred
+  terms LZP is level with PPM-C and a point behind CTW; with ten thousand it
+  is level with the deepest CTW and ahead of PPM-C. TP and P³ alone are
+  behind on these sequences, and the vote does not suffer from it.
+* **Pretrained forecasting models**, zero-shot on the sequences of this
+  README: given a window of 2 048 symbols, Chronos-2 is wrong at 2.8% of the
+  positions and TimesFM 3.0 at 4.3%; LZP given the same window, at 2.8%, the
+  vote at 1.5%. Read from their beginning, the sequences cost the vote 0.3%,
+  at about a ten-thousandth of the computing time.
 
 ## How it is checked
 
@@ -579,6 +592,7 @@ src/bin/digits_report.rs   the experiments on TP, P³ and the vote
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
 bench/                 a separate crate: the harness of BENCHMARKS.md
+bench/drivers/         thin drivers for other people's predictors (not part of any crate here)
 ```
 
 `unsafe` is forbidden crate-wide (`#![forbid(unsafe_code)]` and
@@ -586,9 +600,6 @@ bench/                 a separate crate: the harness of BENCHMARKS.md
 
 ## Next
 
-0. **The head-to-head** with PPM, CTW and LZ78 as implemented by their
-   authors ([BENCHMARKS.md](BENCHMARKS.md), §3). They are fetched and a
-   protocol is defined; running third-party code needs a go-ahead.
 1. **The cost of a losing expert.** The vote runs every expert on every
    symbol, and P³ is slowest exactly where it loses: on the Fibonacci word
    its capacity keeps doubling, its tables are recomputed after every change,
@@ -599,7 +610,11 @@ bench/                 a separate crate: the harness of BENCHMARKS.md
    on everything else.
 2. **More experts**: TP and P³ over several sets of arities, and HDP (Kosoy
    I §3) for automata that read the digits from the most significant end
-   (the row `u_8` of the first table). The vote pays `log₂ N` for them.
+   (the row `u_8` of the first table). The vote pays `log₂ N` for them. The
+   head-to-head adds a candidate from outside the papers: Berlekamp-Massey,
+   an online algorithm that makes at most `2L` mistakes on a sequence of
+   linear complexity `L` — the one class of [BENCHMARKS.md](BENCHMARKS.md)
+   on which every predictor here is at chance.
 3. **Speed of P³** on the sequences it does predict: its vote is recomputed
    from scratch at every round, in exact arithmetic, although the set of
    chains changes rarely.
@@ -611,4 +626,7 @@ bench/                 a separate crate: the harness of BENCHMARKS.md
    predictors are `Clone` and their state is small), and vote counts as
    probabilities. Noise is outside the current theory: on a sequence with
    noise every complexity measure above grows linearly and the bounds say
-   nothing.
+   nothing. The first comparison with TimesFM and Chronos (BENCHMARKS.md,
+   §5.7) says where the distance is: not in matching patterns inside a
+   window, where Chronos-2 is already level with LZP, but in real values and
+   noise on this side, and in memory, cost and guarantees on theirs.
