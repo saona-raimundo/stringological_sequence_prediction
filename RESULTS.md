@@ -6,6 +6,7 @@ symbol, see it, update.
 
 1. [Lempel-Ziv prediction: LZP and LZM](#lempel-ziv-prediction-lzp-and-lzm)
 2. [Prediction from the digits of the position, and the vote: TP, P³ and WM](#prediction-from-the-digits-of-the-position-and-the-vote-tp-p-and-wm)
+   (with [linear recurrences and Berlekamp-Massey](#linear-recurrences-and-the-vote-with-berlekamp-massey) at the end)
 
 ## Lempel-Ziv prediction: LZP and LZM
 
@@ -124,7 +125,9 @@ Output of
 cargo run --release --bin digits_report
 ```
 
-5 min 36 s in total. The program asserts every bound it prints.
+5 min 36 s for the first five tables, and a minute and a half for the sixth,
+on linear recurrences, which was added with Berlekamp-Massey (`--table 6`
+prints it alone). The program asserts every bound it prints.
 
 ### Which predictor handles what
 
@@ -365,3 +368,38 @@ also for the one it does not follow.
 
 The mixed-radix program of this table is drawn for 10⁶ symbols; it is not
 the program of the first table, which is drawn for 65 536.
+
+### Linear recurrences, and the vote with Berlekamp-Massey
+
+`L` is the linear complexity of the prefix over the field of `p` elements and `2 L` the bound of Berlekamp-Massey (BM). The vote of three is over LZP, P³({2,3}) and BM with a register of at most 1 024 cells; its bound is `2.41 (min + log₂ 3)`. On the three rows with large alphabets P³ is left out and the votes are LZP alone and LZP with BM (bound `2 min + 1`). The outputs of registers and the two rows over the field of 65 521 elements are cut at 4 096 symbols: P³ takes half a millisecond per symbol on the former, and so does LZP on the latter, where every symbol is new to it. The time is for the vote with BM, experts included.
+
+* **LZP**, **P³({2,3})**, **BM** — the mistakes of the experts inside the
+  vote of three. BM reads the symbols in the field of `p` elements.
+* **L**, **2 L** — the linear complexity of the prefix and the bound of BM,
+  which holds when a register of length `L` fits under the cap.
+* **vote without BM**, **vote with BM** — the mistakes of the vote over LZP
+  and P³, and of the vote over LZP, P³ and BM.
+* **its bound** — what the vote with BM is guaranteed, from the mistakes of
+  its best expert.
+
+| sequence | p | n | L | LZP | P³({2,3}) | BM | 2 L | vote without BM | vote with BM | its bound | µs/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| shift register x^8 + x^4 + x^3 + x^2 + 1, period 255 | 2 | 4096 | 8 | 168 | 2408 | 6 | 16 | 170 | 8 | 18 | 541.4 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1, period 65 535 | 2 | 4096 | 16 | 2089 | 2058 | 6 | 32 | 2061 | 7 | 18 | 553.5 |
+| random register of length 32 | 2 | 4096 | 30 | 2070 | 2044 | 28 | 60 | 2054 | 33 | 71 | 605.8 |
+| random register of length 64 | 2 | 4096 | 61 | 2025 | 1998 | 66 | 122 | 2020 | 70 | 162 | 577.3 |
+| random register of length 128 | 2 | 4096 | 128 | 2048 | 2018 | 121 | 256 | 2023 | 126 | 295 | 556.3 |
+| random register of length 8, three symbols | 3 | 4096 | 8 | 192 | 2798 | 11 | 16 | 204 | 12 | 30 | 764.2 |
+| random register of length 4, five symbols | 5 | 4096 | 4 | 58 | 780 | 7 | 8 | 59 | 10 | 20 | 1014.4 |
+| t modulo 251 | 251 | 65536 | 2 | 251 | - | 3 | 4 | 251 | 3 | 7 | 46.2 |
+| t² modulo 65 521 | 65521 | 4096 | 3 | 4096 | - | 5 | 6 | 4096 | 5 | 11 | 587.7 |
+| Fibonacci numbers modulo 65 521 | 65521 | 4096 | 2 | 4095 | - | 2 | 4 | 4095 | 2 | 5 | 585.6 |
+| Thue-Morse | 2 | 65536 | 32768 | 149 | 70 | 28348 | 65536 | 72 | 72 | 172 | 7.2 |
+| Fibonacci word | 2 | 65536 | 28656 | 113 | 1688 | 11862 | 57312 | 113 | 115 | 276 | 174.2 |
+| mixed radix, irregular 2s and 3s, width 6 | 2 | 65536 | 32769 | 1493 | 242 | 28181 | 65538 | 243 | 244 | 586 | 13.6 |
+
+Berlekamp-Massey alone takes 10 to 20 ns per symbol on the sequences that it
+predicts. On the last three it does not, its register grows to the cap, and
+a symbol costs 1.2 µs; without the cap the register would hold half of the
+sequence (the column `L`), at 40 µs per symbol over the 65 536 symbols of
+Thue-Morse.

@@ -205,6 +205,30 @@ pub fn periodic(pattern: &[Symbol], n: usize) -> Vec<Symbol> {
     (0..n).map(|t| pattern[t % pattern.len()]).collect()
 }
 
+/// The first `n` terms of the linear recurrence
+/// `s(t) = a_1 s(t-1) + ... + a_L s(t-L)` modulo `modulus`, which starts
+/// with the `L` symbols of `initial`. With `modulus` prime these are the
+/// sequences of linear complexity at most `L` over that field: the outputs
+/// of shift registers, the powers of a number, the values of a polynomial.
+/// They are the kind of sequence of [`crate::bm`].
+pub fn linear_recurrence(coefficients: &[Symbol], initial: &[Symbol], modulus: u32, n: usize) -> Vec<Symbol> {
+    assert_eq!(coefficients.len(), initial.len(), "one initial symbol per coefficient");
+    assert!(modulus >= 1);
+    let p = u64::from(modulus);
+    let mut s: Vec<Symbol> = initial.iter().map(|&c| c % modulus).collect();
+    while s.len() < n {
+        let t = s.len();
+        let next: u64 = coefficients
+            .iter()
+            .enumerate()
+            .map(|(i, &a)| u64::from(a) % p * u64::from(s[t - 1 - i]) % p)
+            .fold(0, |sum, term| (sum + term) % p);
+        s.push(next as Symbol);
+    }
+    s.truncate(n);
+    s
+}
+
 /// `n` independent uniform symbols from `0..sigma` (a control: its LZ77
 /// complexity is `Θ(n / log n)`, so no Lempel-Ziv predictor can do well).
 pub fn random(sigma: u32, seed: u64, n: usize) -> Vec<Symbol> {
@@ -520,6 +544,23 @@ mod tests {
         assert_eq!(fibonacci_word(34), digits("0100101001001010010100100101001001"));
         assert_eq!(champernowne(10, 15), digits("123456789101112"));
         assert_eq!(champernowne(2, 11), digits("1 10 11 100 101"));
+    }
+
+    #[test]
+    fn linear_recurrences() {
+        // Fibonacci numbers modulo 10, the powers of 3 modulo 7, squares
+        // modulo 11 (third differences vanish: 3, -3, 1), a constant.
+        assert_eq!(linear_recurrence(&[1, 1], &[0, 1], 10, 12), [0, 1, 1, 2, 3, 5, 8, 3, 1, 4, 5, 9]);
+        assert_eq!(linear_recurrence(&[3], &[1], 7, 8), [1, 3, 2, 6, 4, 5, 1, 3]);
+        let squares: Vec<Symbol> = (0..30u32).map(|t| t * t % 11).collect();
+        assert_eq!(linear_recurrence(&[3, 8, 1], &[0, 1, 4], 11, 30), squares);
+        assert_eq!(linear_recurrence(&[], &[], 5, 4), [0, 0, 0, 0]);
+        // The start is cut, and reduced.
+        assert_eq!(linear_recurrence(&[1, 0, 0], &[7, 8, 9], 5, 2), [2, 3]);
+        // A shift register: s(t+4) = s(t+1) + s(t) has period 15.
+        let register = linear_recurrence(&[0, 0, 1, 1], &[1, 0, 0, 0], 2, 45);
+        assert_eq!(register[..15], register[15..30]);
+        assert!((1..15).all(|shift| register[..15] != register[shift..shift + 15]));
     }
 
     #[test]

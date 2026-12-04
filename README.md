@@ -24,6 +24,7 @@ guarantees show up in practice on noiseless deterministic sequences?**
 | **LZM**, Lempel-Ziv Majority | few LZ77 phrases | Avnery Alg. 2 | implemented and checked |
 | **TP**, Tabular Plurality | a small automaton reading the digits of the position in a given base, least significant first | Kosoy II §3 | implemented and checked |
 | **P³**, Path Plurality of Pluralities | the same over mixed radices from a given set, in an unknown order | Kosoy III §4 | implemented and checked |
+| **BM**, Berlekamp-Massey | a short linear recurrence over a prime field: the output of a shift register | Massey 1969 — not from the papers | implemented and checked |
 | **WM**, Weighted Majority vote over any of the above | whatever one of its experts predicts well | Littlestone & Warmuth 1994 (see Kosoy III §D.2) | implemented and checked |
 | HDP, Hierarchical Dictionary Plurality | a small automaton reading the digits most significant first | Kosoy I §3 | not implemented |
 | ARC-MUWU | small arithmetic repetition complexity | Kosoy II §4 | not implemented |
@@ -77,6 +78,23 @@ order, with a different transition table at every digit.
 > where `r = max R` and `σ` is the size of the alphabet, and it keeps fewer
 > than `4 (s + σ)` states per modulus.
 
+**BM**, Berlekamp-Massey, is the one predictor here that does not come from
+the papers. The head-to-head of [BENCHMARKS.md](BENCHMARKS.md) found a class
+of simple sequences on which all of the above are at chance, the outputs of
+shift registers, and a classical algorithm that learns them. BM reads the
+symbols as elements of a prime field, keeps the shortest linear recurrence
+`s(t) = c₁ s(t-1) + … + c_L s(t-L)` that produces everything seen so far
+(Massey 1969), and predicts what that recurrence gives next. The smallest
+such `L` is the *linear complexity* of the sequence.
+
+> **Theorem** (from Lemma 1 of Massey 1969; proved in `src/bm.rs`). On a
+> sequence of linear complexity `L`, BM makes at most `2 L` mistakes, all of
+> them among the first `2 L` symbols. If it may only keep a register of at
+> most `c` cells — its state is then `O(c)` field elements on every
+> sequence — the same holds whenever `L ≤ c`; and if the sequence obeys a
+> recurrence of length `L ≤ c` only from position `m` on, it makes at most
+> `m + 2 c + 2 L + 1` mistakes.
+
 **WM**, the weighted majority vote, does not look at the sequence itself: it
 runs other predictors, its *experts*, and lets them vote. An expert that has
 been wrong `m` times so far votes with the weight `2^(-m)`, and the symbol
@@ -89,7 +107,8 @@ with the largest total weight is predicted.
 
 So the vote over LZP and P³ makes at most `2 min(z (log₂ n + 1), B) + 1`
 mistakes on a sequence on which P³ is guaranteed `B`: it has the better of
-the two guarantees on every sequence, up to the factor 2.
+the two guarantees on every sequence, up to the factor 2. With BM as a third
+expert it makes at most `2.41 (min(z (log₂ n + 1), B, 2 L) + log₂ 3)`.
 
 ## Results
 
@@ -252,6 +271,52 @@ and how far the vote was above the better expert after 10³, 10⁴, … symbols.
   is slowest exactly on the sequences it cannot predict, because its capacity
   keeps doubling; this is why the Fibonacci row stops at 10⁵ symbols.
 
+### Linear recurrences, and the vote with Berlekamp-Massey
+
+`L` is the linear complexity of the prefix over the field of `p` elements and `2 L` the bound of Berlekamp-Massey (BM). The vote of three is over LZP, P³({2,3}) and BM with a register of at most 1 024 cells; its bound is `2.41 (min + log₂ 3)`. On the three rows with large alphabets P³ is left out and the votes are LZP alone and LZP with BM (bound `2 min + 1`). The outputs of registers and the two rows over the field of 65 521 elements are cut at 4 096 symbols: P³ takes half a millisecond per symbol on the former, and so does LZP on the latter, where every symbol is new to it. The time is for the vote with BM, experts included.
+
+| sequence | p | n | L | LZP | P³({2,3}) | BM | 2 L | vote without BM | vote with BM | its bound | µs/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| shift register x^8 + x^4 + x^3 + x^2 + 1, period 255 | 2 | 4096 | 8 | 168 | 2408 | 6 | 16 | 170 | 8 | 18 | 541.4 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1, period 65 535 | 2 | 4096 | 16 | 2089 | 2058 | 6 | 32 | 2061 | 7 | 18 | 553.5 |
+| random register of length 32 | 2 | 4096 | 30 | 2070 | 2044 | 28 | 60 | 2054 | 33 | 71 | 605.8 |
+| random register of length 64 | 2 | 4096 | 61 | 2025 | 1998 | 66 | 122 | 2020 | 70 | 162 | 577.3 |
+| random register of length 128 | 2 | 4096 | 128 | 2048 | 2018 | 121 | 256 | 2023 | 126 | 295 | 556.3 |
+| random register of length 8, three symbols | 3 | 4096 | 8 | 192 | 2798 | 11 | 16 | 204 | 12 | 30 | 764.2 |
+| random register of length 4, five symbols | 5 | 4096 | 4 | 58 | 780 | 7 | 8 | 59 | 10 | 20 | 1014.4 |
+| t modulo 251 | 251 | 65536 | 2 | 251 | - | 3 | 4 | 251 | 3 | 7 | 46.2 |
+| t² modulo 65 521 | 65521 | 4096 | 3 | 4096 | - | 5 | 6 | 4096 | 5 | 11 | 587.7 |
+| Fibonacci numbers modulo 65 521 | 65521 | 4096 | 2 | 4095 | - | 2 | 4 | 4095 | 2 | 5 | 585.6 |
+| Thue-Morse | 2 | 65536 | 32768 | 149 | 70 | 28348 | 65536 | 72 | 72 | 172 | 7.2 |
+| Fibonacci word | 2 | 65536 | 28656 | 113 | 1688 | 11862 | 57312 | 113 | 115 | 276 | 174.2 |
+| mixed radix, irregular 2s and 3s, width 6 | 2 | 65536 | 32769 | 1493 | 242 | 28181 | 65538 | 243 | 244 | 586 | 13.6 |
+
+* **BM stays under `2 L` in every field.** 6 mistakes on the maximal-length
+  registers of length 8 and 16, whose periods are 255 and 65 535; 28, 66 and
+  121 on random registers of length 32, 64 and 128 — about `L`, because a
+  bit that the register does not determine yet is guessed right half of the
+  time; 5 on the squares and 2 on the Fibonacci numbers modulo 65 521.
+* **Nothing else here predicts these sequences.** LZP has to see a whole
+  period first: 168 mistakes for the register of period 255, 251 for
+  `t mod 251`, and nothing right before that — every one of the first 4 096
+  squares modulo 65 521 is new to it. P³ is at chance on six of the seven
+  registers.
+* **With BM among its experts the vote has a third class.** It makes 7 to
+  126 mistakes on the registers, at most 5 more than BM, where the vote of
+  LZP and P³ makes 59 to 2 061.
+* **It costs nothing on the other two.** On Thue-Morse, the Fibonacci word
+  and the irregular mixed-radix sequence, where BM is wrong on 18% to 43% of
+  the symbols, the vote of three makes 0, 2 and 1 mistakes more than the
+  vote of two.
+* **BM is cheap.** On a sequence that it predicts it takes 10 to 20 ns per
+  symbol. On one that it does not, its register grows to the cap of 1 024
+  cells and a symbol costs 1.2 µs; without a cap the register grows with
+  the sequence, 40 µs per symbol by 65 536 symbols of Thue-Morse. The times
+  of the table are those of P³ and of LZP.
+
+Reproduce with `cargo run --release --bin digits_report -- --table 6` (a
+minute and a half).
+
 ### LZP and LZM at scale
 
 | sequence | family | n | z | LZP mistakes | LZM mistakes | bound | BWT runs | state | ns/symbol (LZP, LZM) |
@@ -374,6 +439,8 @@ definition, so they are compared with slow implementations of it. TP and P³
 do not — their state depends on the order in which they met the data — so
 every statement that the papers prove about their state and their vote is
 re-derived by brute force from the raw history, after every symbol.
+Berlekamp-Massey has a definition again, the shortest register, and a second
+implementation by somebody else.
 
 ### The Lempel-Ziv predictors
 
@@ -426,6 +493,18 @@ arithmetic with outward rounding, and nothing else.
 | `ln r`, `exp(-v)`, `r^(-t)` enclose the true values | 60-digit constants from an independent arbitrary-precision library, at 64 to 260 bits; the standard library's values for all small arguments at every precision from 2 to 30 bits; enclosures at 70 and at 330 bits always intersect |
 | The weights satisfy Lemma 36: `0 ≤ η̂ - η ≤ 6ε` and `0 ≤ r^(-η) - ρ_r ≤ 2^(-F)` | `η` known exactly (`R = {2,3,6}`: 1; one arity: 0) or to 60 digits (`{2,3}`, `{2,4}`), for `F` from 6 to 300 bits |
 
+### Berlekamp-Massey
+
+| What | How | Coverage |
+|---|---|---|
+| After every symbol the register generates what has been seen, its length is the linear complexity of that prefix, and the guess is its next output | the definition: for each length, Gaussian elimination decides whether the equations that a register of that length has to satisfy have a solution. It shares nothing with Massey's algorithm | every sequence of 12 symbols over the field of 2 elements, of 7 over 3, of 5 over 5 and of 4 over 7; every register of length up to 5 over 2 elements, 3 over 3, 2 over 5 and over 7, from every initial state; random registers of length 1 to 150 over nine fields, from 2 to 4 294 967 291 elements |
+| Massey's rule: a register that fails grows to `max(L, n + 1 - L)`; and it is the only shortest register as soon as `2 L ≤ n` | asserted at every symbol; the solution of the equations is unique | same sequences |
+| At most `2 L` mistakes, all among the first `2 L` symbols | asserted | every small register above; the random registers |
+| With a cap: a restart exactly when a longer register would be needed, the guesses of an uncapped predictor on the symbols since the restart, at most `2 c + 1` mistakes between two restarts | a reference that runs a new predictor over the current epoch before every guess, and elimination for its linear complexity | 400 sequences of 60 symbols over 2 and 3 elements, caps 1 to 5; 1 500 random bits with a cap of 16 |
+| A cap that is large enough changes nothing; after `m` arbitrary symbols, at most `m + 2 c + 2 L + 1` mistakes, the last before position `2 m + 4 L`; the state never exceeds the cap | asserted | registers of length up to 16 over 2, 5 and 251 elements; 270 registers behind random starts of up to 50 symbols |
+| In a vote it brings its class and takes nothing away | the vote of LZP, P³ and BM | 40 mistakes at most on 4 096 outputs of registers of length 12 and 16, within the bound of the vote; on Thue-Morse at most 8 more than the vote of two |
+| The guesses are those of another implementation | `galois.berlekamp_massey`, run from scratch before every guess (`bench/drivers`) | the fifteen sequences of [BENCHMARKS.md](BENCHMARKS.md) §5.4, 4 096 symbols each: identical from the third symbol on |
+
 ### The weighted majority vote
 
 | What | How | Coverage |
@@ -440,7 +519,7 @@ arithmetic with outward rounding, and nothing else.
 
 ### Do the tests have teeth?
 
-`examples/mutation_testing.rs` injects 98 deliberate one-line bugs, one at a
+`examples/mutation_testing.rs` injects 119 deliberate one-line bugs, one at a
 time, and re-runs a fast subset of the tests: 32 in the Lempel-Ziv code
 (off-by-one errors in `rank`, in the sentinel shift and in the interval
 update, stale tree summaries, a wrong split order, broken labels, wrong
@@ -449,15 +528,21 @@ P³ (a dropped digit, a walk that stops one level early, votes that count the
 wrong residues, stale tables, wrong tie-breaks, a capacity that is not
 doubled, votes that are not discounted along a chain), 10 in the arithmetic
 (lost carries, bounds rounded the wrong way, dropped series tails, one bit of
-precision too few), and 18 in the weighted majority vote (weights that do not
+precision too few), 18 in the weighted majority vote (weights that do not
 carry, comparisons the wrong way round, abstentions that are not charged,
-experts that are shown the vote instead of the truth, stale votes). All 98
-are caught.
+experts that are shown the vote instead of the truth, stale votes), and 21
+in Berlekamp-Massey (a wrong sign or a shifted coefficient in the register,
+a correction that is added, off by one in the new length or in the shift, a
+strict comparison in Massey's rule, a cap that is off by one, a restart
+that forgets the symbol that caused it). All 119 are caught.
 
 Two of the arithmetic bugs survived at first: dropping the bound on the
 neglected tail of a series changes nothing at the precisions P³ works with,
 where the outward rounding of the other terms hides it. A sweep of the
-elementary functions at 2 to 30 bits of precision now catches both.
+elementary functions at 2 to 30 bits of precision now catches both. One
+candidate for Berlekamp-Massey was dropped because it is not a bug: not
+clearing the history at a restart changes nothing, since only the symbols
+since the restart are read.
 
 Run everything with `cargo test` (about four minutes), the long comparisons
 with `cargo test -- --ignored`, and the mutants with
@@ -486,6 +571,7 @@ with `cargo test -- --ignored`, and the mutants with
 | Kosoy III Alg. 6–7 | `Predict` and its fixed-point evaluation | `P3::vote`, `P3::predict` |
 | Kosoy III Lemmas 44, 54, 56, 57 | capacity, per-link, per-epoch and total bounds | `P3::capacity`, `p3::edge_budget`, `p3::epoch_mistake_bound`, `p3::mistake_bound` |
 | Littlestone & Warmuth 1994 (cited in Kosoy III §D.2) | the Weighted Majority algorithm, as a plurality vote with abstentions; its mistake bounds | `wm::WeightedMajority`, `wm::mistake_bound`, `wm::pair_mistake_bound` |
+| Massey 1969, Lemma 1 and the algorithm of §IV (not in the papers) | shortest linear recurrence, online; its mistake bounds | `bm::BerlekampMassey`, `bm::mistake_bound`, `bm::linear_complexity` |
 | Kosoy I App. G; II Ex. D.1–D.2 | automatic, morphic, Sturmian test sequences | `seq.rs` |
 
 ### Where the code departs from the papers
@@ -539,6 +625,7 @@ with `cargo test -- --ignored`, and the mutants with
 ## Using it
 
 ```rust
+use strpred::bm::BerlekampMassey;
 use strpred::lzp::RlbwtLzp;
 use strpred::p3::P3;
 use strpred::tp::Tp;
@@ -566,10 +653,20 @@ assert_eq!(stats.mistakes, 60);
 let mut vote = WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]));
 let stats = strpred::run(&mut vote, (0..10_000).map(seq::thue_morse));
 assert_eq!(stats.mistakes, 62);                // LZP 102, P³ 60; at most 2 · 60 + 1
+
+// A third expert for a third kind: the Fibonacci numbers modulo 65 521.
+let fibonacci = seq::linear_recurrence(&[1, 1], &[0, 1], 65_521, 1000);
+let mut vote = WeightedMajority::new()
+    .with(RlbwtLzp::new())
+    .with(P3::new(&[2, 3]))
+    .with(BerlekampMassey::with_cap(65_521, 64));
+let stats = strpred::run(&mut vote, fibonacci.iter().copied());
+assert_eq!(stats.mistakes, 3);                 // BM 2, LZP 1 000, P³ 999
 ```
 
 Symbols are `u32`; the alphabet does not have to be declared. TP takes its
-base, P³ its set of arities, and the vote its experts; nothing else is
+base, P³ its set of arities, BM a prime that is larger than every symbol
+(and, in a vote, a cap), and the vote its experts; nothing else is
 configured. See `examples/quickstart.rs`.
 
 ## Layout
@@ -583,12 +680,13 @@ src/rle/mod.rs         the IncrementalRle / AugmentedRle interface, NaiveRle
 src/tp.rs              Tabular Plurality (Kosoy II, Algorithms 1-6)
 src/p3.rs              Path Plurality of Pluralities (Kosoy III, Algorithms 1-9)
 src/exact.rs           big naturals, interval arithmetic, the weights of P³
+src/bm.rs              Berlekamp-Massey as an online predictor
 src/wm.rs              the Weighted Majority vote over any of the predictors
 src/lz77.rs            LZ77 factorization (test oracle)
 src/bwt.rs             brute-force BWT (test oracle)
 src/seq.rs             exact sequence generators
 src/bin/lzp_report.rs      the experiments on LZP and LZM
-src/bin/digits_report.rs   the experiments on TP, P³ and the vote
+src/bin/digits_report.rs   the experiments on TP, P³, BM and the vote
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
 bench/                 a separate crate: the harness of BENCHMARKS.md
@@ -610,11 +708,10 @@ bench/drivers/         thin drivers for other people's predictors (not part of a
    on everything else.
 2. **More experts**: TP and P³ over several sets of arities, and HDP (Kosoy
    I §3) for automata that read the digits from the most significant end
-   (the row `u_8` of the first table). The vote pays `log₂ N` for them. The
-   head-to-head adds a candidate from outside the papers: Berlekamp-Massey,
-   an online algorithm that makes at most `2L` mistakes on a sequence of
-   linear complexity `L` — the one class of [BENCHMARKS.md](BENCHMARKS.md)
-   on which every predictor here is at chance.
+   (the row `u_8` of the first table). The vote pays `log₂ N` for them.
+   Berlekamp-Massey, the candidate that the head-to-head suggested, is in;
+   its relatives for other kinds of equations (recurrences with polynomial
+   coefficients, as the guessers of computer algebra find them) are not.
 3. **Speed of P³** on the sequences it does predict: its vote is recomputed
    from scratch at every round, in exact arithmetic, although the set of
    chains changes rarely.

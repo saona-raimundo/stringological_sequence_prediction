@@ -1,12 +1,12 @@
 //! Experiments: TP and P³, the predictors that read the digits of the
-//! position, next to the Lempel-Ziv predictor, and the weighted majority
-//! vote over LZP and P³.
+//! position, next to the Lempel-Ziv predictor, the weighted majority vote
+//! over LZP and P³, and the vote with Berlekamp-Massey as a third expert.
 //!
 //! ```text
 //! cargo run --release --bin digits_report -- [--exp E] [--tp-exp A] [--p3-exp B] [--wm-exp C] [--table K]
 //! ```
 //!
-//! Five tables are printed (or the `K`-th one only):
+//! Six tables are printed (or the `K`-th one only):
 //!
 //! 1. which predictor handles which kind of sequence: the mistakes of LZP,
 //!    TP in bases 2, 3 and 6, P³ over the arities {2, 3}, and the vote over
@@ -21,11 +21,16 @@
 //!    length up to `10^B` (default 6), with the bounds of Lemmas 44 and 57
 //!    of Kosoy 2026c, both asserted;
 //! 5. the vote over LZP and P³ for prefixes of length up to `10^C`
-//!    (default 6), with its bound `2 min + 1`, asserted.
+//!    (default 6), with its bound `2 min + 1`, asserted;
+//! 6. linear recurrences, on prefixes of length `2^E`: the mistakes of LZP,
+//!    P³ and Berlekamp-Massey, of the vote over the first two and of the
+//!    vote over the three, with the bound `2 L` of Berlekamp-Massey and the
+//!    bound of the vote, both asserted.
 #![forbid(unsafe_code)]
 
 use std::time::{Duration, Instant};
 
+use strpred::bm::{self, BerlekampMassey};
 use strpred::lzp::RlbwtLzp;
 use strpred::p3::{self, P3};
 use strpred::rng::SplitMix64;
@@ -382,6 +387,112 @@ fn table_vote(max_exp: u32) {
     println!();
 }
 
+/// The cap on the register of Berlekamp-Massey when it is an expert.
+const BM_CAP: usize = 1024;
+
+/// The outputs of a binary shift register, `s(t + d) = sum of s(t + e)` over
+/// the exponents `e`, started from 1, 0, 0, ...
+fn shift_register(degree: usize, exponents: &[usize], n: usize) -> Vec<Symbol> {
+    let mut coefficients = vec![0; degree];
+    for &e in exponents {
+        coefficients[degree - 1 - e] = 1;
+    }
+    let mut initial = vec![0; degree];
+    initial[0] = 1;
+    seq::linear_recurrence(&coefficients, &initial, 2, n)
+}
+
+/// A register of the given length with random coefficients, the last one
+/// not zero, from a random start.
+fn random_register(length: usize, modulus: u32, seed: u64, n: usize) -> Vec<Symbol> {
+    let mut rng = SplitMix64::new(seed);
+    let p = u64::from(modulus);
+    let mut coefficients: Vec<Symbol> = (0..length).map(|_| rng.below(p) as Symbol).collect();
+    coefficients[length - 1] = 1 + rng.below(p - 1) as Symbol;
+    let initial: Vec<Symbol> = (0..length).map(|_| rng.below(p) as Symbol).collect();
+    seq::linear_recurrence(&coefficients, &initial, modulus, n)
+}
+
+fn table_linear(exp: u32) {
+    // P³ takes milliseconds per symbol on sequences that look random to it,
+    // and the outputs of a register do; so does LZP when nearly every symbol
+    // is new, as over a large field. These rows are cut at 2^12 symbols.
+    let n = 1usize << exp;
+    let short = 1usize << exp.min(12);
+    let irregular = mixed_radix_program(n as u64, 6, false, 0);
+    let fibonacci = Sturmian::new(|j| if j == 1 { 2 } else { 1 }, n as u64);
+    // (name, modulus, sequence, whether P³ takes part)
+    let cases: Vec<(String, u32, Vec<Symbol>, bool)> = vec![
+        (
+            "shift register x^8 + x^4 + x^3 + x^2 + 1, period 255".into(),
+            2,
+            shift_register(8, &[4, 3, 2, 0], short),
+            true,
+        ),
+        (
+            "shift register x^16 + x^5 + x^3 + x^2 + 1, period 65 535".into(),
+            2,
+            shift_register(16, &[5, 3, 2, 0], short),
+            true,
+        ),
+        ("random register of length 32".into(), 2, random_register(32, 2, 32, short), true),
+        ("random register of length 64".into(), 2, random_register(64, 2, 64, short), true),
+        ("random register of length 128".into(), 2, random_register(128, 2, 128, short), true),
+        ("random register of length 8, three symbols".into(), 3, random_register(8, 3, 3, short), true),
+        ("random register of length 4, five symbols".into(), 5, random_register(4, 5, 5, short), true),
+        ("t modulo 251".into(), 251, (0..n as u64).map(|t| (t % 251) as Symbol).collect(), false),
+        ("t² modulo 65 521".into(), 65_521, (0..short as u64).map(|t| (t * t % 65_521) as Symbol).collect(), false),
+        (
+            "Fibonacci numbers modulo 65 521".into(),
+            65_521,
+            seq::linear_recurrence(&[1, 1], &[0, 1], 65_521, short),
+            false,
+        ),
+        ("Thue-Morse".into(), 2, seq::take(seq::thue_morse, n), true),
+        ("Fibonacci word".into(), 2, seq::take(|t| fibonacci.at(t), n), true),
+        ("mixed radix, irregular 2s and 3s, width 6".into(), 2, seq::take(|t| irregular.at(t), n), true),
+    ];
+    println!("### Linear recurrences, and the vote with Berlekamp-Massey");
+    println!();
+    println!(
+        "`L` is the linear complexity of the prefix over the field of `p` elements and `2 L` the bound of Berlekamp-Massey (BM). The vote of three is over LZP, P³({{2,3}}) and BM with a register of at most {BM_CAP} cells; its bound is `2.41 (min + log₂ 3)`. On the three rows with large alphabets P³ is left out and the votes are LZP alone and LZP with BM (bound `2 min + 1`). The outputs of registers and the two rows over the field of 65 521 elements are cut at 4 096 symbols: P³ takes half a millisecond per symbol on the former, and so does LZP on the latter, where every symbol is new to it. The time is for the vote with BM, experts included."
+    );
+    println!();
+    println!(
+        "| sequence | p | n | L | LZP | P³({{2,3}}) | BM | 2 L | vote without BM | vote with BM | its bound | µs/symbol |"
+    );
+    println!("|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|");
+    for (name, modulus, x, with_p3) in cases {
+        let n = x.len();
+        let complexity = bm::linear_complexity(&x, modulus);
+        let mut without = if with_p3 { lzp_and_p3() } else { WeightedMajority::new().with(RlbwtLzp::new()) };
+        let mut with = without.clone().with(BerlekampMassey::with_cap(modulus, BM_CAP));
+        let experts = with.len();
+        let before = strpred::run(&mut without, x.iter().copied()).mistakes;
+        let started = Instant::now();
+        let after = strpred::run(&mut with, x.iter().copied()).mistakes;
+        let elapsed = started.elapsed();
+        let lzp = with.mistakes(0);
+        let p3 = if with_p3 { with.mistakes(1).to_string() } else { "-".to_owned() };
+        let own = with.mistakes(experts - 1);
+        // The bound of BM, when the register it needs fits under the cap.
+        if complexity <= BM_CAP {
+            assert!(own <= bm::mistake_bound(complexity as u64), "{name}: the bound of Berlekamp-Massey fails");
+        }
+        let best = (0..experts).map(|i| with.mistakes(i)).min().expect("an expert");
+        let bound =
+            if experts == 2 { wm::pair_mistake_bound(best) as f64 } else { wm::mistake_bound(experts, 1, best) };
+        assert!(after as f64 <= bound, "{name}: the bound of the vote fails");
+        println!(
+            "| {name} | {modulus} | {n} | {complexity} | {lzp} | {p3} | {own} | {} | {before} | {after} | {} | {:.1} |",
+            2 * complexity,
+            bound.floor(),
+            elapsed.as_secs_f64() * 1e6 / n as f64
+        );
+    }
+    println!();
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let flag = |name: &str| args.iter().position(|a| a == name).and_then(|k| args.get(k + 1)).cloned();
@@ -389,9 +500,9 @@ fn main() {
     let tp_exp: u32 = flag("--tp-exp").map_or(7, |v| v.parse().expect("--tp-exp takes an integer"));
     let p3_exp: u32 = flag("--p3-exp").map_or(6, |v| v.parse().expect("--p3-exp takes an integer"));
     let wm_exp: u32 = flag("--wm-exp").map_or(6, |v| v.parse().expect("--wm-exp takes an integer"));
-    let only: Option<u32> = flag("--table").map(|v| v.parse().expect("--table takes a number from 1 to 5"));
+    let only: Option<u32> = flag("--table").map(|v| v.parse().expect("--table takes a number from 1 to 6"));
     assert!((8..=24).contains(&exp), "--exp must be between 8 and 24");
-    assert!(only.is_none_or(|k| (1..=5).contains(&k)), "--table takes a number from 1 to 5");
+    assert!(only.is_none_or(|k| (1..=6).contains(&k)), "--table takes a number from 1 to 6");
     let wanted = |k: u32| only.is_none_or(|o| o == k);
     if wanted(1) {
         table_one(exp);
@@ -407,5 +518,8 @@ fn main() {
     }
     if wanted(5) {
         table_vote(wm_exp);
+    }
+    if wanted(6) {
+        table_linear(exp);
     }
 }

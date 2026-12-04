@@ -16,8 +16,8 @@
 //!
 //! # What is here
 //!
-//! Three kinds of predictors, each with the guarantee proved in its paper,
-//! and a vote that combines them:
+//! Four kinds of predictors, each with a proved guarantee, and a vote that
+//! combines them:
 //!
 //! * [`lzp`] — the Lempel-Ziv Plurality predictor (Kosoy 2026a, §4.3) and the
 //!   Lempel-Ziv Majority predictor (Avnery 2026, §4.3). Both make at most
@@ -33,6 +33,12 @@
 //!   mixed radices: every digit may have its own radix from a set `R` of
 //!   arities, and P³ is not told which (layered zipline programs). Its vote
 //!   is evaluated in certified fixed-point arithmetic.
+//! * [`bm`] — Berlekamp-Massey (Massey 1969), the one predictor that is not
+//!   from the papers. It keeps the shortest linear recurrence over a prime
+//!   field that produces what it has seen, and makes at most `2 L` mistakes
+//!   on a sequence that obeys a recurrence of length `L`, such as the output
+//!   of a shift register: a class on which the predictors above are at
+//!   chance.
 //! * [`wm`] — the Weighted Majority vote (Littlestone and Warmuth 1994) over
 //!   any of the above. If the best of its `N` experts makes `m` mistakes, the
 //!   vote makes at most `2.41 (m + log2 N)`, and at most `2 m + 1` when there
@@ -122,9 +128,37 @@
 //! // The guarantee: never more than twice the better expert, plus one.
 //! assert!(stats.mistakes <= wm::pair_mistake_bound(60));
 //! ```
+//!
+//! The Fibonacci numbers modulo a prime are a sequence that neither of the
+//! two predicts: nothing in it repeats for a long time, and the digits of a
+//! position say nothing about its symbol. But they obey an equation, and a
+//! third expert finds it:
+//!
+//! ```
+//! use strpred::bm::BerlekampMassey;
+//! use strpred::lzp::RlbwtLzp;
+//! use strpred::p3::P3;
+//! use strpred::wm::{self, WeightedMajority};
+//! use strpred::seq;
+//!
+//! // s(t) = s(t-1) + s(t-2) modulo 65 521, from 0, 1.
+//! let fibonacci = seq::linear_recurrence(&[1, 1], &[0, 1], 65_521, 1000);
+//! let mut vote = WeightedMajority::new()
+//!     .with(RlbwtLzp::new())
+//!     .with(P3::new(&[2, 3]))
+//!     .with(BerlekampMassey::with_cap(65_521, 64));
+//! let stats = strpred::run(&mut vote, fibonacci.iter().copied());
+//!
+//! // LZP is wrong every time and P³ all but once. Berlekamp-Massey is wrong
+//! // twice, as many times as the recurrence is long; the vote, three times.
+//! assert_eq!((vote.mistakes(0), vote.mistakes(1), vote.mistakes(2)), (1000, 999, 2));
+//! assert_eq!(stats.mistakes, 3);
+//! assert!(stats.mistakes as f64 <= wm::mistake_bound(3, 1, 2));
+//! ```
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod bm;
 pub mod bwt;
 pub mod exact;
 pub mod lz77;

@@ -29,6 +29,7 @@ const TP: &str = "src/tp.rs";
 const P3: &str = "src/p3.rs";
 const EXACT: &str = "src/exact.rs";
 const WM: &str = "src/wm.rs";
+const BM: &str = "src/bm.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
@@ -81,11 +82,29 @@ const QUICK_P3: &[&str] = &[
 ];
 
 /// The fast subset of the tests that exercises `file`.
+/// The fast subset for Berlekamp-Massey: its unit tests and its tests
+/// against the definition.
+const QUICK_BM: &[&str] = &[
+    "--lib",
+    "--test",
+    "bm",
+    "--",
+    "bm::",
+    "every_",
+    "long_registers",
+    "a_cap",
+    "a_register",
+    "the_state",
+    "in_a_vote",
+    "a_copy",
+];
+
 fn quick_suite(file: &str) -> &'static [&'static str] {
     match file {
         TP => QUICK_TP,
         P3 | EXACT => QUICK_P3,
         WM => QUICK_WM,
+        BM => QUICK_BM,
         _ => QUICK_LZ,
     }
 }
@@ -553,6 +572,108 @@ fn mutants() -> Vec<Mutant> {
             "if (first_end[to] as usize) < i + l {",
             "if (first_end[to] as usize) <= i + l {",
         ),
+        // --- Berlekamp-Massey ---
+        m("primality: stop before the square root", BM, "while d * d <= n {", "while d * d < n {"),
+        m("inverse: one power too many", BM, "(u64::from(a) % p, p - 2, 1u64)", "(u64::from(a) % p, p - 1, 1u64)"),
+        m("register output: the sign", BM, "((p - sum % p) % p) as u32", "(sum % p) as u32"),
+        m(
+            "register output: the symbols in the wrong order",
+            BM,
+            ".zip(self.history.iter().rev())",
+            ".zip(self.history.iter())",
+        ),
+        m(
+            "register output: the coefficients shifted by one",
+            BM,
+            "let sum: u128 = self.connection[1..]",
+            "let sum: u128 = self.connection[0..]",
+        ),
+        m(
+            "correction: the shift off by one",
+            BM,
+            "self.connection[self.shift..].iter_mut()",
+            "self.connection[self.shift - 1..].iter_mut()",
+        ),
+        m(
+            "correction: added instead of subtracted",
+            BM,
+            "(u64::from(*c) + p - factor * u64::from(b) % p) % p",
+            "(u64::from(*c) + factor * u64::from(b) % p) % p",
+        ),
+        m(
+            "correction: the polynomial is not made longer",
+            BM,
+            "let needed = self.shift + self.previous.len();",
+            "let needed = self.previous.len();",
+        ),
+        m(
+            "length change: strict comparison",
+            BM,
+            "} else if 2 * self.length <= self.seen {",
+            "} else if 2 * self.length < self.seen {",
+        ),
+        m(
+            "length change: the new length off by one",
+            BM,
+            "let length = self.seen + 1 - self.length;",
+            "let length = self.seen - self.length;",
+        ),
+        m(
+            "length change: the old discrepancy is kept",
+            BM,
+            "            self.previous_discrepancy = discrepancy;\n            self.shift = 1;",
+            "            self.shift = 1;",
+        ),
+        m(
+            "length change: the shift is not reset",
+            BM,
+            "            self.previous_discrepancy = discrepancy;\n            self.shift = 1;",
+            "            self.previous_discrepancy = discrepancy;\n            self.shift += 1;",
+        ),
+        m(
+            "length change: the previous polynomial is the new one",
+            BM,
+            "            let old = self.connection.clone();\n            self.correct(discrepancy);",
+            "            self.correct(discrepancy);\n            let old = self.connection.clone();",
+        ),
+        m(
+            "no length change: the shift does not advance",
+            BM,
+            "            self.correct(discrepancy);\n            self.shift += 1;",
+            "            self.correct(discrepancy);",
+        ),
+        m(
+            "no discrepancy: the shift does not advance",
+            BM,
+            "        if discrepancy == 0 {\n            self.shift += 1;",
+            "        if discrepancy == 0 {",
+        ),
+        m(
+            "discrepancy: the sign",
+            BM,
+            "(u64::from(s) + u64::from(p) - u64::from(self.next))",
+            "(u64::from(s) + u64::from(self.next))",
+        ),
+        m(
+            "cap: a register of exactly the cap is refused",
+            BM,
+            "self.cap.is_some_and(|cap| length > cap)",
+            "self.cap.is_some_and(|cap| length >= cap)",
+        ),
+        m(
+            "cap: the symbol that did not fit is dropped",
+            BM,
+            "                self.restart();\n                return self.absorb(s);",
+            "                self.restart();\n                return;",
+        ),
+        m(
+            "cap: one symbol too few is remembered",
+            BM,
+            "if self.history.len() > cap {",
+            "if self.history.len() >= cap {",
+        ),
+        m("restart: not counted", BM, "        self.next = 0;\n        self.restarts += 1;", "        self.next = 0;"),
+        m("the bound: L instead of 2 L", BM, "    2 * linear_complexity\n", "    linear_complexity\n"),
     ]
 }
 

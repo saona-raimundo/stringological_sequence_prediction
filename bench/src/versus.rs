@@ -30,6 +30,7 @@ use std::io::{BufRead, BufReader, Lines, Write};
 use std::iter::Peekable;
 use std::path::Path;
 
+use strpred::bm::{self, BerlekampMassey};
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
 use strpred::p3::P3;
 use strpred::tp::Tp;
@@ -326,10 +327,28 @@ pub fn export(suite: &Suite, out: &mut impl Write) {
     }
 }
 
+/// The largest register that Berlekamp-Massey keeps in the vote of three.
+const BM_CAP: usize = 1024;
+
+/// The smallest prime that is at least `alphabet`: the field in which
+/// Berlekamp-Massey reads the symbols `0 .. alphabet - 1`.
+fn field(alphabet: u32) -> u32 {
+    (alphabet.max(2)..).find(|&p| bm::is_prime(p)).expect("a prime")
+}
+
 /// One of the crate's predictors or yardsticks, by name: `lzp`, `lzm`,
-/// `tp2`, `tp3`, `tp6`, `p3`, `vote`, or `backoff:K`.
-fn named(name: &str) -> Box<dyn Predictor> {
+/// `tp2`, `tp3`, `tp6`, `p3`, `vote`, `bm` (Berlekamp-Massey over the
+/// smallest field that holds the alphabet), `vote3` (the vote with it as a
+/// third expert), or `backoff:K`.
+fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
     match name {
+        "bm" => Box::new(BerlekampMassey::new(field(alphabet))),
+        "vote3" => Box::new(
+            WeightedMajority::new()
+                .with(RlbwtLzp::new())
+                .with(P3::new(&[2, 3]))
+                .with(BerlekampMassey::with_cap(field(alphabet), BM_CAP)),
+        ),
         "lzp" => lzp(),
         "lzm" => lzm(),
         "tp2" => tp2(),
@@ -340,7 +359,7 @@ fn named(name: &str) -> Box<dyn Predictor> {
         _ => match name.strip_prefix("backoff:").and_then(|k| k.parse().ok()) {
             Some(k) => Box::new(Backoff::new(k)),
             None => {
-                eprintln!("a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | backoff:K");
+                eprintln!("a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | bm | vote3 | backoff:K");
                 std::process::exit(2);
             }
         },
@@ -352,7 +371,7 @@ fn named(name: &str) -> Box<dyn Predictor> {
 /// are read back by `versus` like anybody else's.
 pub fn guesses(name: &str, suite: &Suite, out: &mut impl Write) {
     for row in &suite.rows {
-        let mut predictor = named(name);
+        let mut predictor = named(name, row.alphabet);
         let mut line = String::with_capacity(2 * row.x.len());
         for &c in &row.x {
             if !line.is_empty() {

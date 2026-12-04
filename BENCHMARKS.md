@@ -21,7 +21,9 @@ This document answers five questions:
   hundred and more.
 * Two classical algorithms beat it on their own ground and fail outside it:
   automata learning (RPNI) on small automata whose base it is told, and
-  Berlekamp-Massey on shift registers.
+  Berlekamp-Massey on shift registers. The second has since become an expert
+  of the vote (`strpred::bm`): with it the vote makes 7 or 8 mistakes on a
+  shift register, and what it makes elsewhere hardly changes.
 * On text nothing is gained (LZP is two points behind PPM-C). On versioned
   text LZP makes five times fewer mistakes than PPM-C; on long integer
   sequences of the OEIS it is ahead of PPM-C and level with the deepest CTW.
@@ -672,25 +674,31 @@ Three sequences are added for it: the outputs of maximal-length shift
 registers. TP gets the same kind of help as RPNI: the best base among 2, 3
 and 6.
 
+Berlekamp-Massey appears twice: in the implementation of the `galois`
+library, run again before every guess, and as the online predictor that was
+added to this crate after the comparison was first made (`strpred::bm`),
+alone and as a third expert of the vote, with a register of at most 1 024
+cells.
+
 Wrong guesses.
 
-| sequence | n | LZP | TP(k) | P³({2,3}) | vote | back-off (order ≤ 16) | RPNI | Berlekamp-Massey | PPM-C | BI-CTW | LZ78 SPA, backshift |
-|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| period 7 | 4096 | 8 | 97 (2) | 77 | 9 | 8 (3) | 18 (2msd) | 12 | 8 (5) | 15 (8) | 149 |
-| Fibonacci | 4096 | 59 | 216 (6) | 248 | 59 | 149 (12) | 659 (2lsd) | 1310 | 68 (64) | 76 (64) | 406 |
-| Thue-Morse | 4096 | 87 | 24 (2) | 54 | 56 | 285 (13) | 4 (2lsd) | 2049 | 106 (64) | 165 (64) | 727 |
-| Rudin-Shapiro | 4096 | 131 | 47 (2) | 120 | 123 | 277 (9) | 8 (2msd) | 1367 | 107 (48) | 170 (64) | 1174 |
-| Cantor | 4096 | 16 | 15 (3) | 26 | 18 | 42 (10) | 4 (3msd) | 628 | 43 (11) | 37 (32) | 113 |
-| digit sum base 6, mod 2 | 4096 | 34 | 33 (6) | 39 | 34 | 110 (12) | 10 (6lsd) | 672 | 54 (48) | 75 (64) | 471 |
-| Example D.1, v_6 | 4096 | 417 | 50 (2) | 113 | 114 | 309 (16) | 36 (2lsd) | 385 | 364 (17) | 412 (16) | 911 |
-| Example D.1, u_6 | 4096 | 19 | 288 (2) | 117 | 19 | 212 (13) | 56 (2msd) | 2064 | 130 (48) | 75 (64) | 430 |
-| random automaton, base 2, 8 states | 4096 | 353 | 74 (2) | 219 | 225 | 352 (16) | 251 (2lsd) | 2048 | 343 (17) | 444 (32) | 828 |
-| mixed radix 2, 3, 2, 3, ..., width 6 | 4096 | 399 | 100 (6) | 163 | 169 | 414 (15) | 1114 (6lsd) | 2075 | 408 (19) | 499 (32) | 1158 |
-| mixed radix, irregular 2s and 3s, width 6 | 4096 | 548 | 185 (6) | 162 | 163 | 551 (16) | 1579 (6lsd) | 2049 | 557 (19) | 635 (32) | 1045 |
-| random bits | 4096 | 2008 | 2047 (2) | 2082 | 2013 | 1993 (14) | 1968 (3lsd) | 2042 | 1993 (15) | 1996 (8) | 2002 |
-| shift register of length 8, period 255 | 4096 | 168 | 2343 (6) | 2408 | 170 | 189 (8) | 1137 (2lsd) | 5 | 162 (64) | 311 (8) | 2175 |
-| shift register of length 12, period 4095 | 4096 | 2468 | 2011 (2) | 2039 | 2046 | 2086 (1) | 1080 (2lsd) | 5 | 2088 (1) | 2063 (8) | 2091 |
-| shift register of length 16, period 65535 | 4096 | 2089 | 2026 (6) | 2058 | 2061 | 1984 (6) | 1840 (2msd) | 5 | 2025 (9) | 1986 (8) | 2033 |
+| sequence | n | LZP | TP(k) | P³({2,3}) | vote | back-off (order ≤ 16) | RPNI | Berlekamp-Massey (galois) | BM of this crate | vote of LZP, P³ and BM | PPM-C | BI-CTW | LZ78 SPA, backshift |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | 4096 | 8 | 97 (2) | 77 | 9 | 8 (3) | 18 (2msd) | 12 | 12 | 11 | 8 (5) | 15 (8) | 149 |
+| Fibonacci | 4096 | 59 | 216 (6) | 248 | 59 | 149 (12) | 659 (2lsd) | 1310 | 1310 | 62 | 68 (64) | 76 (64) | 406 |
+| Thue-Morse | 4096 | 87 | 24 (2) | 54 | 56 | 285 (13) | 4 (2lsd) | 2049 | 2049 | 57 | 106 (64) | 165 (64) | 727 |
+| Rudin-Shapiro | 4096 | 131 | 47 (2) | 120 | 123 | 277 (9) | 8 (2msd) | 1367 | 1367 | 122 | 107 (48) | 170 (64) | 1174 |
+| Cantor | 4096 | 16 | 15 (3) | 26 | 18 | 42 (10) | 4 (3msd) | 628 | 628 | 17 | 43 (11) | 37 (32) | 113 |
+| digit sum base 6, mod 2 | 4096 | 34 | 33 (6) | 39 | 34 | 110 (12) | 10 (6lsd) | 672 | 672 | 35 | 54 (48) | 75 (64) | 471 |
+| Example D.1, v_6 | 4096 | 417 | 50 (2) | 113 | 114 | 309 (16) | 36 (2lsd) | 385 | 385 | 114 | 364 (17) | 412 (16) | 911 |
+| Example D.1, u_6 | 4096 | 19 | 288 (2) | 117 | 19 | 212 (13) | 56 (2msd) | 2064 | 2064 | 21 | 130 (48) | 75 (64) | 430 |
+| random automaton, base 2, 8 states | 4096 | 353 | 74 (2) | 219 | 225 | 352 (16) | 251 (2lsd) | 2048 | 2048 | 224 | 343 (17) | 444 (32) | 828 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | 4096 | 399 | 100 (6) | 163 | 169 | 414 (15) | 1114 (6lsd) | 2075 | 2075 | 171 | 408 (19) | 499 (32) | 1158 |
+| mixed radix, irregular 2s and 3s, width 6 | 4096 | 548 | 185 (6) | 162 | 163 | 551 (16) | 1579 (6lsd) | 2049 | 2049 | 166 | 557 (19) | 635 (32) | 1045 |
+| random bits | 4096 | 2008 | 2047 (2) | 2082 | 2013 | 1993 (14) | 1968 (3lsd) | 2042 | 2043 | 2023 | 1993 (15) | 1996 (8) | 2002 |
+| shift register of length 8, period 255 | 4096 | 168 | 2343 (6) | 2408 | 170 | 189 (8) | 1137 (2lsd) | 5 | 6 | 8 | 162 (64) | 311 (8) | 2175 |
+| shift register of length 12, period 4095 | 4096 | 2468 | 2011 (2) | 2039 | 2046 | 2086 (1) | 1080 (2lsd) | 5 | 6 | 7 | 2088 (1) | 2063 (8) | 2091 |
+| shift register of length 16, period 65535 | 4096 | 2089 | 2026 (6) | 2058 | 2061 | 1984 (6) | 1840 (2msd) | 5 | 6 | 7 | 2025 (9) | 1986 (8) | 2033 |
 
 * **Told the base, RPNI learns small automata faster than anything here**:
   4 mistakes on Thue-Morse and on the Cantor sequence, 8 on Rudin-Shapiro,
@@ -709,7 +717,13 @@ Wrong guesses.
   the length of the register), 12 on the period of length 7, which is a
   linear recurrence over three elements, and no better than a coin on most
   of the rest.
-* **Long shift registers are outside every class of this crate.** LZP learns
+* **The predictor of this crate is the same algorithm, online.** From the
+  third symbol on it makes the guesses of `galois` on all fifteen sequences,
+  61 410 guesses in all, without solving anything again: it keeps the
+  register and corrects it when it fails. The one mistake more on four
+  sequences is the guess for the second symbol, where the shortest register
+  is not unique and the two implementations choose differently.
+* **Long shift registers are outside every class of the papers.** LZP learns
   the register of period 255 once it has seen the period (168 mistakes). On
   the other two, whose period is as long as the sequence or longer, only
   Berlekamp-Massey predicts anything, and LZP, wrong 60% of the time on the
@@ -719,10 +733,17 @@ Wrong guesses.
   (RPNI's 26% there is not luck: such a sequence is unchanged, up to a
   shift, when every second symbol is dropped, and an automaton that reads
   the binary digits of the position can see that.)
-* **For the vote**, the lesson is the list of experts. Berlekamp-Massey is
-  an online algorithm with a mistake bound of the papers' kind, for another
-  measure of complexity: a natural expert to add. RPNI's class is the one of
-  TP and of the HDP predictor of the first paper, which come with bounds.
+* **For the vote, the lesson was the list of experts, and it costs almost
+  nothing to follow.** Berlekamp-Massey is an online algorithm with a
+  mistake bound of the papers' kind, for another measure of complexity.
+  With it as a third expert the vote makes 8, 7 and 7 mistakes on the shift
+  registers, where the vote of two makes 170, 2 046 and 2 061; on the eleven
+  other structured sequences it makes between one mistake fewer and three
+  more than the vote of two, although the new expert is wrong up to half of
+  the time there. In the bound of the vote, `2.41 (m + log₂ 3)` for the
+  best of the three, the third expert costs `log₂ 3` in place of 1. RPNI's
+  class is the one of TP and of the HDP predictor of the first paper, which
+  come with bounds.
 
 ### 5.5 Text and versioned text
 
@@ -1040,8 +1061,10 @@ Wrong guesses among the positions that every program was asked about. "Same cont
    anything outside its class, and RPNI has no bound even inside. The vote
    is never far behind in error rate — at most 5.5% of wrong guesses on any
    structured sequence of §5.4, where RPNI goes up to 39% and
-   Berlekamp-Massey to 50% — and it is as blind as the rest on a long shift
-   register. Berlekamp-Massey belongs among its experts.
+   Berlekamp-Massey to 50% — and it was as blind as the rest on a long shift
+   register. Berlekamp-Massey belongs among its experts, and is one now:
+   the vote of three makes 7 or 8 mistakes on the shift registers and stays
+   within three mistakes of the vote of two on the other sequences.
 3. **Outside the class nothing is gained and little is lost.** On text, LZP
    is two points behind PPM-C in wrong guesses, and PPM's real advantage,
    its probabilities, is invisible to a count of mistakes. On versioned
