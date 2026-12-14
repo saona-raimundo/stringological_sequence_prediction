@@ -30,6 +30,8 @@ const P3: &str = "src/p3.rs";
 const EXACT: &str = "src/exact.rs";
 const WM: &str = "src/wm.rs";
 const BM: &str = "src/bm.rs";
+const NOISE: &str = "src/noise.rs";
+const SEQ: &str = "src/seq.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
@@ -99,12 +101,31 @@ const QUICK_BM: &[&str] = &[
     "a_copy",
 ];
 
+/// The fast subset for the noise-tolerant vote: its unit tests, those of the
+/// generator of noise, and its tests against the definition.
+const QUICK_NOISE: &[&str] = &[
+    "--lib",
+    "--test",
+    "noise",
+    "--",
+    "noise",
+    "every_short",
+    "the_hypotheses",
+    "with_a_width",
+    "the_bounds_hold",
+    "a_choice",
+    "what_it_is_for",
+    "in_a_vote_it_is",
+    "a_copy_goes",
+];
+
 fn quick_suite(file: &str) -> &'static [&'static str] {
     match file {
         TP => QUICK_TP,
         P3 | EXACT => QUICK_P3,
         WM => QUICK_WM,
         BM => QUICK_BM,
+        NOISE | SEQ => QUICK_NOISE,
         _ => QUICK_LZ,
     }
 }
@@ -674,6 +695,235 @@ fn mutants() -> Vec<Mutant> {
         ),
         m("restart: not counted", BM, "        self.next = 0;\n        self.restarts += 1;", "        self.next = 0;"),
         m("the bound: L instead of 2 L", BM, "    2 * linear_complexity\n", "    linear_complexity\n"),
+        // --- noise ---
+        m(
+            "a hypothesis that follows does not pay",
+            NOISE,
+            "                _ => heirs.push((h.cost + penalty, index, Fate::Follows)),",
+            "                _ => heirs.push((h.cost, index, Fate::Follows)),",
+        ),
+        m(
+            "trust: the bits of the choice are not paid",
+            NOISE,
+            "let trusts = (h.cost + penalty + u64::from(trust), index, Fate::Trusts(guess));",
+            "let trusts = (h.cost + penalty, index, Fate::Trusts(guess));",
+        ),
+        m(
+            "learn: pays what trusting costs",
+            NOISE,
+            "let learns = (h.cost + penalty + u64::from(learn), index, Fate::Learns);",
+            "let learns = (h.cost + penalty + u64::from(trust), index, Fate::Learns);",
+        ),
+        m(
+            "choice: the disagreement itself is not paid",
+            NOISE,
+            "let learns = (h.cost + penalty + u64::from(learn), index, Fate::Learns);",
+            "let learns = (h.cost + u64::from(learn), index, Fate::Learns);",
+        ),
+        m(
+            "settled: one round too early",
+            NOISE,
+            "Some(guess) if h.run >= self.patience => {",
+            "Some(guess) if h.run + 1 >= self.patience => {",
+        ),
+        m(
+            "settled: one round too late",
+            NOISE,
+            "Some(guess) if h.run >= self.patience => {",
+            "Some(guess) if h.run > self.patience => {",
+        ),
+        m(
+            "split: between equals, the one that trusts comes first",
+            NOISE,
+            "                    if h.trusts > h.learns {",
+            "                    if h.trusts >= h.learns {",
+        ),
+        m(
+            "the heirs are not put in order of cost",
+            NOISE,
+            "        heirs.sort_by_key(|&(cost, _, _)| cost);\n",
+            "        heirs.sort_by_key(|&(_, index, _)| index);\n",
+        ),
+        m(
+            "width: the raw hypothesis may be dropped",
+            NOISE,
+            "            if raw >= self.width {\n                heirs.swap(self.width - 1, raw);\n            }\n",
+            "",
+        ),
+        m(
+            "width: the raw hypothesis takes the first place",
+            NOISE,
+            "                heirs.swap(self.width - 1, raw);",
+            "                heirs.swap(0, raw);",
+        ),
+        m(
+            "width: any hypothesis that learns passes for the raw one",
+            NOISE,
+            ".position(|&(_, index, fate)| self.hypotheses[index].trusts == 0 && !matches!(fate, Fate::Trusts(_)))",
+            ".position(|&(_, _, fate)| !matches!(fate, Fate::Trusts(_)))",
+        ),
+        m(
+            "width: one hypothesis too many is kept",
+            NOISE,
+            "        if heirs.len() > self.width {\n",
+            "        if heirs.len() > self.width + 1 {\n",
+        ),
+        m(
+            "agree: the run does not grow",
+            NOISE,
+            "Fate::Agrees => (symbol, disagreements, trusts, learns, run.saturating_add(1)),",
+            "Fate::Agrees => (symbol, disagreements, trusts, learns, run),",
+        ),
+        m(
+            "follow: the run is kept",
+            NOISE,
+            "Fate::Follows => (symbol, disagreements + 1, trusts, learns, 0),",
+            "Fate::Follows => (symbol, disagreements + 1, trusts, learns, run),",
+        ),
+        m(
+            "learn: the run is kept",
+            NOISE,
+            "Fate::Learns => (symbol, disagreements + 1, trusts, learns + 1, 0),",
+            "Fate::Learns => (symbol, disagreements + 1, trusts, learns + 1, run),",
+        ),
+        m(
+            "learn: not entered in the record",
+            NOISE,
+            "Fate::Learns => (symbol, disagreements + 1, trusts, learns + 1, 0),",
+            "Fate::Learns => (symbol, disagreements + 1, trusts, learns, 0),",
+        ),
+        m(
+            "trust: the run starts again",
+            NOISE,
+            "Fate::Trusts(guess) => (guess, disagreements + 1, trusts + 1, learns, run.saturating_add(1)),",
+            "Fate::Trusts(guess) => (guess, disagreements + 1, trusts + 1, learns, 0),",
+        ),
+        m(
+            "trust: the symbol is believed all the same",
+            NOISE,
+            "Fate::Trusts(guess) => (guess, disagreements + 1, trusts + 1, learns, run.saturating_add(1)),",
+            "Fate::Trusts(_) => (symbol, disagreements + 1, trusts + 1, learns, run.saturating_add(1)),",
+        ),
+        m(
+            "trust: not counted as a disagreement",
+            NOISE,
+            "Fate::Trusts(guess) => (guess, disagreements + 1, trusts + 1, learns, run.saturating_add(1)),",
+            "Fate::Trusts(guess) => (guess, disagreements, trusts + 1, learns, run.saturating_add(1)),",
+        ),
+        m(
+            "vote: between equal masses, the later hypothesis",
+            NOISE,
+            "mass > *most || (mass == *most && first < *earliest)",
+            "mass > *most || (mass == *most && first > *earliest)",
+        ),
+        m(
+            "vote: the smallest mass wins",
+            NOISE,
+            "mass > *most || (mass == *most && first < *earliest)",
+            "mass < *most || (mass == *most && first < *earliest)",
+        ),
+        m(
+            "vote: one hypothesis, one vote",
+            NOISE,
+            ".filter_map(|(rank, h)| h.guess.map(|g| (g, i128::from(h.cost), rank)))",
+            ".filter_map(|(rank, h)| h.guess.map(|g| (g, 0, rank)))",
+        ),
+        m(
+            "vote: the guess of the first hypothesis",
+            NOISE,
+            "        self.winner = self.tally();\n",
+            "        self.winner = self.hypotheses[0].guess;\n",
+        ),
+        m(
+            "mistakes: those of the first hypothesis",
+            NOISE,
+            "self.own_mistakes += u64::from(self.winner != Some(symbol));",
+            "self.own_mistakes += u64::from(self.hypotheses[0].guess != Some(symbol));",
+        ),
+        m(
+            "bits: rounded down",
+            NOISE,
+            "let (square, shift) = (count * count, 2 * e + 1);",
+            "let (square, shift) = (count * count, 2 * e + 2);",
+        ),
+        m(
+            "bits: the cap is one too high",
+            NOISE,
+            "    (0..cap).find(|&e| !above(e)).unwrap_or(cap)\n",
+            "    (0..=cap).find(|&e| !above(e)).unwrap_or(cap + 1)\n",
+        ),
+        m(
+            "bits: the two choices exchanged",
+            NOISE,
+            "(rounded_log2(total, trusts + 1, cap), rounded_log2(total, learns + 1, cap))",
+            "(rounded_log2(total, learns + 1, cap), rounded_log2(total, trusts + 1, cap))",
+        ),
+        m(
+            "bits: the rule of succession without its two",
+            NOISE,
+            "    let total = trusts + learns + 2;\n    (rounded_log2(",
+            "    let total = trusts + learns + 1;\n    (rounded_log2(",
+        ),
+        m(
+            "a cap of one bit is accepted",
+            NOISE,
+            "assert!((2..=60).contains(&cap),",
+            "assert!((1..=60).contains(&cap),",
+        ),
+        m(
+            "with_width: the width is not passed on",
+            NOISE,
+            "Self::with_parameters(base, width, DEFAULT_PENALTY_BITS, DEFAULT_PATIENCE, DEFAULT_CAP)",
+            "Self::with_parameters(base, DEFAULT_WIDTH, DEFAULT_PENALTY_BITS, DEFAULT_PATIENCE, DEFAULT_CAP)",
+        ),
+        m(
+            "beliefs: settled one round late",
+            NOISE,
+            "                settled: h.run >= self.patience,",
+            "                settled: h.run > self.patience,",
+        ),
+        m(
+            "best: the largest cost",
+            NOISE,
+            "        self.hypotheses[0].cost\n",
+            "        self.hypotheses[self.hypotheses.len() - 1].cost\n",
+        ),
+        m(
+            "raw: the first hypothesis",
+            NOISE,
+            "self.beliefs().into_iter().find(Belief::is_raw).expect(",
+            "self.beliefs().into_iter().next().expect(",
+        ),
+        m(
+            "the rate: without the five quarters",
+            NOISE,
+            "let beta = 1.25 * 0.5f64.powi(penalty_bits as i32);",
+            "let beta = 0.5f64.powi(penalty_bits as i32);",
+        ),
+        m(
+            "the bound of the base: without the two bits",
+            NOISE,
+            "cost_bound(penalty_bits, u64::from(penalty_bits) * mistakes + 2)",
+            "cost_bound(penalty_bits, u64::from(penalty_bits) * mistakes)",
+        ),
+        m(
+            "the bound for noise: one bit for a choice",
+            NOISE,
+            "((f64::from(penalty_bits) + 1.5) * d + (d + 1.0).log2()) / rate(penalty_bits)",
+            "((f64::from(penalty_bits) + 1.0) * d + (d + 1.0).log2()) / rate(penalty_bits)",
+        ),
+        m(
+            "noise: the symbol may stay",
+            SEQ,
+            "(c + 1 + rng.below(u64::from(sigma) - 1) as Symbol) % sigma",
+            "(c + rng.below(u64::from(sigma)) as Symbol) % sigma",
+        ),
+        m(
+            "noise: the rate is read as its complement",
+            SEQ,
+            "if rng.next_u64() >> 11 < threshold {",
+            "if rng.next_u64() >> 11 >= threshold {",
+        ),
     ]
 }
 

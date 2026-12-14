@@ -32,10 +32,11 @@ use std::path::Path;
 
 use strpred::bm::{self, BerlekampMassey};
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
+use strpred::noise::Tolerant;
 use strpred::p3::P3;
 use strpred::tp::Tp;
 use strpred::wm::WeightedMajority;
-use strpred::{Predictor, Symbol};
+use strpred::{Predictor, Symbol, seq};
 
 use crate::eval::{MistakeCode, Outcome, evaluate};
 use crate::yardstick::Backoff;
@@ -71,9 +72,19 @@ pub struct Suite {
     pub backoff: usize,
 }
 
+impl Suite {
+    /// Keeps, of the crate's own predictors, those with the given names.
+    pub fn keep_own(&mut self, names: &[&str]) {
+        for name in names {
+            assert!(self.own.iter().any(|(own, _)| own == name), "the suite has no predictor called {name}");
+        }
+        self.own.retain(|(own, _)| names.contains(own));
+    }
+}
+
 /// A predictor of the crate: the label of its parameter and a way to make
-/// one.
-pub type Own = (&'static str, fn() -> Box<dyn Predictor>);
+/// one for an alphabet of the given size.
+pub type Own = (&'static str, fn(u32) -> Box<dyn Predictor>);
 
 /// Renames the symbols `0, 1, 2, ...` in increasing order of value.
 fn dense(x: &[Symbol]) -> (u32, Vec<Symbol>) {
@@ -84,36 +95,61 @@ fn dense(x: &[Symbol]) -> (u32, Vec<Symbol>) {
     (values.len() as u32, renamed)
 }
 
-fn lzp() -> Box<dyn Predictor> {
+fn lzp(_: u32) -> Box<dyn Predictor> {
     Box::new(RlbwtLzp::new())
 }
 
-fn lzm() -> Box<dyn Predictor> {
+fn lzm(_: u32) -> Box<dyn Predictor> {
     Box::new(RlbwtLzm::new())
 }
 
-fn tp2() -> Box<dyn Predictor> {
+fn tp2(_: u32) -> Box<dyn Predictor> {
     Box::new(Tp::new(2))
 }
 
-fn tp3() -> Box<dyn Predictor> {
+fn tp3(_: u32) -> Box<dyn Predictor> {
     Box::new(Tp::new(3))
 }
 
-fn tp6() -> Box<dyn Predictor> {
+fn tp6(_: u32) -> Box<dyn Predictor> {
     Box::new(Tp::new(6))
 }
 
-fn alone(name: &'static str, make: fn() -> Box<dyn Predictor>) -> (&'static str, Vec<Own>) {
+fn alone(name: &'static str, make: fn(u32) -> Box<dyn Predictor>) -> (&'static str, Vec<Own>) {
     (name, vec![("", make)])
 }
 
-fn p3() -> Box<dyn Predictor> {
+fn p3(_: u32) -> Box<dyn Predictor> {
     Box::new(P3::new(&[2, 3]))
 }
 
-fn vote() -> Box<dyn Predictor> {
+fn vote(_: u32) -> Box<dyn Predictor> {
     Box::new(WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3])))
+}
+
+/// The cap on the register of Berlekamp-Massey in the tolerant vote, as in
+/// `noise_report`.
+const NOISE_BM_CAP: usize = 64;
+
+/// LZP that may doubt what it sees (`strpred::noise`).
+fn tolerant_lzp(_: u32) -> Box<dyn Predictor> {
+    Box::new(Tolerant::new(RlbwtLzp::new()))
+}
+
+/// Berlekamp-Massey that may doubt what it sees, over the smallest field
+/// that holds the alphabet.
+fn tolerant_bm(alphabet: u32) -> Box<dyn Predictor> {
+    Box::new(Tolerant::new(BerlekampMassey::with_cap(field(alphabet), NOISE_BM_CAP)))
+}
+
+/// The vote over the tolerant LZP, P³ and the tolerant Berlekamp-Massey.
+fn tolerant_vote(alphabet: u32) -> Box<dyn Predictor> {
+    Box::new(
+        WeightedMajority::new()
+            .with(Tolerant::new(RlbwtLzp::new()))
+            .with(P3::new(&[2, 3]))
+            .with(Tolerant::new(BerlekampMassey::with_cap(field(alphabet), NOISE_BM_CAP))),
+    )
 }
 
 fn bytes_of(path: &str, limit: usize) -> Row {
@@ -184,6 +220,39 @@ pub fn suite(args: &[String]) -> Suite {
                     ("TP(k)", vec![("2", tp2), ("3", tp3), ("6", tp6)]),
                     alone("P³({2,3})", p3),
                     alone("vote", vote),
+                ],
+                backoff: 16,
+            }
+        }
+        Some("noisy") if args.len() == 4 => {
+            let exp: u32 = args[1].parse().expect("an exponent");
+            let rate: f64 = args[2].parse().expect("the share of the symbols that is changed");
+            let seed: u64 = args[3].parse().expect("a seed");
+            let rows = synthetic::for_noise(exp)
+                .into_iter()
+                .map(|(name, alphabet, clean)| Row {
+                    name,
+                    control: false,
+                    group: 0,
+                    alphabet,
+                    x: seq::with_noise(&clean, alphabet, rate, seed),
+                })
+                .collect();
+            Suite {
+                title: format!(
+                    "The sequences of NOISE.md, 2^{exp} symbols, {}% of them changed",
+                    (rate * 1e4).round() / 100.0
+                ),
+                rows,
+                groups: one,
+                by_row: true,
+                percent: false,
+                own: vec![
+                    alone("LZP", lzp),
+                    alone("P³({2,3})", p3),
+                    alone("tolerant LZP", tolerant_lzp),
+                    alone("tolerant BM", tolerant_bm),
+                    alone("tolerant vote", tolerant_vote),
                 ],
                 backoff: 16,
             }
@@ -339,7 +408,8 @@ fn field(alphabet: u32) -> u32 {
 /// One of the crate's predictors or yardsticks, by name: `lzp`, `lzm`,
 /// `tp2`, `tp3`, `tp6`, `p3`, `vote`, `bm` (Berlekamp-Massey over the
 /// smallest field that holds the alphabet), `vote3` (the vote with it as a
-/// third expert), or `backoff:K`.
+/// third expert), `tlzp`, `tbm` and `tvote` (the tolerant LZP, the tolerant
+/// Berlekamp-Massey and the vote over them and P³), or `backoff:K`.
 fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
     match name {
         "bm" => Box::new(BerlekampMassey::new(field(alphabet))),
@@ -349,17 +419,22 @@ fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
                 .with(P3::new(&[2, 3]))
                 .with(BerlekampMassey::with_cap(field(alphabet), BM_CAP)),
         ),
-        "lzp" => lzp(),
-        "lzm" => lzm(),
-        "tp2" => tp2(),
-        "tp3" => tp3(),
-        "tp6" => tp6(),
-        "p3" => p3(),
-        "vote" => vote(),
+        "tlzp" => tolerant_lzp(alphabet),
+        "tbm" => tolerant_bm(alphabet),
+        "tvote" => tolerant_vote(alphabet),
+        "lzp" => lzp(alphabet),
+        "lzm" => lzm(alphabet),
+        "tp2" => tp2(alphabet),
+        "tp3" => tp3(alphabet),
+        "tp6" => tp6(alphabet),
+        "p3" => p3(alphabet),
+        "vote" => vote(alphabet),
         _ => match name.strip_prefix("backoff:").and_then(|k| k.parse().ok()) {
             Some(k) => Box::new(Backoff::new(k)),
             None => {
-                eprintln!("a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | bm | vote3 | backoff:K");
+                eprintln!(
+                    "a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | bm | vote3 | tlzp | tbm | tvote | backoff:K"
+                );
                 std::process::exit(2);
             }
         },
@@ -566,7 +641,7 @@ pub fn versus(suite: &Suite, programs: &mut [Guesses], programs_only: bool) {
             for (_, runs) in &suite.own {
                 let (label, outcome) = runs
                     .iter()
-                    .map(|(label, make)| (*label, evaluate(&mut *make(), &row.x, row.alphabet)))
+                    .map(|(label, make)| (*label, evaluate(&mut *make(row.alphabet), &row.x, row.alphabet)))
                     .min_by_key(|(_, outcome)| outcome.mistakes)
                     .expect("a predictor");
                 cells.push(Some((outcome, None, label.to_owned())));
@@ -765,10 +840,16 @@ fn wrong_with_whole_past(predictor: &mut dyn Predictor, x: &[Symbol], asked: &[b
 /// The number of wrong guesses at the asked positions of a predictor that
 /// starts afresh for each of them and sees only the `context` symbols before
 /// it.
-fn wrong_with_context(make: fn() -> Box<dyn Predictor>, x: &[Symbol], asked: &[bool], context: usize) -> u64 {
+fn wrong_with_context(
+    make: fn(u32) -> Box<dyn Predictor>,
+    alphabet: u32,
+    x: &[Symbol],
+    asked: &[bool],
+    context: usize,
+) -> u64 {
     let mut wrong = 0;
     for t in (0..x.len()).filter(|&t| asked[t]) {
-        let mut predictor = make();
+        let mut predictor = make(alphabet);
         for &c in &x[t.saturating_sub(context)..t] {
             predictor.update(c);
         }
@@ -819,13 +900,14 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
         let count = asked.iter().filter(|&&a| a).count() as u64;
         let mut cells: Vec<Option<u64>> = Vec::new();
         for (_, runs) in &suite.own {
-            cells.push(Some(wrong_with_whole_past(&mut *runs[0].1(), &row.x, &asked)));
+            cells.push(Some(wrong_with_whole_past(&mut *(runs[0].1)(row.alphabet), &row.x, &asked)));
         }
         for (_, runs) in &suite.own {
-            cells.push(Some(wrong_with_context(runs[0].1, &row.x, &asked, context)));
+            cells.push(Some(wrong_with_context(runs[0].1, row.alphabet, &row.x, &asked, context)));
         }
         cells.push(Some(wrong_with_context(
-            || Box::new(crate::yardstick::Majority::default()),
+            |_| Box::new(crate::yardstick::Majority::default()),
+            row.alphabet,
             &row.x,
             &asked,
             context,
@@ -852,8 +934,9 @@ pub fn sampled(suite: &Suite, context: usize, programs: &mut [Guesses]) {
             cells.iter().map(|c| c.map_or_else(|| "-".to_owned(), |w| w.to_string())).collect::<Vec<_>>().join(" | ")
         );
     }
+    let all = if suite.rows.iter().any(|row| row.control) { "all but the random bits" } else { "all" };
     println!(
-        "| **all but the random bits, in percent** | {total_asked} | {} |",
+        "| **{all}, in percent** | {total_asked} | {} |",
         totals
             .iter()
             .zip(&complete)
@@ -956,7 +1039,7 @@ mod tests {
         fs::write(&path, &written).unwrap();
         let mut program = Guesses::open(&format!("LZP={}", path.display()));
         for row in &suite.rows {
-            let direct = evaluate(&mut *lzp(), &row.x, row.alphabet);
+            let direct = evaluate(&mut *lzp(row.alphabet), &row.x, row.alphabet);
             let mut answers = program.next(row.x.len()).expect("an answer");
             let read = score(&answers.remove(0).1, &row.x, row.alphabet);
             assert_eq!((direct.mistakes, direct.last_right), (read.mistakes, read.last_right));
@@ -973,10 +1056,31 @@ mod tests {
         let x: Vec<Symbol> = (0..40).map(|t| (t / 2) % 2).collect();
         let asked: Vec<bool> = (0..40).map(|t| t >= 8 && t % 3 == 0).collect();
         let expected = (0..40).filter(|&t| asked[t] && x[t] != x[t - 1]).count() as u64;
-        assert_eq!(wrong_with_context(|| Box::new(Last::default()), &x, &asked, 4), expected);
+        assert_eq!(wrong_with_context(|_| Box::new(Last::default()), 2, &x, &asked, 4), expected);
         assert_eq!(wrong_with_whole_past(&mut Last::default(), &x, &asked), expected);
         // Nothing is asked: nothing is wrong.
         assert_eq!(wrong_with_whole_past(&mut Last::default(), &x, &[false; 40]), 0);
+    }
+
+    #[test]
+    fn the_noisy_suite_is_the_one_of_the_noise_report() {
+        // The numbers of the second table of `noise_report`, at 2^14 symbols
+        // and one symbol in a hundred: 168 changed, and LZP wrong 1 133 times
+        // on the Thue-Morse sequence.
+        let args = ["noisy", "14", "0.01", "1"].map(String::from);
+        let noisy = suite(&args);
+        let clean = synthetic::for_noise(14);
+        assert_eq!(noisy.rows.len(), 10);
+        for (row, (name, alphabet, x)) in noisy.rows.iter().zip(&clean) {
+            assert_eq!((&row.name, row.alphabet, row.x.len()), (name, *alphabet, 1 << 14));
+            assert_eq!(row.x.iter().zip(x).filter(|(a, b)| a != b).count(), 168, "{name}");
+            assert!(row.x.iter().all(|&c| c < row.alphabet));
+        }
+        assert_eq!(noisy.rows[0].name, "Thue-Morse");
+        assert_eq!(evaluate(&mut *lzp(2), &noisy.rows[0].x, 2).mistakes, 1133);
+        // Without noise it is the sequences themselves.
+        let args = ["noisy", "14", "0", "1"].map(String::from);
+        assert!(suite(&args).rows.iter().zip(&clean).all(|(row, (_, _, x))| row.x == *x));
     }
 
     #[test]

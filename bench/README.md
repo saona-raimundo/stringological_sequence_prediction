@@ -103,20 +103,28 @@ run with several values of a parameter: each sequence gets the best run,
 chosen in hindsight, with its label in brackets.
 
 Suites: `synthetic EXP`, `small EXP` (with three shift-register sequences
-and TP), `files FILE...`, `head BYTES FILE...`, `oeis SEQ_DIR MIN_TERMS`,
-`lists DIR MIN LIMIT` (OEIS term lists) and `lines FILE`.
+and TP), `noisy EXP RATE SEED` (the sequences of [`NOISE.md`](../NOISE.md)
+with a share `RATE` of their symbols changed, and the tolerant predictors of
+`strpred::noise`), `files FILE...`, `head BYTES FILE...`,
+`oeis SEQ_DIR MIN_TERMS`, `lists DIR MIN LIMIT` (OEIS term lists) and
+`lines FILE`.
 
 Three more commands:
 
 * `guess PREDICTOR SUITE...` writes the guesses of one of the crate's own
-  predictors (`lzp`, `lzm`, `tp2`, `tp3`, `tp6`, `p3`, `vote`, `backoff:K`)
-  in the same format, so that a slow run is made once;
+  predictors (`lzp`, `lzm`, `tp2`, `tp3`, `tp6`, `p3`, `bm`, `vote`,
+  `vote3`, `backoff:K`, and the tolerant `tlzp`, `tbm` and `tvote`) in the
+  same format, so that a slow run is made once;
   `versus --programs-only SUITE... -- NAME=GUESSES...` then builds a table
   from files alone.
-* `sampled CONTEXT SUITE... -- NAME=GUESSES...` is for programs that only
-  answer at some positions (the forecasting models): it compares there, and
-  also runs the crate's predictors afresh on the `CONTEXT` symbols before
-  each position.
+* `sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES...` is for programs
+  that only answer at some positions (the forecasting models): it compares
+  there, and also runs the crate's predictors afresh on the `CONTEXT`
+  symbols before each position. With `--own`, only the named predictors of
+  the crate are run: one that is slow on a sequence is slow at every
+  position that is asked. Such a predictor can still be scored with its
+  whole past: `guess` writes its guesses once, and the file is passed as
+  one more `NAME=GUESSES`.
 * `agree A B [SKIP]` checks that two runs made the same guesses.
 
 ## What is measured

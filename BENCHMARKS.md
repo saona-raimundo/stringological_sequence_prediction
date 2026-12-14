@@ -31,6 +31,12 @@ This document answers five questions:
   same 2 048 symbols, Chronos-2 is as accurate as LZP. The predictors of
   this crate are ahead through their unbounded memory, their cost and their
   guarantees, not through better pattern matching inside a window.
+* All of this is without noise. With one symbol in a hundred changed, LZP
+  alone falls behind the best CTW, and the noise-tolerant vote of
+  `strpred::noise` is ahead again: [NOISE.md](NOISE.md), §4, has the same
+  comparisons on noisy sequences. The forecasting models hold up better
+  than the earlier approaches there: with 5% of the symbols changed,
+  Chronos-2 is level with that vote on everything but shift registers.
 
 **Read this first.**
 
@@ -1040,7 +1046,9 @@ Wrong guesses among the positions that every program was asked about. "Same cont
   *Scope*: the forecasting models take real numbers and live with noise.
   The predictors of this crate do neither, and that, not the sequences of
   this table, is the distance to cover before the two can be compared on a
-  forecasting benchmark.
+  forecasting benchmark. (A first step, for a few wrong symbols, has been
+  made since: [NOISE.md](NOISE.md), where §4.2 repeats this comparison with
+  noise.)
 * **The mixed radices need the long past**: with 512 symbols the vote makes
   26 and 9 mistakes in 256 and Chronos-2 39 and 25; with the whole past the
   vote makes 1 and 0.
@@ -1080,6 +1088,14 @@ Wrong guesses among the positions that every program was asked about. "Same cont
    window cannot give — a past of any length in a state of kilobytes, ten
    microseconds per symbol, and a bound on the mistakes — and behind in
    everything a forecasting benchmark asks for: real values and noise.
+5. **Noise changes the first point, and a vote over beliefs changes it
+   back.** With 1% of the symbols replaced, LZP alone makes more mistakes
+   than the best CTW on seven of eight sequences (1 133 against 786 on
+   Thue-Morse), and with 5% on all eight. `strpred::noise` runs copies of a
+   predictor that disagree about which symbols to believe; the vote with
+   its tolerant experts then makes 1.2 to 2.4 times fewer mistakes than the
+   best of PPM-C, CTW and LZ78 at 1%, and 1.2 to 1.5 times fewer at 5%
+   ([NOISE.md](NOISE.md), §4.1).
 
 ## 6. What is missing
 
@@ -1097,7 +1113,8 @@ Wrong guesses among the positions that every program was asked about. "Same cont
 * **The forecasting models at every position**, with longer contexts and
   with a graphics processor; and the reverse experiment, these predictors
   on the forecasting benchmarks, which needs a quantization of real values
-  and a treatment of noise.
+  and a treatment of the noise that comes with them: [NOISE.md](NOISE.md)
+  deals with a few wrong symbols, not with all symbols a little wrong.
 * **Runs given up for lack of time**: the binary CTW on the Calgary corpus
   and on the versioned documents; DE-CTW on the OEIS, and with order 32
   anywhere; PST with orders 15 and 20; PPM-C on the full versioned

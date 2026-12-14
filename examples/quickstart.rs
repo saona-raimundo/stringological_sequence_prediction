@@ -1,6 +1,6 @@
 //! Predicting sequences online: LZP and LZM on a Sturmian word, TP and P³
-//! on sequences defined through the digits of the position, and the vote
-//! that combines them.
+//! on sequences defined through the digits of the position, the vote that
+//! combines them, and LZP on a sequence in which a few symbols are wrong.
 //!
 //! ```text
 //! cargo run --release --example quickstart
@@ -8,6 +8,7 @@
 #![forbid(unsafe_code)]
 
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
+use strpred::noise::Tolerant;
 use strpred::p3::P3;
 use strpred::predictor::lz_mistake_bound;
 use strpred::rng::SplitMix64;
@@ -89,4 +90,18 @@ fn main() {
     let stats = strpred::run(&mut vote, word[..short].iter().copied());
     println!("Fibonacci word again, the first {short} symbols");
     println!("  LZP, P³, their vote     : {}, {}, {}", vote.mistakes(0), vote.mistakes(1), stats.mistakes);
+
+    // A few wrong symbols. The guarantees are about the sequence as it is,
+    // and a changed symbol costs LZP several mistakes. `Tolerant` runs
+    // copies of LZP that disagree about which of the symbols to believe,
+    // and lets them vote.
+    let clean = seq::take(seq::thue_morse, short);
+    let noisy = seq::with_noise(&clean, 2, 0.01, 1);
+    let changed = clean.iter().zip(&noisy).filter(|(a, b)| a != b).count();
+    let alone = strpred::run(&mut RlbwtLzp::new(), noisy.iter().copied());
+    let mut tolerant = Tolerant::new(RlbwtLzp::new());
+    let stats = strpred::run(&mut tolerant, noisy.iter().copied());
+    println!("Thue-Morse sequence, {short} symbols, {changed} of them changed");
+    println!("  LZP mistakes            : {}", alone.mistakes);
+    println!("  tolerant LZP mistakes   : {} (certified at most {:.0})", stats.mistakes, tolerant.certificate());
 }

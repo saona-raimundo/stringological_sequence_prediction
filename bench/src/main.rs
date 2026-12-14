@@ -8,12 +8,13 @@
 //! strpred-bench export SUITE...             the sequences of a suite, for other people's predictors
 //! strpred-bench versus SUITE... -- NAME=GUESSES...   the suite, with the guesses those predictors made
 //! strpred-bench guess PREDICTOR SUITE...    the guesses of one of the crate's predictors, in the same format
-//! strpred-bench sampled CONTEXT SUITE... -- NAME=GUESSES...   the same at the positions the programs answered
+//! strpred-bench sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES...   the same at the positions the programs answered
 //! strpred-bench agree GUESSES GUESSES [SKIP]         whether two files hold the same guesses
 //! ```
 //!
-//! A suite is `synthetic EXP [SKIP...]`, `small EXP`, `files FILE...`, `head BYTES FILE...`,
-//! `oeis SEQ_DIR MIN_TERMS`, `lists DIR MIN LIMIT` or `lines FILE`; see `versus.rs`.
+//! A suite is `synthetic EXP [SKIP...]`, `small EXP`, `noisy EXP RATE SEED`, `files FILE...`,
+//! `head BYTES FILE...`, `oeis SEQ_DIR MIN_TERMS`, `lists DIR MIN LIMIT` or `lines FILE`; see
+//! `versus.rs`.
 //!
 //! Every predictor is run online from an empty state: it guesses the next
 //! symbol, then sees it. See BENCHMARKS.md at the root of the repository
@@ -432,7 +433,14 @@ fn main() {
             let cut = args.iter().position(|a| a == "--").unwrap_or(args.len());
             let mut programs: Vec<versus::Guesses> =
                 args.iter().skip(cut + 1).map(|spec| versus::Guesses::open(spec)).collect();
-            versus::sampled(&versus::suite(&args[2..cut]), context, &mut programs);
+            // `--own A,B`: only these predictors of the crate. One that is
+            // slow on a sequence is slow at every position that is asked.
+            let only = (args[2] == "--own").then(|| args.get(3).expect("--own takes names").as_str());
+            let mut suite = versus::suite(&args[2 + 2 * usize::from(only.is_some())..cut]);
+            if let Some(names) = only {
+                suite.keep_own(&names.split(',').collect::<Vec<_>>());
+            }
+            versus::sampled(&suite, context, &mut programs);
         }
         Some("agree") if args.len() >= 3 => {
             let skip = args.get(3).map_or(0, |s| s.parse().expect("a position"));
@@ -442,7 +450,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
+                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
             );
             std::process::exit(2);
         }

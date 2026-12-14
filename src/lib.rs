@@ -16,8 +16,8 @@
 //!
 //! # What is here
 //!
-//! Four kinds of predictors, each with a proved guarantee, and a vote that
-//! combines them:
+//! Four kinds of predictors, each with a proved guarantee, a vote that
+//! combines them, and a second vote that makes one of them tolerate noise:
 //!
 //! * [`lzp`] — the Lempel-Ziv Plurality predictor (Kosoy 2026a, §4.3) and the
 //!   Lempel-Ziv Majority predictor (Avnery 2026, §4.3). Both make at most
@@ -44,6 +44,14 @@
 //!   vote makes at most `2.41 (m + log2 N)`, and at most `2 m + 1` when there
 //!   are two experts: it is as good as the best expert on every sequence, up
 //!   to a constant factor.
+//! * [`noise`] — a vote over what the sequence might have been (after
+//!   Ben-David, Pál and Shalev-Shwartz 2009), around any one of the above,
+//!   for sequences in which a few symbols are wrong. Its copies of the
+//!   predictor disagree about which of the observed symbols to believe. It
+//!   never makes more than `3.3 M + 3.3` mistakes where the predictor alone
+//!   makes `M`; and as long as no copy is dropped, at most about
+//!   `5.8 (m + k)` on a sequence that differs, at `k` positions where the
+//!   predictor is sure of itself, from one on which it makes `m` mistakes.
 //!
 //! What they are built on, and what they are checked against:
 //!
@@ -155,6 +163,30 @@
 //! assert_eq!(stats.mistakes, 3);
 //! assert!(stats.mistakes as f64 <= wm::mistake_bound(3, 1, 2));
 //! ```
+//!
+//! All of these guarantees are about the sequence as it is, and a few wrong
+//! symbols spoil them. The last module is for that case:
+//!
+//! ```
+//! use strpred::lzp::RlbwtLzp;
+//! use strpred::noise::{self, Tolerant};
+//! use strpred::seq;
+//!
+//! // Thue-Morse with one symbol in a hundred replaced by the other one:
+//! // 204 symbols of 20 000.
+//! let clean = seq::take(seq::thue_morse, 20_000);
+//! let noisy = seq::with_noise(&clean, 2, 0.01, 1);
+//!
+//! // LZP makes 117 mistakes without the noise and 1 351 with it: more than
+//! // six for every changed symbol. The vote over its beliefs makes 411.
+//! let alone = strpred::run(&mut RlbwtLzp::new(), noisy.iter().copied());
+//! let mut tolerant = Tolerant::new(RlbwtLzp::new());
+//! let stats = strpred::run(&mut tolerant, noisy.iter().copied());
+//! assert_eq!((alone.mistakes, stats.mistakes), (1351, 411));
+//!
+//! // And on no sequence much more than LZP alone.
+//! assert!(stats.mistakes as f64 <= noise::base_bound(2, alone.mistakes));
+//! ```
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
@@ -163,6 +195,7 @@ pub mod bwt;
 pub mod exact;
 pub mod lz77;
 pub mod lzp;
+pub mod noise;
 pub mod p3;
 pub mod predictor;
 pub mod rle;

@@ -55,6 +55,26 @@ pub fn sequences(exp: u32) -> Vec<(String, &'static str, Vec<Symbol>)> {
     ]
 }
 
+/// The sequences of the crate's experiments with noise (`noise_report`): the
+/// eight of its first tables and the outputs of two shift registers, with
+/// the sizes of their alphabets, cut at `2^exp` symbols.
+pub fn for_noise(exp: u32) -> Vec<(String, u32, Vec<Symbol>)> {
+    let n = 1usize << exp;
+    let irregular = mixed_radix_program(n as u64, 6, false, 0);
+    vec![
+        ("Thue-Morse".into(), 2, seq::take(seq::thue_morse, n)),
+        ("Rudin-Shapiro".into(), 2, seq::take(seq::rudin_shapiro, n)),
+        ("period-doubling".into(), 2, seq::take(seq::period_doubling, n)),
+        ("Fibonacci".into(), 2, seq::fibonacci_word(n)),
+        ("Tribonacci, 3 symbols".into(), 3, seq::tribonacci_word(n)),
+        ("period 7".into(), 2, seq::periodic(&[0, 1, 1, 0, 1, 1, 0], n)),
+        ("period 100, 5 symbols".into(), 5, seq::periodic(&seq::random(5, 7, 100), n)),
+        ("mixed radix, irregular 2s and 3s, width 6".into(), 2, seq::take(|t| irregular.at(t), n)),
+        ("shift register of length 8, period 255".into(), 2, shift_register(8, &[4, 3, 2, 0], n)),
+        ("shift register of length 16, period 65535".into(), 2, shift_register(16, &[5, 3, 2, 0], n)),
+    ]
+}
+
 /// The polynomials of the shift registers: `(degree, exponents of the other
 /// terms)`, for `x^8 + x^4 + x^3 + x^2 + 1`, `x^12 + x^6 + x^4 + x + 1` and
 /// `x^16 + x^5 + x^3 + x^2 + 1`. They are primitive: the sequences have the

@@ -229,6 +229,27 @@ pub fn linear_recurrence(coefficients: &[Symbol], initial: &[Symbol], modulus: u
     s
 }
 
+/// `x` with noise: every symbol is replaced, independently and with
+/// probability `rate`, by one of the other symbols of `0..sigma`, each
+/// equally likely. The symbols of `x` must be below `sigma >= 2`.
+pub fn with_noise(x: &[Symbol], sigma: u32, rate: f64, seed: u64) -> Vec<Symbol> {
+    assert!(sigma >= 2, "noise needs another symbol to put");
+    assert!((0.0..=1.0).contains(&rate), "a probability");
+    let mut rng = SplitMix64::new(seed);
+    // 53 uniform bits against the rate, as for a floating-point number.
+    let threshold = (rate * (1u64 << 53) as f64) as u64;
+    x.iter()
+        .map(|&c| {
+            assert!(c < sigma, "the symbol {c} is not below {sigma}");
+            if rng.next_u64() >> 11 < threshold {
+                (c + 1 + rng.below(u64::from(sigma) - 1) as Symbol) % sigma
+            } else {
+                c
+            }
+        })
+        .collect()
+}
+
 /// `n` independent uniform symbols from `0..sigma` (a control: its LZ77
 /// complexity is `Θ(n / log n)`, so no Lempel-Ziv predictor can do well).
 pub fn random(sigma: u32, seed: u64, n: usize) -> Vec<Symbol> {
@@ -544,6 +565,32 @@ mod tests {
         assert_eq!(fibonacci_word(34), digits("0100101001001010010100100101001001"));
         assert_eq!(champernowne(10, 15), digits("123456789101112"));
         assert_eq!(champernowne(2, 11), digits("1 10 11 100 101"));
+    }
+
+    #[test]
+    fn noise_changes_the_share_it_should() {
+        let x = take(thue_morse, 100_000);
+        assert_eq!(with_noise(&x, 2, 0.0, 1), x);
+        let all: Vec<Symbol> = x.iter().map(|&c| 1 - c).collect();
+        assert_eq!(with_noise(&x, 2, 1.0, 1), all);
+        for (rate, seed) in [(0.001, 1), (0.01, 2), (0.05, 3), (0.2, 4)] {
+            let y = with_noise(&x, 2, rate, seed);
+            let changed = x.iter().zip(&y).filter(|(a, b)| a != b).count() as f64;
+            // Within five standard deviations of the mean.
+            let (mean, deviation) = (rate * 1e5, (rate * (1.0 - rate) * 1e5).sqrt());
+            assert!((changed - mean).abs() < 5.0 * deviation, "{changed} changed at rate {rate}");
+            // The same seed gives the same noise, another seed another.
+            assert_eq!(with_noise(&x, 2, rate, seed), y);
+            assert_ne!(with_noise(&x, 2, rate, seed + 100), y);
+        }
+        // With more symbols, every other symbol is put about equally often.
+        let zeros = vec![0; 60_000];
+        let y = with_noise(&zeros, 4, 0.5, 9);
+        for other in 1..4 {
+            let count = y.iter().filter(|&&c| c == other).count();
+            assert!((9_300..10_700).contains(&count), "{count} times {other}");
+        }
+        assert!(y.iter().all(|&c| c < 4));
     }
 
     #[test]

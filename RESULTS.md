@@ -2,7 +2,8 @@
 
 Everything below was produced on one core of a cloud VM (rustc 1.97, release
 profile) by running each predictor online from an empty state: guess the next
-symbol, see it, update.
+symbol, see it, update. What a few wrong symbols do to these results, and
+the predictor that is made for them, is in [NOISE.md](NOISE.md).
 
 1. [Lempel-Ziv prediction: LZP and LZM](#lempel-ziv-prediction-lzp-and-lzm)
 2. [Prediction from the digits of the position, and the vote: TP, P³ and WM](#prediction-from-the-digits-of-the-position-and-the-vote-tp-p-and-wm)

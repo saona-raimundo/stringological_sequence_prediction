@@ -16,6 +16,10 @@ Those papers are theory only. This crate is an implementation that stays as
 close to them as possible, built to answer one question first: **do the
 guarantees show up in practice on noiseless deterministic sequences?**
 
+They do ([Results](#results)). The next question is what is left of them
+when a few symbols are wrong: [NOISE.md](NOISE.md) measures it, and adds a
+predictor that is made for that case.
+
 ## Status
 
 | Algorithm | Predicts sequences with | Paper | State |
@@ -26,6 +30,7 @@ guarantees show up in practice on noiseless deterministic sequences?**
 | **P³**, Path Plurality of Pluralities | the same over mixed radices from a given set, in an unknown order | Kosoy III §4 | implemented and checked |
 | **BM**, Berlekamp-Massey | a short linear recurrence over a prime field: the output of a shift register | Massey 1969 — not from the papers | implemented and checked |
 | **WM**, Weighted Majority vote over any of the above | whatever one of its experts predicts well | Littlestone & Warmuth 1994 (see Kosoy III §D.2) | implemented and checked |
+| **Tolerant**, a vote over what the sequence might have been, around any one of the above | what its base predicts well, with a few symbols changed | after Ben-David, Pál & Shalev-Shwartz 2009 — not from the papers | implemented and checked |
 | HDP, Hierarchical Dictionary Plurality | a small automaton reading the digits most significant first | Kosoy I §3 | not implemented |
 | ARC-MUWU | small arithmetic repetition complexity | Kosoy II §4 | not implemented |
 
@@ -109,6 +114,28 @@ So the vote over LZP and P³ makes at most `2 min(z (log₂ n + 1), B) + 1`
 mistakes on a sequence on which P³ is guaranteed `B`: it has the better of
 the two guarantees on every sequence, up to the factor 2. With BM as a third
 expert it makes at most `2.41 (min(z (log₂ n + 1), B, 2 L) + log₂ 3)`.
+
+**Tolerant** is for sequences in which a few symbols are wrong. All the
+theorems above are about the sequence as it is, and one changed symbol in a
+hundred leaves little of them. `Tolerant` runs copies of another predictor,
+its *base*, that disagree about which of the observed symbols to believe.
+When a copy that has been guessing right is contradicted, it splits in two:
+one takes the symbol as it is, the other takes its own guess instead, as if
+the symbol were noise. The copies vote, each with a weight that is divided
+by four or more whenever it is contradicted, and only the 16 heaviest are
+kept.
+
+> **Theorem** (after Ben-David, Pál and Shalev-Shwartz 2009; proved in
+> `src/noise.rs`). On every sequence on which its base makes `M` mistakes,
+> the tolerant predictor makes at most `3.3 M + 3.3`, however many copies it
+> keeps. If it keeps all of them, and the sequence differs at `k` positions
+> from one on which the base makes `m` mistakes — each of them a position
+> that the base guesses right after eight right guesses in a row — it makes
+> at most `5.8 (m + k) + 1.7 log₂(m + k + 1)`.
+
+With LZP as the base, `m ≤ z (log₂ n + 1)` for the phrases of the sequence
+*without* its noise. The second half of the theorem is not proved for 16
+copies; what they do is measured below.
 
 ## Results
 
@@ -396,6 +423,73 @@ error rates, is in [RESULTS.md](RESULTS.md).
 
 Reproduce with `cargo run --release --bin lzp_report -- --max-exp 8 --verify-exp 7`.
 
+### With a few symbols changed
+
+Everything above is on sequences without noise. Here each symbol is replaced
+by another one with probability 1% or 5%, and nothing marks the changed
+ones: 168 and 837 of 16 384 symbols. The yardstick is `m + k`: the `k`
+changed symbols, which nobody can foresee, plus the `m` mistakes of LZP on
+the sequence without them. The tolerant LZP is `Tolerant` around LZP, with
+its 16 copies. [NOISE.md](NOISE.md) has every table, the proofs, the earlier
+approaches on the same noise, and the limits.
+
+| sequence | no noise: LZP | tolerant LZP | 1% changed: `m + k` | LZP | tolerant LZP | 5% changed: `m + k` | LZP | tolerant LZP |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 116 | 117 | 284 | 1133 | 360 | 953 | 3157 | 1632 |
+| Rudin-Shapiro | 187 | 186 | 355 | 1435 | 659 | 1024 | 3899 | 2493 |
+| period-doubling | 150 | 75 | 318 | 1055 | 439 | 987 | 2744 | 1190 |
+| Fibonacci | 84 | 85 | 252 | 931 | 377 | 921 | 2722 | 1240 |
+| Tribonacci, 3 symbols | 42 | 42 | 210 | 769 | 361 | 879 | 2446 | 1180 |
+| period 7 | 6 | 6 | 174 | 493 | 175 | 843 | 2025 | 846 |
+| period 100, 5 symbols | 86 | 86 | 254 | 951 | 267 | 923 | 3584 | 1535 |
+| mixed radix, irregular 2s and 3s, width 6 | 679 | 715 | 847 | 1802 | 1330 | 1516 | 3793 | 3111 |
+| **these eight** | 1350 | 1312 | 2694 | 8569 | 3968 | 8046 | 24370 | 13227 |
+| **nine other sequences** | 934 | 597 | 2446 | 6979 | 2574 | 8467 | 21354 | 11063 |
+
+* **A changed symbol costs LZP three to seven mistakes at 1%**, and two to
+  four at 5%: the symbol itself, and then the match that it broke. In all
+  LZP makes 3.2 times `m + k` mistakes at 1% and 3.0 times at 5%.
+* **The tolerant LZP makes 1.47 and 1.64 times `m + k`** on the eight
+  sequences on which its rule and its parameters were chosen, and 1.05 and
+  1.31 times on nine others. This is measured, not proved: the bound
+  `5.8 (m + k)` is for a vote that keeps every copy.
+* **Nothing is lost without noise**: 1 312 mistakes where LZP makes 1 350,
+  and 597 for 934 on the nine others.
+* **Berlekamp-Massey is repaired for short registers.** Alone, it is lost
+  from a changed symbol at position `t` until position `2 t`. Its tolerant
+  version makes 1.0 to 1.1 mistakes for a changed symbol at 1% and 5% on
+  registers of length up to 16, on average over eight seeds of the noise.
+  But a register has to be found between two changed symbols: one of
+  linear complexity 61 is found at 1%, and at 5% with one seed in eight.
+* **TP and P³ are not repaired**, and the vote adds little to them. TP pays
+  about two mistakes for a changed symbol as it is, but remembers every
+  one: on Thue-Morse it holds 29 states without noise and 1 091 with 5% of
+  it. P³ pays two to ten at 1%, and gets slow: over {2, 3}, the 16 384
+  symbols of Thue-Morse take it 0.1 s without noise and 31 s with 5% of
+  it.
+* **In the vote of the crate** the tolerant LZP and the tolerant
+  Berlekamp-Massey take the place of the plain ones: 361 mistakes instead
+  of 1 135 on Thue-Morse at 1%, 966 instead of 7 581 on a shift register at
+  5%.
+* **Against PPM-C, CTW and LZ78 on the same noisy sequences**, each with
+  its best parameter for each sequence: LZP alone, which is ahead of them
+  without noise, is behind the best of them on seven of the eight sequences
+  at 1% and on all eight at 5%. The vote with the tolerant experts makes
+  1.2 to 2.4 times fewer mistakes than the best of them at 1%, and 1.2 to
+  1.5 times fewer at 5%.
+* **Against Chronos-2 and TimesFM 3.0**, asked at 1 280 positions of ten
+  sequences with a window of 2 048 symbols: they make 91 and 157 mistakes
+  without noise, 120 and 176 at 1%, and 175 and 257 at 5%, where the vote
+  that has read the whole past makes 7, 30 and 128. At 5% that lead is one
+  shift register: on the other nine sequences Chronos-2 is level with the
+  vote, 111 mistakes against 118. Noise costs that model less than it
+  costs the vote.
+* **The price is 16 copies of the base**: 14 to 21 µs for a symbol on
+  Thue-Morse, where LZP takes 0.6 to 1.3.
+
+Reproduce with `cargo run --release --bin noise_report` (a quarter of an
+hour, most of it for P³).
+
 ### On external data, and against earlier approaches
 
 [BENCHMARKS.md](BENCHMARKS.md) surveys the benchmarks that exist and the
@@ -440,7 +534,8 @@ do not — their state depends on the order in which they met the data — so
 every statement that the papers prove about their state and their vote is
 re-derived by brute force from the raw history, after every symbol.
 Berlekamp-Massey has a definition again, the shortest register, and a second
-implementation by somebody else.
+implementation by somebody else. The noise-tolerant vote is compared with a
+reference in which a hypothesis is nothing but the sequence that it believes.
 
 ### The Lempel-Ziv predictors
 
@@ -517,9 +612,26 @@ arithmetic with outward rounding, and nothing else.
 | The vote over LZP and P³ inherits the Lempel-Ziv bound: at most `2 z (log₂ n + 1) + 1` mistakes | `z` from the independent LZ77 factorization | the 28 sequences |
 | A copy of a vote is independent of the original | a clone is rolled forward on its own forecasts in the middle of a run | — |
 
+### The noise-tolerant vote
+
+`Tolerant` keeps, for every hypothesis, a copy of the base and a few
+counters. The reference of `tests/noise.rs` keeps the believed sequence and
+nothing else: the cost of a hypothesis, its record, whether it may split and
+what it guesses are recomputed in every round by running a new base over
+that sequence from its start, and the vote is counted in big integers.
+
+| What | How | Coverage |
+|---|---|---|
+| The hypotheses are exactly the sequences that the definition admits | every sequence over the alphabet is tried as a believed sequence and replayed from the definition | every binary word of length 11 and every ternary word of length 7, for three bases and five settings of the parameters: 413 113 hypotheses |
+| Costs, records and guesses of all hypotheses, their order, and the outcome of the vote | against the reference, after every symbol | every binary word of length 14 and every ternary word of length 8, nothing dropped, and at widths 1 to 5; 160 random sequences over four bases, LZP and Berlekamp-Massey among them |
+| The two theorems and the two corollaries of `src/noise.rs` | asserted for every hypothesis of the reference; the bound of the vote also as an inequality between integers | every short word above; Theorem 2 and Corollary 1 also after every symbol of long runs with 3 to 16 copies, over LZP at four rates of noise and over Berlekamp-Massey at three |
+| In a vote of `wm` a tolerant predictor errs as it does alone | asserted | two sequences of 5 000 symbols |
+
+The whole table is in [NOISE.md](NOISE.md), §5.
+
 ### Do the tests have teeth?
 
-`examples/mutation_testing.rs` injects 119 deliberate one-line bugs, one at a
+`examples/mutation_testing.rs` injects 157 deliberate one-line bugs, one at a
 time, and re-runs a fast subset of the tests: 32 in the Lempel-Ziv code
 (off-by-one errors in `rank`, in the sentinel shift and in the interval
 update, stale tree summaries, a wrong split order, broken labels, wrong
@@ -530,11 +642,16 @@ doubled, votes that are not discounted along a chain), 10 in the arithmetic
 (lost carries, bounds rounded the wrong way, dropped series tails, one bit of
 precision too few), 18 in the weighted majority vote (weights that do not
 carry, comparisons the wrong way round, abstentions that are not charged,
-experts that are shown the vote instead of the truth, stale votes), and 21
-in Berlekamp-Massey (a wrong sign or a shifted coefficient in the register,
-a correction that is added, off by one in the new length or in the shift, a
+experts that are shown the vote instead of the truth, stale votes), 21 in
+Berlekamp-Massey (a wrong sign or a shifted coefficient in the register, a
+correction that is added, off by one in the new length or in the shift, a
 strict comparison in Massey's rule, a cap that is off by one, a restart
-that forgets the symbol that caused it). All 119 are caught.
+that forgets the symbol that caused it), and 38 in the noise-tolerant vote
+and in the generator of the noise (a hypothesis that follows without
+paying, choices that cost nothing, a split one round early or late, a raw
+hypothesis that is dropped, a width that is off by one, bits rounded down,
+the three bound formulas, a changed symbol that may stay the same). All 157
+are caught.
 
 Two of the arithmetic bugs survived at first: dropping the bound on the
 neglected tail of a series changes nothing at the precisions P³ works with,
@@ -572,6 +689,7 @@ with `cargo test -- --ignored`, and the mutants with
 | Kosoy III Lemmas 44, 54, 56, 57 | capacity, per-link, per-epoch and total bounds | `P3::capacity`, `p3::edge_budget`, `p3::epoch_mistake_bound`, `p3::mistake_bound` |
 | Littlestone & Warmuth 1994 (cited in Kosoy III §D.2) | the Weighted Majority algorithm, as a plurality vote with abstentions; its mistake bounds | `wm::WeightedMajority`, `wm::mistake_bound`, `wm::pair_mistake_bound` |
 | Massey 1969, Lemma 1 and the algorithm of §IV (not in the papers) | shortest linear recurrence, online; its mistake bounds | `bm::BerlekampMassey`, `bm::mistake_bound`, `bm::linear_complexity` |
+| Ben-David, Pál & Shalev-Shwartz 2009 (not in the papers) | a vote over the runs of a learner that are corrected at chosen rounds; its bounds | `noise::Tolerant`, `noise::base_bound`, `noise::noise_bound`, `Tolerant::certificate` |
 | Kosoy I App. G; II Ex. D.1–D.2 | automatic, morphic, Sturmian test sequences | `seq.rs` |
 
 ### Where the code departs from the papers
@@ -616,6 +734,13 @@ with `cargo test -- --ignored`, and the mutants with
   wrong, as in the papers; and `β` is a power of `1/2`, so that the weights
   are compared exactly however far apart they are. The bound `2 m + 1` for
   two experts is proved in `src/wm.rs`.
+* **Noise is not in the four papers.** `Tolerant` follows the construction
+  of Ben-David, Pál and Shalev-Shwartz for agnostic online learning, with
+  three changes: a run of the base is created when it first differs from
+  another, and shares the weight of its parent; the shares follow Laplace's
+  rule on what the run has done so far, instead of being equal; and all but
+  16 runs are dropped, which their analysis does not cover. The first bound
+  of the theorem survives the third change, the second does not.
 * **Not implemented:** the alphabet-indexed structure for small fixed
   alphabets (Avnery §3.2, Lemma 13); prediction caching (Avnery §2.2); and a
   bit-level encoding of P³'s state, so the compression bound (6) of
@@ -627,6 +752,7 @@ with `cargo test -- --ignored`, and the mutants with
 ```rust
 use strpred::bm::BerlekampMassey;
 use strpred::lzp::RlbwtLzp;
+use strpred::noise::Tolerant;
 use strpred::p3::P3;
 use strpred::tp::Tp;
 use strpred::wm::WeightedMajority;
@@ -662,12 +788,18 @@ let mut vote = WeightedMajority::new()
     .with(BerlekampMassey::with_cap(65_521, 64));
 let stats = strpred::run(&mut vote, fibonacci.iter().copied());
 assert_eq!(stats.mistakes, 3);                 // BM 2, LZP 1 000, P³ 999
+
+// A few wrong symbols: Thue-Morse with 204 of 20 000 symbols changed.
+let clean = seq::take(seq::thue_morse, 20_000);
+let noisy = seq::with_noise(&clean, 2, 0.01, 1);
+let stats = strpred::run(&mut Tolerant::new(RlbwtLzp::new()), noisy.iter().copied());
+assert_eq!(stats.mistakes, 411);               // LZP alone 1 351; without the noise 117
 ```
 
 Symbols are `u32`; the alphabet does not have to be declared. TP takes its
 base, P³ its set of arities, BM a prime that is larger than every symbol
-(and, in a vote, a cap), and the vote its experts; nothing else is
-configured. See `examples/quickstart.rs`.
+(and, in a vote, a cap), the vote its experts, and `Tolerant` its base;
+nothing else is configured. See `examples/quickstart.rs`.
 
 ## Layout
 
@@ -682,11 +814,13 @@ src/p3.rs              Path Plurality of Pluralities (Kosoy III, Algorithms 1-9)
 src/exact.rs           big naturals, interval arithmetic, the weights of P³
 src/bm.rs              Berlekamp-Massey as an online predictor
 src/wm.rs              the Weighted Majority vote over any of the predictors
+src/noise.rs           the vote over beliefs, which makes a predictor tolerate noise
 src/lz77.rs            LZ77 factorization (test oracle)
 src/bwt.rs             brute-force BWT (test oracle)
 src/seq.rs             exact sequence generators
 src/bin/lzp_report.rs      the experiments on LZP and LZM
 src/bin/digits_report.rs   the experiments on TP, P³, BM and the vote
+src/bin/noise_report.rs    the experiments with noise (NOISE.md)
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
 bench/                 a separate crate: the harness of BENCHMARKS.md
@@ -718,12 +852,25 @@ bench/drivers/         thin drivers for other people's predictors (not part of a
 4. Speed of LZP: queries that do not build root-to-leaf paths, shared lookups
    across the symbols of a prediction, and counting votes by scanning the runs
    of the interval so that LZP stops paying for the alphabet size.
-5. Towards forecasting benchmarks: quantization of real-valued series,
-   multi-step forecasts by rolling a clone of the predictor forward (the
-   predictors are `Clone` and their state is small), and vote counts as
-   probabilities. Noise is outside the current theory: on a sequence with
-   noise every complexity measure above grows linearly and the bounds say
-   nothing. The first comparison with TimesFM and Chronos (BENCHMARKS.md,
-   §5.7) says where the distance is: not in matching patterns inside a
-   window, where Chronos-2 is already level with LZP, but in real values and
-   noise on this side, and in memory, cost and guarantees on theirs.
+5. **Noise inside the predictors.** `Tolerant` handles a few wrong symbols
+   from the outside, for LZP and for short linear recurrences
+   ([NOISE.md](NOISE.md)). Open on that side: a rule for the copies to keep
+   under which the bound in `m + k` survives; what a changed symbol costs
+   when there are many, which is 1.7 mistakes on average at 5% and more
+   than it costs Chronos-2; TP and P³, whose state and time grow with every
+   changed symbol and which would have to forget; copies that start afresh
+   at later positions, for bases that need a clean stretch to learn;
+   insertions and deletions.
+6. **Towards forecasting benchmarks**: real values. Cut into symbols, a
+   noisy real-valued series has most of its symbols moved to a neighbouring
+   one, which is not a few wrong symbols and needs a notion of *near* that
+   nothing here has. Then multi-step forecasts, by rolling a clone of the
+   predictor forward (the predictors are `Clone` and their state is small),
+   and probabilities, for which the weights of the votes are candidates.
+   The comparisons with TimesFM and Chronos (BENCHMARKS.md §5.7 and
+   NOISE.md §4.2) say where the distance is. Without noise, and with 1% of
+   the symbols changed, the vote that reads the whole past is well ahead
+   of both. With 5% changed, Chronos-2 with a window of 2 048 symbols is
+   level with it on everything but shift registers. So the distance is in
+   noise at higher rates and in real values on this side, and in memory,
+   cost and guarantees on theirs.
