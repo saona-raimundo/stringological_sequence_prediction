@@ -1,0 +1,673 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,1.0000,1.0000
+"uniform distribution",2,2.0000,2.0000
+"uniform distribution",3,3.0000,3.0000
+"uniform distribution",4,4.0000,4.0000
+"uniform distribution",5,5.0000,5.0000
+"uniform distribution",6,6.0000,6.0000
+"uniform distribution",7,7.0000,7.0000
+"uniform distribution",8,8.0000,8.0000
+"uniform distribution",9,9.0000,9.0000
+"uniform distribution",10,10.0000,10.0000
+"uniform distribution",11,11.0000,11.0000
+"uniform distribution",12,12.0000,12.0000
+"uniform distribution",13,13.0000,13.0000
+"uniform distribution",14,14.0000,14.0000
+"uniform distribution",15,15.0000,15.0000
+"uniform distribution",16,16.0000,16.0000
+"uniform distribution",17,17.0000,17.0000
+"uniform distribution",18,18.0000,18.0000
+"uniform distribution",19,19.0000,19.0000
+"uniform distribution",20,20.0000,20.0000
+"uniform distribution",21,21.0000,21.0000
+"uniform distribution",22,22.0000,22.0000
+"uniform distribution",23,23.0000,23.0000
+"uniform distribution",24,24.0000,24.0000
+"uniform distribution",25,25.0000,25.0000
+"uniform distribution",26,26.0000,26.0000
+"uniform distribution",27,27.0000,27.0000
+"uniform distribution",28,28.0000,28.0000
+"uniform distribution",29,29.0000,29.0000
+"uniform distribution",30,30.0000,30.0000
+"uniform distribution",31,31.0000,31.0000
+"uniform distribution",32,32.0000,32.0000
+"uniform distribution",35,35.0000,35.0000
+"uniform distribution",38,38.0000,38.0000
+"uniform distribution",41,41.0000,41.0000
+"uniform distribution",45,45.0000,45.0000
+"uniform distribution",49,49.0000,49.0000
+"uniform distribution",54,54.0000,54.0000
+"uniform distribution",59,59.0000,59.0000
+"uniform distribution",64,64.0000,64.0000
+"uniform distribution",70,70.0000,70.0000
+"uniform distribution",76,76.0000,76.0000
+"uniform distribution",83,83.0000,83.0000
+"uniform distribution",91,91.0000,91.0000
+"uniform distribution",99,99.0000,99.0000
+"uniform distribution",108,108.0000,108.0000
+"uniform distribution",117,117.0000,117.0000
+"uniform distribution",128,128.0000,128.0000
+"uniform distribution",140,140.0000,140.0000
+"uniform distribution",152,152.0000,152.0000
+"uniform distribution",166,166.0000,166.0000
+"uniform distribution",181,181.0000,181.0000
+"uniform distribution",197,197.0000,197.0000
+"uniform distribution",215,215.0000,215.0000
+"uniform distribution",235,235.0000,235.0000
+"uniform distribution",256,256.0000,256.0000
+"LZP",1,1.0000,1.0000
+"LZP",2,2.0000,1.4700
+"LZP",3,3.1029,1.9220
+"LZP",4,4.1654,2.3730
+"LZP",5,5.2464,2.7490
+"LZP",6,6.2993,3.1180
+"LZP",7,7.3032,3.4830
+"LZP",8,8.2652,3.8510
+"LZP",9,9.1635,4.1880
+"LZP",10,10.0941,4.5380
+"LZP",11,10.9891,4.8690
+"LZP",12,11.8573,5.1750
+"LZP",13,12.7567,5.5080
+"LZP",14,13.5820,5.8140
+"LZP",15,14.3966,6.1130
+"LZP",16,15.2093,6.4070
+"LZP",17,16.0008,6.6790
+"LZP",18,16.7701,6.9380
+"LZP",19,17.5448,7.1940
+"LZP",20,18.3204,7.4740
+"LZP",21,19.0629,7.7480
+"LZP",22,19.8149,8.0280
+"LZP",23,20.5541,8.3050
+"LZP",24,21.2883,8.5590
+"LZP",25,22.0340,8.8380
+"LZP",26,22.7391,9.1020
+"LZP",27,23.4612,9.3710
+"LZP",28,24.1796,9.6220
+"LZP",29,24.8588,9.8670
+"LZP",30,25.4929,10.0810
+"LZP",31,26.1651,10.3190
+"LZP",32,26.8053,10.5460
+"LZP",35,28.7638,11.1980
+"LZP",38,30.7037,11.8750
+"LZP",41,32.6289,12.5300
+"LZP",45,35.0143,13.3080
+"LZP",49,37.3311,14.0690
+"LZP",54,40.1150,14.9760
+"LZP",59,42.9304,15.9360
+"LZP",64,45.4946,16.7530
+"LZP",70,48.4090,17.6370
+"LZP",76,51.3350,18.5530
+"LZP",83,54.4761,19.5180
+"LZP",91,58.0768,20.6460
+"LZP",99,61.4766,21.7300
+"LZP",108,65.0548,22.8640
+"LZP",117,68.8861,24.1130
+"LZP",128,73.0816,25.4540
+"LZP",140,77.4104,26.7850
+"LZP",152,81.8056,28.0680
+"LZP",166,86.7752,29.5870
+"LZP",181,91.7920,31.0780
+"LZP",197,96.8459,32.5820
+"LZP",215,102.2953,34.2120
+"LZP",235,108.9927,36.2920
+"LZP",256,115.2031,38.2270
+"TP(2)",1,1.0000,1.0000
+"TP(2)",2,2.0000,1.4700
+"TP(2)",3,3.1600,1.8860
+"TP(2)",4,4.2263,2.3180
+"TP(2)",5,5.2511,2.7350
+"TP(2)",6,6.2850,3.1790
+"TP(2)",7,7.2698,3.6050
+"TP(2)",8,8.2428,3.9570
+"TP(2)",9,9.1412,4.3480
+"TP(2)",10,10.0755,4.8120
+"TP(2)",11,11.0124,5.1970
+"TP(2)",12,11.9643,5.5080
+"TP(2)",13,12.9005,5.8890
+"TP(2)",14,13.7804,6.2520
+"TP(2)",15,14.6440,6.6000
+"TP(2)",16,15.5071,6.9200
+"TP(2)",17,16.4214,7.3000
+"TP(2)",18,17.3416,7.7200
+"TP(2)",19,18.2304,8.0850
+"TP(2)",20,19.0967,8.4410
+"TP(2)",21,19.9263,8.7910
+"TP(2)",22,20.7472,9.0870
+"TP(2)",23,21.5766,9.4210
+"TP(2)",24,22.3963,9.7240
+"TP(2)",25,23.2669,10.0710
+"TP(2)",26,24.1106,10.4090
+"TP(2)",27,24.9799,10.7860
+"TP(2)",28,25.7962,11.0970
+"TP(2)",29,26.6281,11.4190
+"TP(2)",30,27.3933,11.7000
+"TP(2)",31,28.1877,11.9970
+"TP(2)",32,28.9355,12.2620
+"TP(2)",35,31.7084,13.4650
+"TP(2)",38,34.1497,14.4170
+"TP(2)",41,36.5246,15.3370
+"TP(2)",45,39.6694,16.5810
+"TP(2)",49,42.7838,17.8340
+"TP(2)",54,46.7551,19.4840
+"TP(2)",59,50.5216,20.9380
+"TP(2)",64,54.1460,22.3170
+"TP(2)",70,59.2823,24.4490
+"TP(2)",76,63.7663,26.1550
+"TP(2)",83,68.8386,28.1530
+"TP(2)",91,74.6216,30.3560
+"TP(2)",99,80.6077,32.7150
+"TP(2)",108,87.0507,35.1820
+"TP(2)",117,93.4504,37.6200
+"TP(2)",128,100.7977,40.4410
+"TP(2)",140,110.2662,44.1420
+"TP(2)",152,118.2050,47.1900
+"TP(2)",166,127.8350,50.8390
+"TP(2)",181,137.8278,54.6360
+"TP(2)",197,148.7114,58.7130
+"TP(2)",215,160.5591,63.2180
+"TP(2)",235,173.6949,68.1960
+"TP(2)",256,186.5149,72.9700
+"TP(3)",1,1.0000,1.0000
+"TP(3)",2,2.0000,1.4700
+"TP(3)",3,3.1600,1.8860
+"TP(3)",4,4.2190,2.2860
+"TP(3)",5,5.2743,2.7110
+"TP(3)",6,6.2870,3.0910
+"TP(3)",7,7.2538,3.4690
+"TP(3)",8,8.2591,3.8790
+"TP(3)",9,9.1938,4.2350
+"TP(3)",10,10.1243,4.6060
+"TP(3)",11,11.0540,5.0190
+"TP(3)",12,11.9768,5.3890
+"TP(3)",13,12.8828,5.7630
+"TP(3)",14,13.7615,6.1100
+"TP(3)",15,14.6153,6.4430
+"TP(3)",16,15.4749,6.8080
+"TP(3)",17,16.3170,7.1360
+"TP(3)",18,17.1451,7.4610
+"TP(3)",19,18.0006,7.8290
+"TP(3)",20,18.8999,8.2420
+"TP(3)",21,19.7439,8.5520
+"TP(3)",22,20.6109,8.9110
+"TP(3)",23,21.4401,9.2640
+"TP(3)",24,22.2586,9.5920
+"TP(3)",25,23.1044,9.9230
+"TP(3)",26,23.9366,10.2600
+"TP(3)",27,24.7588,10.5470
+"TP(3)",28,25.6980,10.9340
+"TP(3)",29,26.6289,11.3600
+"TP(3)",30,27.4810,11.7050
+"TP(3)",31,28.3093,12.0260
+"TP(3)",32,29.1122,12.3440
+"TP(3)",35,31.5193,13.2990
+"TP(3)",38,33.9436,14.2680
+"TP(3)",41,36.3275,15.1850
+"TP(3)",45,39.3672,16.3090
+"TP(3)",49,42.4692,17.5720
+"TP(3)",54,46.1986,18.9750
+"TP(3)",59,50.3950,20.7230
+"TP(3)",64,54.1122,22.1170
+"TP(3)",70,58.5515,23.8150
+"TP(3)",76,62.9179,25.4550
+"TP(3)",83,68.3516,27.5740
+"TP(3)",91,74.4495,29.9700
+"TP(3)",99,80.0620,32.0290
+"TP(3)",108,86.1168,34.2160
+"TP(3)",117,92.8618,36.8070
+"TP(3)",128,100.2334,39.5100
+"TP(3)",140,108.4209,42.5560
+"TP(3)",152,116.4474,45.5150
+"TP(3)",166,126.4007,49.1390
+"TP(3)",181,136.5005,52.9270
+"TP(3)",197,146.9829,56.8660
+"TP(3)",215,158.0732,60.9280
+"TP(3)",235,171.3478,65.8040
+"TP(3)",256,186.3155,71.2960
+"P³({2, 3})",1,1.0000,1.0000
+"P³({2, 3})",2,2.0000,1.4700
+"P³({2, 3})",3,3.0744,1.9400
+"P³({2, 3})",4,4.1225,2.4040
+"P³({2, 3})",5,5.1508,2.8710
+"P³({2, 3})",6,6.1062,3.3330
+"P³({2, 3})",7,7.1306,3.8120
+"P³({2, 3})",8,8.1375,4.2170
+"P³({2, 3})",9,9.0961,4.6630
+"P³({2, 3})",10,10.0903,5.0860
+"P³({2, 3})",11,11.0811,5.4580
+"P³({2, 3})",12,11.9972,5.8320
+"P³({2, 3})",13,12.9285,6.2630
+"P³({2, 3})",14,13.8112,6.6500
+"P³({2, 3})",15,14.7123,7.0580
+"P³({2, 3})",16,15.6019,7.4610
+"P³({2, 3})",17,16.5078,7.8410
+"P³({2, 3})",18,17.3586,8.1950
+"P³({2, 3})",19,18.2634,8.5760
+"P³({2, 3})",20,19.1335,8.9700
+"P³({2, 3})",21,20.0316,9.3050
+"P³({2, 3})",22,20.9267,9.6550
+"P³({2, 3})",23,21.7701,10.0220
+"P³({2, 3})",24,22.6110,10.3590
+"P³({2, 3})",25,23.5236,10.7540
+"P³({2, 3})",26,24.3595,11.1230
+"P³({2, 3})",27,25.2461,11.4740
+"P³({2, 3})",28,26.0938,11.8190
+"P³({2, 3})",29,26.9453,12.1550
+"P³({2, 3})",30,27.7518,12.4580
+"P³({2, 3})",31,28.5656,12.7880
+"P³({2, 3})",32,29.3447,13.0880
+"P³({2, 3})",35,31.7534,14.0120
+"P³({2, 3})",38,34.2132,14.9740
+"P³({2, 3})",41,36.7034,15.9210
+"P³({2, 3})",45,39.7942,17.1280
+"P³({2, 3})",49,42.9080,18.4420
+"P³({2, 3})",54,46.7872,20.0500
+"P³({2, 3})",59,50.5560,21.5820
+"P³({2, 3})",64,54.3412,23.1120
+"P³({2, 3})",70,58.8051,24.9040
+"P³({2, 3})",76,63.3169,26.7440
+"P³({2, 3})",83,68.4414,28.7530
+"P³({2, 3})",91,74.3130,30.9810
+"P³({2, 3})",99,80.0366,33.1940
+"P³({2, 3})",108,86.2361,35.4850
+"P³({2, 3})",117,92.7871,37.9440
+"P³({2, 3})",128,100.2723,40.6950
+"P³({2, 3})",140,108.2076,43.7090
+"P³({2, 3})",152,116.2189,46.7720
+"P³({2, 3})",166,125.1264,50.1500
+"P³({2, 3})",181,134.4564,53.7380
+"P³({2, 3})",197,144.5967,57.6240
+"P³({2, 3})",215,155.4477,61.7730
+"P³({2, 3})",235,168.0606,66.5150
+"P³({2, 3})",256,180.7064,71.2160
+"Berlekamp-Massey",1,1.0000,0.4210
+"Berlekamp-Massey",2,2.1869,0.8910
+"Berlekamp-Massey",3,3.2871,1.3430
+"Berlekamp-Massey",4,4.3657,1.7640
+"Berlekamp-Massey",5,5.4103,2.1200
+"Berlekamp-Massey",6,6.4344,2.4990
+"Berlekamp-Massey",7,7.3693,2.9140
+"Berlekamp-Massey",8,8.3425,3.3110
+"Berlekamp-Massey",9,9.2512,3.6510
+"Berlekamp-Massey",10,10.1951,4.0190
+"Berlekamp-Massey",11,11.0869,4.3720
+"Berlekamp-Massey",12,11.9552,4.7330
+"Berlekamp-Massey",13,12.8498,5.1240
+"Berlekamp-Massey",14,13.7440,5.4970
+"Berlekamp-Massey",15,14.5905,5.8450
+"Berlekamp-Massey",16,15.4291,6.2040
+"Berlekamp-Massey",17,16.2626,6.5420
+"Berlekamp-Massey",18,17.1055,6.8900
+"Berlekamp-Massey",19,17.9340,7.2180
+"Berlekamp-Massey",20,18.7709,7.5730
+"Berlekamp-Massey",21,19.5877,7.9090
+"Berlekamp-Massey",22,20.4022,8.2250
+"Berlekamp-Massey",23,21.2041,8.5280
+"Berlekamp-Massey",24,21.9815,8.8500
+"Berlekamp-Massey",25,22.7773,9.1480
+"Berlekamp-Massey",26,23.5548,9.4660
+"Berlekamp-Massey",27,24.3313,9.7930
+"Berlekamp-Massey",28,25.0861,10.1160
+"Berlekamp-Massey",29,25.8442,10.4220
+"Berlekamp-Massey",30,26.5717,10.7390
+"Berlekamp-Massey",31,27.3060,11.0550
+"Berlekamp-Massey",32,28.0133,11.3500
+"Berlekamp-Massey",35,30.1889,12.2330
+"Berlekamp-Massey",38,32.2636,13.0510
+"Berlekamp-Massey",41,34.3229,13.9030
+"Berlekamp-Massey",45,37.0060,15.0250
+"Berlekamp-Massey",49,39.6005,16.1530
+"Berlekamp-Massey",54,42.8161,17.5410
+"Berlekamp-Massey",59,46.0042,18.8630
+"Berlekamp-Massey",64,49.0508,20.2440
+"Berlekamp-Massey",70,52.6646,21.8410
+"Berlekamp-Massey",76,56.2505,23.3600
+"Berlekamp-Massey",83,60.2825,25.0980
+"Berlekamp-Massey",91,64.8521,27.0500
+"Berlekamp-Massey",99,69.2548,28.9730
+"Berlekamp-Massey",108,73.9770,31.0620
+"Berlekamp-Massey",117,78.6829,33.0780
+"Berlekamp-Massey",128,84.1534,35.5030
+"Berlekamp-Massey",140,89.9761,38.0480
+"Berlekamp-Massey",152,95.6946,40.7060
+"Berlekamp-Massey",166,102.3278,43.8500
+"Berlekamp-Massey",181,109.2432,47.0140
+"Berlekamp-Massey",197,116.5967,50.4640
+"Berlekamp-Massey",215,124.8729,54.4230
+"Berlekamp-Massey",235,133.8871,58.8920
+"Berlekamp-Massey",256,143.3202,63.3950
+"weighted majority of the five",1,1.0000,0.4210
+"weighted majority of the five",2,2.1869,0.8910
+"weighted majority of the five",3,3.2871,1.3430
+"weighted majority of the five",4,4.3624,1.7870
+"weighted majority of the five",5,5.4043,2.1710
+"weighted majority of the five",6,6.4250,2.5730
+"weighted majority of the five",7,7.3868,2.9640
+"weighted majority of the five",8,8.3589,3.3410
+"weighted majority of the five",9,9.2777,3.6620
+"weighted majority of the five",10,10.1985,4.0120
+"weighted majority of the five",11,11.0766,4.3450
+"weighted majority of the five",12,11.9684,4.6460
+"weighted majority of the five",13,12.8713,4.9820
+"weighted majority of the five",14,13.7237,5.2840
+"weighted majority of the five",15,14.5480,5.5870
+"weighted majority of the five",16,15.3678,5.8850
+"weighted majority of the five",17,16.1692,6.1540
+"weighted majority of the five",18,16.9488,6.4380
+"weighted majority of the five",19,17.7502,6.7240
+"weighted majority of the five",20,18.5449,7.0140
+"weighted majority of the five",21,19.2988,7.2750
+"weighted majority of the five",22,20.0466,7.5300
+"weighted majority of the five",23,20.7976,7.7600
+"weighted majority of the five",24,21.5090,8.0110
+"weighted majority of the five",25,22.2618,8.2630
+"weighted majority of the five",26,22.9575,8.5050
+"weighted majority of the five",27,23.6746,8.7460
+"weighted majority of the five",28,24.3749,8.9690
+"weighted majority of the five",29,25.0660,9.1850
+"weighted majority of the five",30,25.6898,9.3890
+"weighted majority of the five",31,26.3459,9.6010
+"weighted majority of the five",32,26.9665,9.7880
+"weighted majority of the five",35,28.9176,10.4150
+"weighted majority of the five",38,30.7694,10.9750
+"weighted majority of the five",41,32.5166,11.4930
+"weighted majority of the five",45,34.6590,12.0760
+"weighted majority of the five",49,36.7525,12.6950
+"weighted majority of the five",54,39.2089,13.3860
+"weighted majority of the five",59,41.6551,14.0610
+"weighted majority of the five",64,43.8411,14.6320
+"weighted majority of the five",70,46.3891,15.2560
+"weighted majority of the five",76,48.8189,15.8530
+"weighted majority of the five",83,51.3588,16.4520
+"weighted majority of the five",91,54.2638,17.1100
+"weighted majority of the five",99,56.9170,17.6940
+"weighted majority of the five",108,59.5557,18.2500
+"weighted majority of the five",117,62.5013,18.9610
+"weighted majority of the five",128,65.6888,19.6700
+"weighted majority of the five",140,69.0581,20.3850
+"weighted majority of the five",152,72.3580,21.0860
+"weighted majority of the five",166,76.0869,21.8850
+"weighted majority of the five",181,79.6901,22.5930
+"weighted majority of the five",197,83.3247,23.3090
+"weighted majority of the five",215,87.0228,23.9980
+"weighted majority of the five",235,91.8077,25.0520
+"weighted majority of the five",256,96.2797,25.9790
+"Bayes mixture of the above",1,1.0000,0.4210
+"Bayes mixture of the above",2,2.0035,0.9080
+"Bayes mixture of the above",3,3.0381,1.3420
+"Bayes mixture of the above",4,4.0445,1.7650
+"Bayes mixture of the above",5,5.0447,2.1930
+"Bayes mixture of the above",6,6.0094,2.6070
+"Bayes mixture of the above",7,6.9736,2.9640
+"Bayes mixture of the above",8,7.9491,3.3720
+"Bayes mixture of the above",9,8.8295,3.7170
+"Bayes mixture of the above",10,9.7604,4.1110
+"Bayes mixture of the above",11,10.6436,4.4910
+"Bayes mixture of the above",12,11.5080,4.8230
+"Bayes mixture of the above",13,12.3821,5.1860
+"Bayes mixture of the above",14,13.2047,5.5100
+"Bayes mixture of the above",15,14.0027,5.8230
+"Bayes mixture of the above",16,14.7920,6.1310
+"Bayes mixture of the above",17,15.5914,6.4420
+"Bayes mixture of the above",18,16.3529,6.7430
+"Bayes mixture of the above",19,17.1446,7.0600
+"Bayes mixture of the above",20,17.9071,7.3570
+"Bayes mixture of the above",21,18.6434,7.6330
+"Bayes mixture of the above",22,19.3871,7.9160
+"Bayes mixture of the above",23,20.1100,8.1700
+"Bayes mixture of the above",24,20.8132,8.4410
+"Bayes mixture of the above",25,21.5561,8.7190
+"Bayes mixture of the above",26,22.2372,8.9840
+"Bayes mixture of the above",27,22.9223,9.2210
+"Bayes mixture of the above",28,23.6026,9.4620
+"Bayes mixture of the above",29,24.2699,9.6930
+"Bayes mixture of the above",30,24.8640,9.9030
+"Bayes mixture of the above",31,25.4919,10.1220
+"Bayes mixture of the above",32,26.0718,10.3080
+"Bayes mixture of the above",35,27.9417,10.9540
+"Bayes mixture of the above",38,29.6753,11.5270
+"Bayes mixture of the above",41,31.3086,12.0480
+"Bayes mixture of the above",45,33.2874,12.6380
+"Bayes mixture of the above",49,35.2036,13.2320
+"Bayes mixture of the above",54,37.4732,13.9410
+"Bayes mixture of the above",59,39.7839,14.6210
+"Bayes mixture of the above",64,41.8333,15.1730
+"Bayes mixture of the above",70,44.2665,15.8250
+"Bayes mixture of the above",76,46.5729,16.4170
+"Bayes mixture of the above",83,48.9549,17.0060
+"Bayes mixture of the above",91,51.7090,17.6690
+"Bayes mixture of the above",99,54.2184,18.2540
+"Bayes mixture of the above",108,56.7179,18.8060
+"Bayes mixture of the above",117,59.5771,19.5220
+"Bayes mixture of the above",128,62.6546,20.2400
+"Bayes mixture of the above",140,65.8980,20.9590
+"Bayes mixture of the above",152,69.1122,21.6710
+"Bayes mixture of the above",166,72.7521,22.4820
+"Bayes mixture of the above",181,76.2137,23.1960
+"Bayes mixture of the above",197,79.7072,23.9170
+"Bayes mixture of the above",215,83.2341,24.5940
+"Bayes mixture of the above",235,87.9066,25.6470
+"Bayes mixture of the above",256,92.2190,26.5640
+"CTW, depth 24 (DeepMind)",1,1.0000,0.4210
+"CTW, depth 24 (DeepMind)",2,2.0994,0.8910
+"CTW, depth 24 (DeepMind)",3,3.1593,1.3070
+"CTW, depth 24 (DeepMind)",4,4.1544,1.7100
+"CTW, depth 24 (DeepMind)",5,5.0888,2.0770
+"CTW, depth 24 (DeepMind)",6,5.9944,2.4300
+"CTW, depth 24 (DeepMind)",7,6.9224,2.8100
+"CTW, depth 24 (DeepMind)",8,7.8188,3.1590
+"CTW, depth 24 (DeepMind)",9,8.6469,3.4880
+"CTW, depth 24 (DeepMind)",10,9.5007,3.8180
+"CTW, depth 24 (DeepMind)",11,10.3170,4.1400
+"CTW, depth 24 (DeepMind)",12,11.1058,4.4340
+"CTW, depth 24 (DeepMind)",13,11.9431,4.7750
+"CTW, depth 24 (DeepMind)",14,12.7162,5.0690
+"CTW, depth 24 (DeepMind)",15,13.4746,5.3730
+"CTW, depth 24 (DeepMind)",16,14.2241,5.6530
+"CTW, depth 24 (DeepMind)",17,14.9650,5.9110
+"CTW, depth 24 (DeepMind)",18,15.6709,6.1830
+"CTW, depth 24 (DeepMind)",19,16.4035,6.4540
+"CTW, depth 24 (DeepMind)",20,17.1163,6.7150
+"CTW, depth 24 (DeepMind)",21,17.8037,6.9710
+"CTW, depth 24 (DeepMind)",22,18.5161,7.2290
+"CTW, depth 24 (DeepMind)",23,19.2204,7.4940
+"CTW, depth 24 (DeepMind)",24,19.8832,7.7500
+"CTW, depth 24 (DeepMind)",25,20.6276,8.0430
+"CTW, depth 24 (DeepMind)",26,21.3033,8.3110
+"CTW, depth 24 (DeepMind)",27,21.9998,8.5950
+"CTW, depth 24 (DeepMind)",28,22.6811,8.8460
+"CTW, depth 24 (DeepMind)",29,23.3381,9.0990
+"CTW, depth 24 (DeepMind)",30,23.9455,9.3180
+"CTW, depth 24 (DeepMind)",31,24.5920,9.5630
+"CTW, depth 24 (DeepMind)",32,25.1954,9.7910
+"CTW, depth 24 (DeepMind)",35,27.1173,10.4860
+"CTW, depth 24 (DeepMind)",38,29.0190,11.1840
+"CTW, depth 24 (DeepMind)",41,30.8733,11.8880
+"CTW, depth 24 (DeepMind)",45,33.2524,12.7800
+"CTW, depth 24 (DeepMind)",49,35.6082,13.6600
+"CTW, depth 24 (DeepMind)",54,38.4334,14.7230
+"CTW, depth 24 (DeepMind)",59,41.2565,15.8030
+"CTW, depth 24 (DeepMind)",64,43.9423,16.7500
+"CTW, depth 24 (DeepMind)",70,47.0160,17.7960
+"CTW, depth 24 (DeepMind)",76,50.1502,18.9360
+"CTW, depth 24 (DeepMind)",83,53.5648,20.1270
+"CTW, depth 24 (DeepMind)",91,57.4201,21.4480
+"CTW, depth 24 (DeepMind)",99,61.0922,22.6860
+"CTW, depth 24 (DeepMind)",108,64.9859,24.0160
+"CTW, depth 24 (DeepMind)",117,69.0232,25.4250
+"CTW, depth 24 (DeepMind)",128,73.5854,26.9820
+"CTW, depth 24 (DeepMind)",140,78.2865,28.5730
+"CTW, depth 24 (DeepMind)",152,82.8933,30.0720
+"CTW, depth 24 (DeepMind)",166,88.1938,31.8220
+"CTW, depth 24 (DeepMind)",181,93.6518,33.6790
+"CTW, depth 24 (DeepMind)",197,99.1786,35.5200
+"CTW, depth 24 (DeepMind)",215,105.0924,37.4600
+"CTW, depth 24 (DeepMind)",235,112.0814,39.8290
+"CTW, depth 24 (DeepMind)",256,118.7295,42.0340
+"Transformer S, not trained",1,1.0675,0.5790
+"Transformer S, not trained",2,2.1276,1.0920
+"Transformer S, not trained",3,3.1950,1.5870
+"Transformer S, not trained",4,4.2919,2.1180
+"Transformer S, not trained",5,5.3274,2.6100
+"Transformer S, not trained",6,6.3489,3.1160
+"Transformer S, not trained",7,7.3679,3.6310
+"Transformer S, not trained",8,8.4069,4.1380
+"Transformer S, not trained",9,9.4789,4.6380
+"Transformer S, not trained",10,10.5709,5.1580
+"Transformer S, not trained",11,11.6301,5.6890
+"Transformer S, not trained",12,12.6486,6.1930
+"Transformer S, not trained",13,13.6534,6.7050
+"Transformer S, not trained",14,14.6524,7.2210
+"Transformer S, not trained",15,15.7050,7.7500
+"Transformer S, not trained",16,16.7696,8.2370
+"Transformer S, not trained",17,17.8735,8.7400
+"Transformer S, not trained",18,18.9056,9.2030
+"Transformer S, not trained",19,19.9248,9.7230
+"Transformer S, not trained",20,20.9069,10.2100
+"Transformer S, not trained",21,21.9184,10.7160
+"Transformer S, not trained",22,22.9681,11.2200
+"Transformer S, not trained",23,24.0492,11.7430
+"Transformer S, not trained",24,25.0681,12.2530
+"Transformer S, not trained",25,26.0505,12.7200
+"Transformer S, not trained",26,27.0408,13.2020
+"Transformer S, not trained",27,28.0247,13.6830
+"Transformer S, not trained",28,29.0077,14.0370
+"Transformer S, not trained",29,29.9898,14.4580
+"Transformer S, not trained",30,30.9663,14.8420
+"Transformer S, not trained",31,31.9834,15.3510
+"Transformer S, not trained",32,33.0392,15.8410
+"Transformer S, not trained",35,36.1207,17.3210
+"Transformer S, not trained",38,39.3524,18.8030
+"Transformer S, not trained",41,42.7349,20.2310
+"Transformer S, not trained",45,47.5797,22.1610
+"Transformer S, not trained",49,51.9775,24.1410
+"Transformer S, not trained",54,57.2911,26.5480
+"Transformer S, not trained",59,62.9513,28.9880
+"Transformer S, not trained",64,68.3145,31.4370
+"Transformer S, not trained",70,74.3764,34.1960
+"Transformer S, not trained",76,80.3907,36.8780
+"Transformer S, not trained",83,87.8012,40.2190
+"Transformer S, not trained",91,96.3208,44.1330
+"Transformer S, not trained",99,105.3910,47.9990
+"Transformer S, not trained",108,116.2166,52.3880
+"Transformer S, not trained",117,125.5528,56.7420
+"Transformer S, not trained",128,136.5921,61.8340
+"Transformer S, not trained",140,148.8791,67.5490
+"Transformer S, not trained",152,161.7418,73.5310
+"Transformer S, not trained",166,175.9719,79.9990
+"Transformer S, not trained",181,191.8818,87.5020
+"Transformer S, not trained",197,211.5481,95.6520
+"Transformer S, not trained",215,232.5037,104.7380
+"Transformer S, not trained",235,252.7948,113.8970
+"Transformer S, not trained",256,274.9377,123.5920
+"Transformer M, not trained",1,1.0177,0.5790
+"Transformer M, not trained",2,2.0565,1.0920
+"Transformer M, not trained",3,3.0875,1.5870
+"Transformer M, not trained",4,4.1340,2.1180
+"Transformer M, not trained",5,5.1283,2.6100
+"Transformer M, not trained",6,6.1181,3.0350
+"Transformer M, not trained",7,7.1033,3.4830
+"Transformer M, not trained",8,8.0862,3.9220
+"Transformer M, not trained",9,9.0584,4.3580
+"Transformer M, not trained",10,10.0631,4.8190
+"Transformer M, not trained",11,11.0587,5.2770
+"Transformer M, not trained",12,12.0254,5.6930
+"Transformer M, not trained",13,12.9872,6.1110
+"Transformer M, not trained",14,13.9345,6.4890
+"Transformer M, not trained",15,14.8749,6.8730
+"Transformer M, not trained",16,15.8097,7.2310
+"Transformer M, not trained",17,16.7402,7.5820
+"Transformer M, not trained",18,17.6777,7.9610
+"Transformer M, not trained",19,18.6105,8.3240
+"Transformer M, not trained",20,19.5491,8.7130
+"Transformer M, not trained",21,20.4795,9.0730
+"Transformer M, not trained",22,21.4181,9.4520
+"Transformer M, not trained",23,22.3799,9.8650
+"Transformer M, not trained",24,23.3296,10.2620
+"Transformer M, not trained",25,24.2757,10.6370
+"Transformer M, not trained",26,25.2253,11.0240
+"Transformer M, not trained",27,26.1755,11.4120
+"Transformer M, not trained",28,27.1133,11.7670
+"Transformer M, not trained",29,28.0430,12.1230
+"Transformer M, not trained",30,28.9669,12.4620
+"Transformer M, not trained",31,29.8922,12.8190
+"Transformer M, not trained",32,30.8166,13.1700
+"Transformer M, not trained",35,33.6226,14.2480
+"Transformer M, not trained",38,36.4231,15.3320
+"Transformer M, not trained",41,39.2252,16.3930
+"Transformer M, not trained",45,43.0321,17.9940
+"Transformer M, not trained",49,46.8056,19.5570
+"Transformer M, not trained",54,51.4506,21.4190
+"Transformer M, not trained",59,56.0850,23.2420
+"Transformer M, not trained",64,60.7687,25.1270
+"Transformer M, not trained",70,66.3284,27.2840
+"Transformer M, not trained",76,71.8744,29.4190
+"Transformer M, not trained",83,78.3741,32.0310
+"Transformer M, not trained",91,85.8649,35.0980
+"Transformer M, not trained",99,93.5611,38.5760
+"Transformer M, not trained",108,101.8403,41.7910
+"Transformer M, not trained",117,110.1707,45.1800
+"Transformer M, not trained",128,120.2896,49.1860
+"Transformer M, not trained",140,131.2986,53.5540
+"Transformer M, not trained",152,142.2867,57.9140
+"Transformer M, not trained",166,155.0245,63.0490
+"Transformer M, not trained",181,168.7238,68.4370
+"Transformer M, not trained",197,183.3288,74.2940
+"Transformer M, not trained",215,199.7627,80.8750
+"Transformer M, not trained",235,218.3882,88.4530
+"Transformer M, not trained",256,237.9384,96.5650
+"Transformer L, not trained",1,1.2440,0.4210
+"Transformer L, not trained",2,2.5551,0.9080
+"Transformer L, not trained",3,3.8499,1.4130
+"Transformer L, not trained",4,5.0343,1.8820
+"Transformer L, not trained",5,6.2648,2.3900
+"Transformer L, not trained",6,7.4422,2.8840
+"Transformer L, not trained",7,8.5721,3.3690
+"Transformer L, not trained",8,9.6856,3.8620
+"Transformer L, not trained",9,10.7551,4.3620
+"Transformer L, not trained",10,11.7892,4.8420
+"Transformer L, not trained",11,12.8032,5.2700
+"Transformer L, not trained",12,13.8767,5.7660
+"Transformer L, not trained",13,14.9512,6.2540
+"Transformer L, not trained",14,16.0228,6.7380
+"Transformer L, not trained",15,17.0681,7.2090
+"Transformer L, not trained",16,18.1853,7.7220
+"Transformer L, not trained",17,19.2641,8.2190
+"Transformer L, not trained",18,20.4032,8.7560
+"Transformer L, not trained",19,21.4595,9.1960
+"Transformer L, not trained",20,22.5686,9.6690
+"Transformer L, not trained",21,23.6172,10.1160
+"Transformer L, not trained",22,24.6707,10.5670
+"Transformer L, not trained",23,25.7098,11.0020
+"Transformer L, not trained",24,26.7644,11.4480
+"Transformer L, not trained",25,27.8215,11.8990
+"Transformer L, not trained",26,28.8544,12.3330
+"Transformer L, not trained",27,29.8648,12.7520
+"Transformer L, not trained",28,30.8486,13.1830
+"Transformer L, not trained",29,31.8235,13.6090
+"Transformer L, not trained",30,32.7900,14.0230
+"Transformer L, not trained",31,33.7781,14.4440
+"Transformer L, not trained",32,34.7485,14.8560
+"Transformer L, not trained",35,37.7124,16.1130
+"Transformer L, not trained",38,40.5766,17.3260
+"Transformer L, not trained",41,43.4368,18.5180
+"Transformer L, not trained",45,47.3672,20.1740
+"Transformer L, not trained",49,51.3421,21.8540
+"Transformer L, not trained",54,56.2783,23.9250
+"Transformer L, not trained",59,61.0157,25.9120
+"Transformer L, not trained",64,65.8496,27.9640
+"Transformer L, not trained",70,71.8443,30.5000
+"Transformer L, not trained",76,77.9603,33.0630
+"Transformer L, not trained",83,84.7699,35.9090
+"Transformer L, not trained",91,92.2139,39.0680
+"Transformer L, not trained",99,99.4879,42.0900
+"Transformer L, not trained",108,107.7715,45.5810
+"Transformer L, not trained",117,116.0510,49.0310
+"Transformer L, not trained",128,126.0901,53.2900
+"Transformer L, not trained",140,137.0586,57.9080
+"Transformer L, not trained",152,148.1464,62.5440
+"Transformer L, not trained",166,160.8439,67.8660
+"Transformer L, not trained",181,174.2994,73.4470
+"Transformer L, not trained",197,188.8642,79.5790
+"Transformer L, not trained",215,204.7368,86.0720
+"Transformer L, not trained",235,222.6781,93.5110
+"Transformer L, not trained",256,241.9648,101.6230

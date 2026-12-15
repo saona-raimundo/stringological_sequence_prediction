@@ -1,0 +1,7 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,119.8519,1.0138,,256.0000,0.0000,0.000000,
+"uniform distribution",voms,256,6000,119.8519,1.0138,,256.0000,0.0000,0.000000,
+"the source itself",all,256,6000,0.0000,0.0000,,43.7440,0.4482,0.829125,
+"the source itself",voms,256,6000,0.0000,0.0000,,43.7440,0.4482,0.829125,
+"CTW, depth 24 (DeepMind)",all,256,6000,9.0165,0.1046,,47.1222,0.4703,0.815929,157.415
+"CTW, depth 24 (DeepMind)",voms,256,6000,9.0165,0.1046,,47.1222,0.4703,0.815929,157.415

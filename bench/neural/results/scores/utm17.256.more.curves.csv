@@ -1,0 +1,169 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,3.8129,0.9328
+"uniform distribution",2,7.2954,1.7848
+"uniform distribution",3,10.4952,2.5677
+"uniform distribution",4,13.4491,3.2903
+"uniform distribution",5,16.1925,3.9615
+"uniform distribution",6,18.7546,4.5883
+"uniform distribution",7,21.1697,5.1792
+"uniform distribution",8,23.4702,5.7420
+"uniform distribution",9,25.6693,6.2800
+"uniform distribution",10,27.7655,6.7928
+"uniform distribution",11,29.7887,7.2878
+"uniform distribution",12,31.7460,7.7667
+"uniform distribution",13,33.6616,8.2353
+"uniform distribution",14,35.5480,8.6968
+"uniform distribution",15,37.4016,9.1503
+"uniform distribution",16,39.2247,9.5963
+"uniform distribution",17,41.0129,10.0338
+"uniform distribution",18,42.7780,10.4657
+"uniform distribution",19,44.5234,10.8927
+"uniform distribution",20,46.2428,11.3133
+"uniform distribution",21,47.9439,11.7295
+"uniform distribution",22,49.6272,12.1413
+"uniform distribution",23,51.2963,12.5497
+"uniform distribution",24,52.9490,12.9540
+"uniform distribution",25,54.5942,13.3565
+"uniform distribution",26,56.2285,13.7563
+"uniform distribution",27,57.8492,14.1528
+"uniform distribution",28,59.4630,14.5477
+"uniform distribution",29,61.0715,14.9412
+"uniform distribution",30,62.6765,15.3338
+"uniform distribution",31,64.2740,15.7247
+"uniform distribution",32,65.8667,16.1143
+"uniform distribution",35,70.6102,17.2748
+"uniform distribution",38,75.3129,18.4253
+"uniform distribution",41,79.9794,19.5670
+"uniform distribution",45,86.1487,21.0763
+"uniform distribution",49,92.2697,22.5738
+"uniform distribution",54,99.8499,24.4283
+"uniform distribution",59,107.3531,26.2640
+"uniform distribution",64,114.7821,28.0815
+"uniform distribution",70,123.5749,30.2327
+"uniform distribution",76,132.1892,32.3402
+"uniform distribution",83,142.0305,34.7478
+"uniform distribution",91,152.9753,37.4255
+"uniform distribution",99,163.6021,40.0253
+"uniform distribution",108,175.1471,42.8498
+"uniform distribution",117,186.1792,45.5488
+"uniform distribution",128,199.0390,48.6950
+"uniform distribution",140,212.2490,51.9268
+"uniform distribution",152,224.4753,54.9180
+"uniform distribution",166,237.7241,58.1593
+"uniform distribution",181,250.4164,61.2645
+"uniform distribution",197,262.9451,64.3297
+"uniform distribution",215,274.3164,67.1117
+"uniform distribution",235,285.6435,69.8828
+"uniform distribution",256,296.4984,72.5385
+"Transformer S, seed 0, 8000 steps",1,1.6071,0.3505
+"Transformer S, seed 0, 8000 steps",2,3.2487,0.7705
+"Transformer S, seed 0, 8000 steps",3,4.8242,1.1588
+"Transformer S, seed 0, 8000 steps",4,6.2652,1.5172
+"Transformer S, seed 0, 8000 steps",5,7.5615,1.8292
+"Transformer S, seed 0, 8000 steps",6,8.7542,2.1082
+"Transformer S, seed 0, 8000 steps",7,9.8274,2.3612
+"Transformer S, seed 0, 8000 steps",8,10.7912,2.5880
+"Transformer S, seed 0, 8000 steps",9,11.5997,2.7750
+"Transformer S, seed 0, 8000 steps",10,12.3143,2.9362
+"Transformer S, seed 0, 8000 steps",11,12.9500,3.0798
+"Transformer S, seed 0, 8000 steps",12,13.4859,3.2003
+"Transformer S, seed 0, 8000 steps",13,13.9501,3.3043
+"Transformer S, seed 0, 8000 steps",14,14.3708,3.3980
+"Transformer S, seed 0, 8000 steps",15,14.7464,3.4823
+"Transformer S, seed 0, 8000 steps",16,15.0816,3.5547
+"Transformer S, seed 0, 8000 steps",17,15.3834,3.6183
+"Transformer S, seed 0, 8000 steps",18,15.6406,3.6757
+"Transformer S, seed 0, 8000 steps",19,15.8964,3.7320
+"Transformer S, seed 0, 8000 steps",20,16.1441,3.7853
+"Transformer S, seed 0, 8000 steps",21,16.3589,3.8315
+"Transformer S, seed 0, 8000 steps",22,16.5639,3.8753
+"Transformer S, seed 0, 8000 steps",23,16.7589,3.9165
+"Transformer S, seed 0, 8000 steps",24,16.9394,3.9567
+"Transformer S, seed 0, 8000 steps",25,17.0910,3.9912
+"Transformer S, seed 0, 8000 steps",26,17.2319,4.0220
+"Transformer S, seed 0, 8000 steps",27,17.3587,4.0493
+"Transformer S, seed 0, 8000 steps",28,17.4962,4.0798
+"Transformer S, seed 0, 8000 steps",29,17.6123,4.1062
+"Transformer S, seed 0, 8000 steps",30,17.7354,4.1318
+"Transformer S, seed 0, 8000 steps",31,17.8478,4.1562
+"Transformer S, seed 0, 8000 steps",32,17.9590,4.1800
+"Transformer S, seed 0, 8000 steps",35,18.2517,4.2465
+"Transformer S, seed 0, 8000 steps",38,18.5332,4.3083
+"Transformer S, seed 0, 8000 steps",41,18.8036,4.3685
+"Transformer S, seed 0, 8000 steps",45,19.1285,4.4390
+"Transformer S, seed 0, 8000 steps",49,19.4053,4.4973
+"Transformer S, seed 0, 8000 steps",54,19.7128,4.5588
+"Transformer S, seed 0, 8000 steps",59,19.9896,4.6173
+"Transformer S, seed 0, 8000 steps",64,20.2167,4.6647
+"Transformer S, seed 0, 8000 steps",70,20.5078,4.7217
+"Transformer S, seed 0, 8000 steps",76,20.7893,4.7778
+"Transformer S, seed 0, 8000 steps",83,21.0342,4.8290
+"Transformer S, seed 0, 8000 steps",91,21.2620,4.8768
+"Transformer S, seed 0, 8000 steps",99,21.4539,4.9160
+"Transformer S, seed 0, 8000 steps",108,21.8701,4.9858
+"Transformer S, seed 0, 8000 steps",117,22.1683,5.0400
+"Transformer S, seed 0, 8000 steps",128,22.4291,5.0910
+"Transformer S, seed 0, 8000 steps",140,22.7644,5.1523
+"Transformer S, seed 0, 8000 steps",152,23.0401,5.2083
+"Transformer S, seed 0, 8000 steps",166,23.3296,5.2657
+"Transformer S, seed 0, 8000 steps",181,23.5906,5.3147
+"Transformer S, seed 0, 8000 steps",197,23.7981,5.3540
+"Transformer S, seed 0, 8000 steps",215,24.1012,5.4055
+"Transformer S, seed 0, 8000 steps",235,24.3285,5.4490
+"Transformer S, seed 0, 8000 steps",256,24.4950,5.4812
+"Transformer S, seed 1, 8000 steps",1,1.6065,0.3505
+"Transformer S, seed 1, 8000 steps",2,3.2506,0.7725
+"Transformer S, seed 1, 8000 steps",3,4.8269,1.1637
+"Transformer S, seed 1, 8000 steps",4,6.2726,1.5243
+"Transformer S, seed 1, 8000 steps",5,7.5748,1.8387
+"Transformer S, seed 1, 8000 steps",6,8.7685,2.1135
+"Transformer S, seed 1, 8000 steps",7,9.8346,2.3618
+"Transformer S, seed 1, 8000 steps",8,10.7940,2.5880
+"Transformer S, seed 1, 8000 steps",9,11.5982,2.7743
+"Transformer S, seed 1, 8000 steps",10,12.3123,2.9373
+"Transformer S, seed 1, 8000 steps",11,12.9399,3.0772
+"Transformer S, seed 1, 8000 steps",12,13.4756,3.1990
+"Transformer S, seed 1, 8000 steps",13,13.9358,3.3003
+"Transformer S, seed 1, 8000 steps",14,14.3524,3.3937
+"Transformer S, seed 1, 8000 steps",15,14.7240,3.4767
+"Transformer S, seed 1, 8000 steps",16,15.0539,3.5492
+"Transformer S, seed 1, 8000 steps",17,15.3494,3.6132
+"Transformer S, seed 1, 8000 steps",18,15.5975,3.6662
+"Transformer S, seed 1, 8000 steps",19,15.8480,3.7170
+"Transformer S, seed 1, 8000 steps",20,16.0881,3.7663
+"Transformer S, seed 1, 8000 steps",21,16.2926,3.8097
+"Transformer S, seed 1, 8000 steps",22,16.4939,3.8508
+"Transformer S, seed 1, 8000 steps",23,16.6827,3.8892
+"Transformer S, seed 1, 8000 steps",24,16.8550,3.9248
+"Transformer S, seed 1, 8000 steps",25,17.0035,3.9568
+"Transformer S, seed 1, 8000 steps",26,17.1341,3.9843
+"Transformer S, seed 1, 8000 steps",27,17.2558,4.0093
+"Transformer S, seed 1, 8000 steps",28,17.3869,4.0353
+"Transformer S, seed 1, 8000 steps",29,17.4981,4.0583
+"Transformer S, seed 1, 8000 steps",30,17.6073,4.0802
+"Transformer S, seed 1, 8000 steps",31,17.7118,4.1008
+"Transformer S, seed 1, 8000 steps",32,17.8200,4.1225
+"Transformer S, seed 1, 8000 steps",35,18.0885,4.1755
+"Transformer S, seed 1, 8000 steps",38,18.3435,4.2273
+"Transformer S, seed 1, 8000 steps",41,18.5815,4.2755
+"Transformer S, seed 1, 8000 steps",45,18.8633,4.3300
+"Transformer S, seed 1, 8000 steps",49,19.1131,4.3788
+"Transformer S, seed 1, 8000 steps",54,19.3954,4.4300
+"Transformer S, seed 1, 8000 steps",59,19.6301,4.4735
+"Transformer S, seed 1, 8000 steps",64,19.8173,4.5102
+"Transformer S, seed 1, 8000 steps",70,20.0429,4.5522
+"Transformer S, seed 1, 8000 steps",76,20.2622,4.5908
+"Transformer S, seed 1, 8000 steps",83,20.4504,4.6250
+"Transformer S, seed 1, 8000 steps",91,20.6102,4.6558
+"Transformer S, seed 1, 8000 steps",99,20.7585,4.6845
+"Transformer S, seed 1, 8000 steps",108,21.1097,4.7373
+"Transformer S, seed 1, 8000 steps",117,21.3480,4.7777
+"Transformer S, seed 1, 8000 steps",128,21.5326,4.8132
+"Transformer S, seed 1, 8000 steps",140,21.7833,4.8568
+"Transformer S, seed 1, 8000 steps",152,21.9741,4.8950
+"Transformer S, seed 1, 8000 steps",166,22.1709,4.9313
+"Transformer S, seed 1, 8000 steps",181,22.3693,4.9703
+"Transformer S, seed 1, 8000 steps",197,22.5205,4.9995
+"Transformer S, seed 1, 8000 steps",215,22.7652,5.0408
+"Transformer S, seed 1, 8000 steps",235,22.9238,5.0718
+"Transformer S, seed 1, 8000 steps",256,23.0582,5.0972

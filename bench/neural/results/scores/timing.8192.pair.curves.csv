@@ -1,0 +1,385 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,1.0000,1.0000
+"uniform distribution",2,2.0000,2.0000
+"uniform distribution",3,3.0000,3.0000
+"uniform distribution",4,4.0000,4.0000
+"uniform distribution",5,5.0000,5.0000
+"uniform distribution",6,6.0000,6.0000
+"uniform distribution",7,7.0000,7.0000
+"uniform distribution",8,8.0000,8.0000
+"uniform distribution",9,9.0000,9.0000
+"uniform distribution",10,10.0000,10.0000
+"uniform distribution",11,11.0000,11.0000
+"uniform distribution",12,12.0000,12.0000
+"uniform distribution",13,13.0000,13.0000
+"uniform distribution",14,14.0000,14.0000
+"uniform distribution",15,15.0000,15.0000
+"uniform distribution",16,16.0000,16.0000
+"uniform distribution",17,17.0000,17.0000
+"uniform distribution",18,18.0000,18.0000
+"uniform distribution",19,19.0000,19.0000
+"uniform distribution",20,20.0000,20.0000
+"uniform distribution",21,21.0000,21.0000
+"uniform distribution",22,22.0000,22.0000
+"uniform distribution",23,23.0000,23.0000
+"uniform distribution",24,24.0000,24.0000
+"uniform distribution",25,25.0000,25.0000
+"uniform distribution",26,26.0000,26.0000
+"uniform distribution",27,27.0000,27.0000
+"uniform distribution",28,28.0000,28.0000
+"uniform distribution",29,29.0000,29.0000
+"uniform distribution",30,30.0000,30.0000
+"uniform distribution",31,31.0000,31.0000
+"uniform distribution",32,32.0000,32.0000
+"uniform distribution",35,35.0000,35.0000
+"uniform distribution",38,38.0000,38.0000
+"uniform distribution",41,41.0000,41.0000
+"uniform distribution",45,45.0000,45.0000
+"uniform distribution",49,49.0000,49.0000
+"uniform distribution",54,54.0000,54.0000
+"uniform distribution",59,59.0000,59.0000
+"uniform distribution",64,64.0000,64.0000
+"uniform distribution",70,70.0000,70.0000
+"uniform distribution",76,76.0000,76.0000
+"uniform distribution",83,83.0000,83.0000
+"uniform distribution",91,91.0000,91.0000
+"uniform distribution",99,99.0000,99.0000
+"uniform distribution",108,108.0000,108.0000
+"uniform distribution",117,117.0000,117.0000
+"uniform distribution",128,128.0000,128.0000
+"uniform distribution",140,140.0000,140.0000
+"uniform distribution",152,152.0000,152.0000
+"uniform distribution",166,166.0000,166.0000
+"uniform distribution",181,181.0000,181.0000
+"uniform distribution",197,197.0000,197.0000
+"uniform distribution",215,215.0000,215.0000
+"uniform distribution",235,235.0000,235.0000
+"uniform distribution",256,256.0000,256.0000
+"uniform distribution",279,279.0000,279.0000
+"uniform distribution",304,304.0000,304.0000
+"uniform distribution",332,332.0000,332.0000
+"uniform distribution",362,362.0000,362.0000
+"uniform distribution",395,395.0000,395.0000
+"uniform distribution",431,431.0000,431.0000
+"uniform distribution",470,470.0000,470.0000
+"uniform distribution",512,512.0000,512.0000
+"uniform distribution",558,558.0000,558.0000
+"uniform distribution",609,609.0000,609.0000
+"uniform distribution",664,664.0000,664.0000
+"uniform distribution",724,724.0000,724.0000
+"uniform distribution",790,790.0000,790.0000
+"uniform distribution",861,861.0000,861.0000
+"uniform distribution",939,939.0000,939.0000
+"uniform distribution",1024,1024.0000,1024.0000
+"uniform distribution",1117,1117.0000,1117.0000
+"uniform distribution",1218,1218.0000,1218.0000
+"uniform distribution",1328,1328.0000,1328.0000
+"uniform distribution",1448,1448.0000,1448.0000
+"uniform distribution",1579,1579.0000,1579.0000
+"uniform distribution",1722,1722.0000,1722.0000
+"uniform distribution",1878,1878.0000,1878.0000
+"uniform distribution",2048,2048.0000,2048.0000
+"uniform distribution",2233,2233.0000,2233.0000
+"uniform distribution",2435,2435.0000,2435.0000
+"uniform distribution",2656,2656.0000,2656.0000
+"uniform distribution",2896,2896.0000,2896.0000
+"uniform distribution",3158,3158.0000,3158.0000
+"uniform distribution",3444,3444.0000,3444.0000
+"uniform distribution",3756,3756.0000,3756.0000
+"uniform distribution",4096,4096.0000,4096.0000
+"uniform distribution",4467,4467.0000,4467.0000
+"uniform distribution",4871,4871.0000,4871.0000
+"uniform distribution",5312,5312.0000,5312.0000
+"uniform distribution",5793,5793.0000,5793.0000
+"uniform distribution",6317,6317.0000,6317.0000
+"uniform distribution",6889,6889.0000,6889.0000
+"uniform distribution",7512,7512.0000,7512.0000
+"uniform distribution",8192,8192.0000,8192.0000
+"LZP",1,1.0000,1.0000
+"LZP",2,2.0000,1.4600
+"LZP",3,3.0807,1.9400
+"LZP",4,4.0703,2.3200
+"LZP",5,5.2790,2.6200
+"LZP",6,6.4444,2.9800
+"LZP",7,7.4835,3.3800
+"LZP",8,8.4348,3.6400
+"LZP",9,9.3484,3.9800
+"LZP",10,10.2230,4.3600
+"LZP",11,11.1047,4.7600
+"LZP",12,11.9126,5.1200
+"LZP",13,12.8642,5.5000
+"LZP",14,13.7419,5.8200
+"LZP",15,14.5192,6.1200
+"LZP",16,15.2914,6.3800
+"LZP",17,16.0417,6.6800
+"LZP",18,16.8145,7.0000
+"LZP",19,17.5467,7.1600
+"LZP",20,18.2364,7.4200
+"LZP",21,18.9891,7.7000
+"LZP",22,19.7346,7.9800
+"LZP",23,20.4938,8.2800
+"LZP",24,21.2437,8.5600
+"LZP",25,21.9328,8.7800
+"LZP",26,22.6407,9.0800
+"LZP",27,23.2941,9.2400
+"LZP",28,23.9423,9.4400
+"LZP",29,24.6057,9.6400
+"LZP",30,25.2555,9.8000
+"LZP",31,25.8134,9.9400
+"LZP",32,26.3963,10.1600
+"LZP",35,28.3109,10.9000
+"LZP",38,30.2761,11.5000
+"LZP",41,32.0676,12.0600
+"LZP",45,34.5249,13.0800
+"LZP",49,36.7615,13.8800
+"LZP",54,39.4096,14.7400
+"LZP",59,42.2201,15.7600
+"LZP",64,44.7252,16.6800
+"LZP",70,47.4882,17.4600
+"LZP",76,50.3670,18.4600
+"LZP",83,53.5317,19.5000
+"LZP",91,57.1176,20.6800
+"LZP",99,60.4202,21.7400
+"LZP",108,63.8080,22.8000
+"LZP",117,67.0602,24.0800
+"LZP",128,70.7550,25.4400
+"LZP",140,75.0358,26.9400
+"LZP",152,79.7190,28.2800
+"LZP",166,84.3321,29.6000
+"LZP",181,88.7075,30.7000
+"LZP",197,92.8494,31.8200
+"LZP",215,97.1534,32.7200
+"LZP",235,102.6654,34.3400
+"LZP",256,107.6921,35.7000
+"LZP",279,112.8660,36.8800
+"LZP",304,118.8439,38.5000
+"LZP",332,125.5564,40.4200
+"LZP",362,132.9358,42.4400
+"LZP",395,140.3550,44.5600
+"LZP",431,148.2010,46.6800
+"LZP",470,157.7189,49.5000
+"LZP",512,165.9826,51.8600
+"LZP",558,175.0637,54.2800
+"LZP",609,184.7452,57.0000
+"LZP",664,195.0696,60.1200
+"LZP",724,205.1701,63.0800
+"LZP",790,216.9497,66.2400
+"LZP",861,227.7432,69.3800
+"LZP",939,243.4461,74.4000
+"LZP",1024,261.0491,79.8400
+"LZP",1117,277.3423,84.5200
+"LZP",1218,295.3621,89.9000
+"LZP",1328,311.9121,94.4600
+"LZP",1448,326.2741,98.0200
+"LZP",1579,339.6395,101.2200
+"LZP",1722,352.5276,104.1200
+"LZP",1878,367.5197,107.7400
+"LZP",2048,382.1223,111.5000
+"LZP",2233,399.0224,115.9600
+"LZP",2435,417.0936,120.3600
+"LZP",2656,439.7778,126.2200
+"LZP",2896,460.1669,131.2800
+"LZP",3158,483.0413,137.2400
+"LZP",3444,505.9936,143.4600
+"LZP",3756,535.3553,150.9600
+"LZP",4096,562.5334,158.0000
+"LZP",4467,592.1529,165.5200
+"LZP",4871,626.3576,174.5400
+"LZP",5312,660.4659,184.2800
+"LZP",5793,689.6949,192.9200
+"LZP",6317,723.8305,202.2600
+"LZP",6889,762.4560,212.1800
+"LZP",7512,800.4271,222.5000
+"LZP",8192,843.3649,234.5800
+"Berlekamp-Massey",1,1.0000,0.4800
+"Berlekamp-Massey",2,2.0173,0.9400
+"Berlekamp-Massey",3,3.1129,1.4200
+"Berlekamp-Massey",4,4.0282,1.8400
+"Berlekamp-Massey",5,5.2931,2.1600
+"Berlekamp-Massey",6,6.4972,2.5800
+"Berlekamp-Massey",7,7.4352,3.0400
+"Berlekamp-Massey",8,8.3733,3.4000
+"Berlekamp-Massey",9,9.3646,3.7400
+"Berlekamp-Massey",10,10.2931,4.1800
+"Berlekamp-Massey",11,11.1984,4.4800
+"Berlekamp-Massey",12,12.0900,4.8800
+"Berlekamp-Massey",13,12.9942,5.2800
+"Berlekamp-Massey",14,13.8809,5.6600
+"Berlekamp-Massey",15,14.7487,6.0000
+"Berlekamp-Massey",16,15.5037,6.2400
+"Berlekamp-Massey",17,16.3161,6.5400
+"Berlekamp-Massey",18,17.1361,6.8600
+"Berlekamp-Massey",19,17.8912,7.0600
+"Berlekamp-Massey",20,18.6915,7.4400
+"Berlekamp-Massey",21,19.4629,7.6600
+"Berlekamp-Massey",22,20.1443,7.8400
+"Berlekamp-Massey",23,20.9022,8.1600
+"Berlekamp-Massey",24,21.6423,8.6200
+"Berlekamp-Massey",25,22.3373,8.8800
+"Berlekamp-Massey",26,23.0915,9.3000
+"Berlekamp-Massey",27,23.7580,9.6600
+"Berlekamp-Massey",28,24.5035,10.0200
+"Berlekamp-Massey",29,25.2446,10.2800
+"Berlekamp-Massey",30,25.9409,10.6400
+"Berlekamp-Massey",31,26.5813,10.8600
+"Berlekamp-Massey",32,27.2187,11.0800
+"Berlekamp-Massey",35,29.1324,11.8200
+"Berlekamp-Massey",38,31.1279,12.6800
+"Berlekamp-Massey",41,33.0343,13.3000
+"Berlekamp-Massey",45,35.6914,14.5000
+"Berlekamp-Massey",49,38.0844,15.6800
+"Berlekamp-Massey",54,41.1216,17.0800
+"Berlekamp-Massey",59,44.1750,18.2200
+"Berlekamp-Massey",64,47.0077,19.3800
+"Berlekamp-Massey",70,50.5291,21.1400
+"Berlekamp-Massey",76,54.0288,22.6200
+"Berlekamp-Massey",83,57.9170,24.2800
+"Berlekamp-Massey",91,62.6989,26.3600
+"Berlekamp-Massey",99,67.0777,28.5200
+"Berlekamp-Massey",108,71.6017,30.5400
+"Berlekamp-Massey",117,75.9555,32.3000
+"Berlekamp-Massey",128,81.1245,34.2600
+"Berlekamp-Massey",140,86.6715,36.5800
+"Berlekamp-Massey",152,92.6452,39.4000
+"Berlekamp-Massey",166,98.9365,42.8000
+"Berlekamp-Massey",181,105.7419,46.0800
+"Berlekamp-Massey",197,113.1130,49.6800
+"Berlekamp-Massey",215,122.1352,55.1200
+"Berlekamp-Massey",235,131.6742,59.9000
+"Berlekamp-Massey",256,141.6444,64.6000
+"Berlekamp-Massey",279,152.7132,69.7200
+"Berlekamp-Massey",304,164.1600,74.9400
+"Berlekamp-Massey",332,176.4663,80.9200
+"Berlekamp-Massey",362,189.9879,87.2000
+"Berlekamp-Massey",395,205.2112,94.4000
+"Berlekamp-Massey",431,221.1659,102.2800
+"Berlekamp-Massey",470,238.2838,110.4400
+"Berlekamp-Massey",512,256.7733,119.3800
+"Berlekamp-Massey",558,275.7243,128.2000
+"Berlekamp-Massey",609,296.6054,138.2400
+"Berlekamp-Massey",664,319.9899,151.1000
+"Berlekamp-Massey",724,345.1543,163.1000
+"Berlekamp-Massey",790,373.5161,178.4000
+"Berlekamp-Massey",861,404.6512,194.3200
+"Berlekamp-Massey",939,437.0825,209.7000
+"Berlekamp-Massey",1024,470.3886,226.5400
+"Berlekamp-Massey",1117,506.5339,245.1000
+"Berlekamp-Massey",1218,547.1057,265.3200
+"Berlekamp-Massey",1328,591.2516,287.9200
+"Berlekamp-Massey",1448,641.8664,315.1800
+"Berlekamp-Massey",1579,693.9436,343.9200
+"Berlekamp-Massey",1722,748.8666,373.8400
+"Berlekamp-Massey",1878,813.8299,408.6200
+"Berlekamp-Massey",2048,884.8234,448.1000
+"Berlekamp-Massey",2233,963.2522,488.5800
+"Berlekamp-Massey",2435,1049.9367,534.9400
+"Berlekamp-Massey",2656,1141.7716,585.0200
+"Berlekamp-Massey",2896,1238.3450,632.7200
+"Berlekamp-Massey",3158,1344.1140,684.6200
+"Berlekamp-Massey",3444,1460.7508,741.2000
+"Berlekamp-Massey",3756,1590.1134,804.6800
+"Berlekamp-Massey",4096,1727.8979,878.5400
+"Berlekamp-Massey",4467,1876.9154,955.4200
+"Berlekamp-Massey",4871,2029.5858,1030.4000
+"Berlekamp-Massey",5312,2194.3133,1110.7000
+"Berlekamp-Massey",5793,2379.1907,1200.9200
+"Berlekamp-Massey",6317,2582.6428,1300.6800
+"Berlekamp-Massey",6889,2813.3974,1414.6400
+"Berlekamp-Massey",7512,3065.0577,1547.3000
+"Berlekamp-Massey",8192,3339.7485,1696.6400
+"Bayes mixture of the above",1,1.0000,0.4800
+"Bayes mixture of the above",2,1.9581,0.8600
+"Bayes mixture of the above",3,3.0392,1.2800
+"Bayes mixture of the above",4,3.9854,1.6400
+"Bayes mixture of the above",5,5.2121,2.1000
+"Bayes mixture of the above",6,6.3894,2.6000
+"Bayes mixture of the above",7,7.3746,3.0200
+"Bayes mixture of the above",8,8.3286,3.4400
+"Bayes mixture of the above",9,9.2810,3.9000
+"Bayes mixture of the above",10,10.1739,4.3000
+"Bayes mixture of the above",11,11.0727,4.7400
+"Bayes mixture of the above",12,11.9079,5.0000
+"Bayes mixture of the above",13,12.8228,5.4000
+"Bayes mixture of the above",14,13.6876,5.7800
+"Bayes mixture of the above",15,14.4983,6.1600
+"Bayes mixture of the above",16,15.2498,6.5200
+"Bayes mixture of the above",17,16.0118,6.8200
+"Bayes mixture of the above",18,16.7727,7.0800
+"Bayes mixture of the above",19,17.4835,7.3000
+"Bayes mixture of the above",20,18.2117,7.5200
+"Bayes mixture of the above",21,18.9341,7.8000
+"Bayes mixture of the above",22,19.6129,8.1000
+"Bayes mixture of the above",23,20.3248,8.4000
+"Bayes mixture of the above",24,21.0211,8.6800
+"Bayes mixture of the above",25,21.6497,8.8800
+"Bayes mixture of the above",26,22.3022,9.0800
+"Bayes mixture of the above",27,22.8693,9.3200
+"Bayes mixture of the above",28,23.4989,9.4800
+"Bayes mixture of the above",29,24.1581,9.7600
+"Bayes mixture of the above",30,24.7741,10.0000
+"Bayes mixture of the above",31,25.2919,10.1600
+"Bayes mixture of the above",32,25.8363,10.3400
+"Bayes mixture of the above",35,27.6295,10.9800
+"Bayes mixture of the above",38,29.4097,11.5400
+"Bayes mixture of the above",41,31.0509,12.0200
+"Bayes mixture of the above",45,33.2354,12.6800
+"Bayes mixture of the above",49,35.0709,13.2000
+"Bayes mixture of the above",54,37.3377,13.9600
+"Bayes mixture of the above",59,39.7780,14.7400
+"Bayes mixture of the above",64,41.8694,15.4200
+"Bayes mixture of the above",70,44.1706,16.0000
+"Bayes mixture of the above",76,46.5902,16.7200
+"Bayes mixture of the above",83,49.1754,17.3800
+"Bayes mixture of the above",91,52.2380,18.2800
+"Bayes mixture of the above",99,54.9484,18.9400
+"Bayes mixture of the above",108,57.7374,19.6200
+"Bayes mixture of the above",117,60.3657,20.3200
+"Bayes mixture of the above",128,63.4910,21.1400
+"Bayes mixture of the above",140,66.7539,22.0200
+"Bayes mixture of the above",152,70.7732,23.0800
+"Bayes mixture of the above",166,74.7778,24.0800
+"Bayes mixture of the above",181,78.6491,25.0600
+"Bayes mixture of the above",197,82.1398,25.7600
+"Bayes mixture of the above",215,85.7307,26.3600
+"Bayes mixture of the above",235,90.4613,27.5800
+"Bayes mixture of the above",256,94.6031,28.5800
+"Bayes mixture of the above",279,98.7956,29.4000
+"Bayes mixture of the above",304,103.7072,30.4800
+"Bayes mixture of the above",332,109.2239,31.9200
+"Bayes mixture of the above",362,115.3361,33.2800
+"Bayes mixture of the above",395,121.3686,34.8400
+"Bayes mixture of the above",431,127.7261,36.4200
+"Bayes mixture of the above",470,135.6370,38.3800
+"Bayes mixture of the above",512,142.2137,39.9800
+"Bayes mixture of the above",558,149.4707,41.5200
+"Bayes mixture of the above",609,157.1254,43.2200
+"Bayes mixture of the above",664,165.2560,45.4400
+"Bayes mixture of the above",724,172.9587,47.5000
+"Bayes mixture of the above",790,182.0693,49.4200
+"Bayes mixture of the above",861,189.9936,51.1200
+"Bayes mixture of the above",939,202.5414,54.3800
+"Bayes mixture of the above",1024,216.7152,58.1200
+"Bayes mixture of the above",1117,229.2430,60.8600
+"Bayes mixture of the above",1218,243.1826,64.1200
+"Bayes mixture of the above",1328,255.2500,66.4000
+"Bayes mixture of the above",1448,265.2267,68.1000
+"Bayes mixture of the above",1579,275.7473,69.9200
+"Bayes mixture of the above",1722,285.5301,71.4600
+"Bayes mixture of the above",1878,297.1584,73.4600
+"Bayes mixture of the above",2048,308.1749,75.2000
+"Bayes mixture of the above",2233,321.1544,77.6600
+"Bayes mixture of the above",2435,334.9399,80.0600
+"Bayes mixture of the above",2656,352.9570,83.5600
+"Bayes mixture of the above",2896,368.2761,86.0200
+"Bayes mixture of the above",3158,385.5792,89.4400
+"Bayes mixture of the above",3444,402.5327,92.8400
+"Bayes mixture of the above",3756,425.5547,97.5400
+"Bayes mixture of the above",4096,445.9295,101.4200
+"Bayes mixture of the above",4467,468.1351,105.3800
+"Bayes mixture of the above",4871,494.2650,110.4000
+"Bayes mixture of the above",5312,519.5917,115.3600
+"Bayes mixture of the above",5793,539.2835,118.4200
+"Bayes mixture of the above",6317,562.9396,122.3800
+"Bayes mixture of the above",6889,590.0675,126.4600
+"Bayes mixture of the above",7512,615.4706,130.1400
+"Bayes mixture of the above",8192,644.6159,135.1800

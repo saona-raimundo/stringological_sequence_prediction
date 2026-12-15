@@ -1,0 +1,78 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",automatic,256,1004,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",lfsr,256,999,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",morphic,256,978,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",periodic,256,1047,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",sturmian,256,990,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"uniform distribution",zipline,256,982,256.0000,0.0000,,256.0000,0.0000,0.000000,
+"Transformer S, seed 0, 8000 steps",all,256,6000,113.8961,1.1562,,39.2743,0.4843,0.846585,2.826
+"Transformer S, seed 0, 8000 steps",automatic,256,1004,141.8173,2.5777,,47.1922,0.9513,0.815655,2.826
+"Transformer S, seed 0, 8000 steps",lfsr,256,999,166.5108,4.0785,,69.3894,1.8571,0.728948,2.826
+"Transformer S, seed 0, 8000 steps",morphic,256,978,73.4679,2.1311,,23.4346,0.7169,0.908459,2.826
+"Transformer S, seed 0, 8000 steps",periodic,256,1047,75.4214,1.1314,,23.2779,0.4110,0.909071,2.826
+"Transformer S, seed 0, 8000 steps",sturmian,256,990,47.3825,0.3859,,12.8717,0.1762,0.949720,2.826
+"Transformer S, seed 0, 8000 steps",zipline,256,982,180.1639,1.9226,,59.9908,0.9069,0.765661,2.826
+"Transformer S, seed 1, 8000 steps",all,256,6000,107.3789,1.1266,,38.2743,0.4802,0.850491,3.796
+"Transformer S, seed 1, 8000 steps",automatic,256,1004,138.2432,2.5301,,45.7629,0.9289,0.821238,3.796
+"Transformer S, seed 1, 8000 steps",lfsr,256,999,154.3087,3.9339,,68.5465,1.8574,0.732240,3.796
+"Transformer S, seed 1, 8000 steps",morphic,256,978,71.4684,2.0820,,22.4233,0.6846,0.912409,3.796
+"Transformer S, seed 1, 8000 steps",periodic,256,1047,60.2888,0.9270,,21.7498,0.3772,0.915040,3.796
+"Transformer S, seed 1, 8000 steps",sturmian,256,990,45.4795,0.3764,,12.5838,0.1721,0.950844,3.796
+"Transformer S, seed 1, 8000 steps",zipline,256,982,176.4557,1.8692,,59.1263,0.8962,0.769038,3.796
+"Transformer S, seed 2, 8000 steps",all,256,6000,112.2946,1.1514,,39.0905,0.4847,0.847303,3.711
+"Transformer S, seed 2, 8000 steps",automatic,256,1004,142.3248,2.5981,,46.8376,0.9398,0.817040,3.711
+"Transformer S, seed 2, 8000 steps",lfsr,256,999,163.0741,4.0569,,69.2593,1.8757,0.729456,3.711
+"Transformer S, seed 2, 8000 steps",morphic,256,978,73.5399,2.1299,,23.1697,0.7027,0.909493,3.711
+"Transformer S, seed 2, 8000 steps",periodic,256,1047,71.3716,1.0893,,22.8921,0.3998,0.910578,3.711
+"Transformer S, seed 2, 8000 steps",sturmian,256,990,46.7857,0.3829,,12.9889,0.1854,0.949262,3.711
+"Transformer S, seed 2, 8000 steps",zipline,256,982,178.2045,1.9114,,59.9196,0.9032,0.765939,3.711
+"Transformer S, seed 3, 8000 steps",all,256,6000,108.3953,1.1348,,38.6817,0.4832,0.848900,3.561
+"Transformer S, seed 3, 8000 steps",automatic,256,1004,138.9843,2.5445,,46.4422,0.9335,0.818585,3.561
+"Transformer S, seed 3, 8000 steps",lfsr,256,999,157.1360,4.0120,,68.9760,1.8766,0.730563,3.561
+"Transformer S, seed 3, 8000 steps",morphic,256,978,71.6357,2.0751,,23.0317,0.7008,0.910032,3.561
+"Transformer S, seed 3, 8000 steps",periodic,256,1047,63.1921,0.9962,,22.3286,0.3917,0.912779,3.561
+"Transformer S, seed 3, 8000 steps",sturmian,256,990,46.1635,0.3869,,12.8172,0.1825,0.949933,3.561
+"Transformer S, seed 3, 8000 steps",zipline,256,982,175.0803,1.8960,,59.0255,0.9007,0.769432,3.561
+"Transformer S, twice as long, after 8000 steps",all,256,6000,115.7094,1.1483,,40.2205,0.4849,0.842889,3.340
+"Transformer S, twice as long, after 8000 steps",automatic,256,1004,143.9483,2.6081,,48.3586,0.9698,0.811099,3.340
+"Transformer S, twice as long, after 8000 steps",lfsr,256,999,166.0941,4.0033,,69.8148,1.8480,0.727286,3.340
+"Transformer S, twice as long, after 8000 steps",morphic,256,978,75.5613,2.1872,,24.1022,0.7370,0.905851,3.340
+"Transformer S, twice as long, after 8000 steps",periodic,256,1047,78.6548,1.1894,,24.8682,0.4388,0.902859,3.340
+"Transformer S, twice as long, after 8000 steps",sturmian,256,990,49.8558,0.4186,,13.6848,0.1932,0.946544,3.340
+"Transformer S, twice as long, after 8000 steps",zipline,256,982,181.4626,1.8921,,60.9664,0.9012,0.761850,3.340
+"Transformer S, twice as long, 16000 steps",all,256,6000,106.2927,1.1328,,37.9540,0.4811,0.851742,3.184
+"Transformer S, twice as long, 16000 steps",automatic,256,1004,136.9101,2.5213,,45.6056,0.9316,0.821853,3.184
+"Transformer S, twice as long, 16000 steps",lfsr,256,999,153.9959,3.9677,,68.2312,1.8533,0.733472,3.184
+"Transformer S, twice as long, 16000 steps",morphic,256,978,70.1594,2.0435,,21.9796,0.6753,0.914142,3.184
+"Transformer S, twice as long, 16000 steps",periodic,256,1047,57.8947,0.8852,,20.8930,0.3564,0.918387,3.184
+"Transformer S, twice as long, 16000 steps",sturmian,256,990,43.6344,0.3377,,12.0162,0.1598,0.953062,3.184
+"Transformer S, twice as long, 16000 steps",zipline,256,982,177.2165,1.8680,,59.5784,0.8994,0.767272,3.184
+"Transformer S trained on Markov sources, seed 0",all,256,6000,154.6315,1.1193,,58.2613,0.5566,0.772417,3.118
+"Transformer S trained on Markov sources, seed 0",automatic,256,1004,162.3648,2.7087,,59.4143,1.1468,0.767913,3.118
+"Transformer S trained on Markov sources, seed 0",lfsr,256,999,196.6291,3.0566,,92.2472,1.7642,0.639659,3.118
+"Transformer S trained on Markov sources, seed 0",morphic,256,978,98.2739,2.7356,,33.6247,1.0480,0.868653,3.118
+"Transformer S trained on Markov sources, seed 0",periodic,256,1047,196.3806,2.1335,,77.5645,1.0577,0.697014,3.118
+"Transformer S trained on Markov sources, seed 0",sturmian,256,990,85.3935,0.8706,,21.7818,0.3423,0.914915,3.118
+"Transformer S trained on Markov sources, seed 0",zipline,256,982,185.4175,1.7885,,63.2403,0.9419,0.752967,3.118
+"Transformer S trained on Markov sources, seed 1",all,256,6000,154.1743,1.1170,,58.0607,0.5542,0.773201,3.750
+"Transformer S trained on Markov sources, seed 1",automatic,256,1004,162.0441,2.7017,,59.1444,1.1418,0.768967,3.750
+"Transformer S trained on Markov sources, seed 1",lfsr,256,999,195.9337,3.0696,,92.0741,1.7725,0.640336,3.750
+"Transformer S trained on Markov sources, seed 1",morphic,256,978,97.8940,2.7251,,33.7546,1.0408,0.868146,3.750
+"Transformer S trained on Markov sources, seed 1",periodic,256,1047,195.3792,2.1235,,76.8109,1.0405,0.699957,3.750
+"Transformer S trained on Markov sources, seed 1",sturmian,256,990,85.3764,0.8643,,21.8232,0.3465,0.914753,3.750
+"Transformer S trained on Markov sources, seed 1",zipline,256,982,185.1228,1.7921,,63.0988,0.9357,0.753520,3.750
+"Transformer S trained on outputs of programs, seed 0",all,256,6000,175.5717,1.4315,,60.1587,0.5690,0.765005,3.001
+"Transformer S trained on outputs of programs, seed 0",automatic,256,1004,195.8760,3.3872,,64.6066,1.2222,0.747631,3.001
+"Transformer S trained on outputs of programs, seed 0",lfsr,256,999,227.3393,4.2294,,90.1351,1.7353,0.647910,3.001
+"Transformer S trained on outputs of programs, seed 0",morphic,256,978,112.3651,3.3179,,35.6575,1.1143,0.860713,3.001
+"Transformer S trained on outputs of programs, seed 0",periodic,256,1047,212.8932,2.9015,,79.2139,1.1516,0.690571,3.001
+"Transformer S trained on outputs of programs, seed 0",sturmian,256,990,83.5408,0.9733,,21.3970,0.3281,0.916418,3.001
+"Transformer S trained on outputs of programs, seed 0",zipline,256,982,218.0863,2.2986,,68.2780,1.0018,0.733289,3.001
+"Transformer S trained on outputs of programs, seed 1",all,256,6000,193.1966,1.5470,,65.1860,0.5986,0.745367,3.796
+"Transformer S trained on outputs of programs, seed 1",automatic,256,1004,207.4065,3.5854,,70.3695,1.3495,0.725119,3.796
+"Transformer S trained on outputs of programs, seed 1",lfsr,256,999,247.3677,4.3539,,91.6887,1.6639,0.641841,3.796
+"Transformer S trained on outputs of programs, seed 1",morphic,256,978,126.9369,3.7014,,41.4836,1.3246,0.837955,3.796
+"Transformer S trained on outputs of programs, seed 1",periodic,256,1047,241.7876,3.3699,,88.8844,1.3006,0.652795,3.796
+"Transformer S trained on outputs of programs, seed 1",sturmian,256,990,94.5732,0.9320,,24.5152,0.3896,0.904238,3.796
+"Transformer S trained on outputs of programs, seed 1",zipline,256,982,237.1688,2.5964,,72.2658,1.0551,0.717712,3.796

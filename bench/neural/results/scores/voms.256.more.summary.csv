@@ -1,0 +1,21 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,120.4132,1.0204,,256.0000,0.0000,0.000000,
+"uniform distribution",voms,256,6000,120.4132,1.0204,,256.0000,0.0000,0.000000,
+"the source itself",all,256,6000,0.0000,0.0000,,43.5420,0.4503,0.829914,
+"the source itself",voms,256,6000,0.0000,0.0000,,43.5420,0.4503,0.829914,
+"Transformer S, seed 0, 8000 steps",all,256,6000,9.6791,0.1289,,47.0763,0.4756,0.816108,2.982
+"Transformer S, seed 0, 8000 steps",voms,256,6000,9.6791,0.1289,,47.0763,0.4756,0.816108,2.982
+"Transformer S, seed 1, 8000 steps",all,256,6000,9.6980,0.1288,,47.0868,0.4754,0.816067,3.991
+"Transformer S, seed 1, 8000 steps",voms,256,6000,9.6980,0.1288,,47.0868,0.4754,0.816067,3.991
+"Transformer S trained on the classes, seed 0",all,256,6000,31.7524,0.2350,,53.7185,0.5285,0.790162,2.637
+"Transformer S trained on the classes, seed 0",voms,256,6000,31.7524,0.2350,,53.7185,0.5285,0.790162,2.637
+"Transformer S trained on the classes, seed 1",all,256,6000,30.2386,0.2174,,53.6215,0.5298,0.790541,3.353
+"Transformer S trained on the classes, seed 1",voms,256,6000,30.2386,0.2174,,53.6215,0.5298,0.790541,3.353
+"Transformer S trained on the classes, seed 2",all,256,6000,34.4765,0.2645,,54.5472,0.5363,0.786925,3.210
+"Transformer S trained on the classes, seed 2",voms,256,6000,34.4765,0.2645,,54.5472,0.5363,0.786925,3.210
+"Transformer S trained on the classes, seed 3",all,256,6000,33.0669,0.2396,,54.8728,0.5376,0.785653,3.418
+"Transformer S trained on the classes, seed 3",voms,256,6000,33.0669,0.2396,,54.8728,0.5376,0.785653,3.418
+"Transformer S trained on outputs of programs, seed 0",all,256,6000,50.2017,0.4004,,54.9975,0.5287,0.785166,3.040
+"Transformer S trained on outputs of programs, seed 0",voms,256,6000,50.2017,0.4004,,54.9975,0.5287,0.785166,3.040
+"Transformer S trained on outputs of programs, seed 1",all,256,6000,56.1639,0.4599,,58.3383,0.5543,0.772116,3.926
+"Transformer S trained on outputs of programs, seed 1",voms,256,6000,56.1639,0.4599,,58.3383,0.5543,0.772116,3.926

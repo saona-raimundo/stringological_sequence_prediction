@@ -1,0 +1,169 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,0.4425,1.0000
+"uniform distribution",2,0.8833,2.0000
+"uniform distribution",3,1.3376,3.0000
+"uniform distribution",4,1.7997,4.0000
+"uniform distribution",5,2.2637,5.0000
+"uniform distribution",6,2.7233,6.0000
+"uniform distribution",7,3.1890,7.0000
+"uniform distribution",8,3.6541,8.0000
+"uniform distribution",9,4.1185,9.0000
+"uniform distribution",10,4.5836,10.0000
+"uniform distribution",11,5.0510,11.0000
+"uniform distribution",12,5.5163,12.0000
+"uniform distribution",13,5.9839,13.0000
+"uniform distribution",14,6.4513,14.0000
+"uniform distribution",15,6.9214,15.0000
+"uniform distribution",16,7.3883,16.0000
+"uniform distribution",17,7.8621,17.0000
+"uniform distribution",18,8.3311,18.0000
+"uniform distribution",19,8.8019,19.0000
+"uniform distribution",20,9.2706,20.0000
+"uniform distribution",21,9.7403,21.0000
+"uniform distribution",22,10.2063,22.0000
+"uniform distribution",23,10.6761,23.0000
+"uniform distribution",24,11.1427,24.0000
+"uniform distribution",25,11.6131,25.0000
+"uniform distribution",26,12.0812,26.0000
+"uniform distribution",27,12.5477,27.0000
+"uniform distribution",28,13.0186,28.0000
+"uniform distribution",29,13.4872,29.0000
+"uniform distribution",30,13.9544,30.0000
+"uniform distribution",31,14.4235,31.0000
+"uniform distribution",32,14.8887,32.0000
+"uniform distribution",35,16.2997,35.0000
+"uniform distribution",38,17.7098,38.0000
+"uniform distribution",41,19.1161,41.0000
+"uniform distribution",45,20.9952,45.0000
+"uniform distribution",49,22.8729,49.0000
+"uniform distribution",54,25.2156,54.0000
+"uniform distribution",59,27.5518,59.0000
+"uniform distribution",64,29.8983,64.0000
+"uniform distribution",70,32.7085,70.0000
+"uniform distribution",76,35.5259,76.0000
+"uniform distribution",83,38.8100,83.0000
+"uniform distribution",91,42.5583,91.0000
+"uniform distribution",99,46.2980,99.0000
+"uniform distribution",108,50.5066,108.0000
+"uniform distribution",117,54.7178,117.0000
+"uniform distribution",128,59.8620,128.0000
+"uniform distribution",140,65.4897,140.0000
+"uniform distribution",152,71.1190,152.0000
+"uniform distribution",166,77.6869,166.0000
+"uniform distribution",181,84.7109,181.0000
+"uniform distribution",197,92.2024,197.0000
+"uniform distribution",215,100.6433,215.0000
+"uniform distribution",235,110.0175,235.0000
+"uniform distribution",256,119.8519,256.0000
+"the source itself",1,0.0000,0.1845
+"the source itself",2,0.0000,0.3632
+"the source itself",3,0.0000,0.5382
+"the source itself",4,0.0000,0.7090
+"the source itself",5,0.0000,0.8755
+"the source itself",6,0.0000,1.0568
+"the source itself",7,0.0000,1.2255
+"the source itself",8,0.0000,1.3958
+"the source itself",9,0.0000,1.5612
+"the source itself",10,0.0000,1.7435
+"the source itself",11,0.0000,1.9092
+"the source itself",12,0.0000,2.0870
+"the source itself",13,0.0000,2.2635
+"the source itself",14,0.0000,2.4325
+"the source itself",15,0.0000,2.5973
+"the source itself",16,0.0000,2.7618
+"the source itself",17,0.0000,2.9345
+"the source itself",18,0.0000,3.1063
+"the source itself",19,0.0000,3.2785
+"the source itself",20,0.0000,3.4535
+"the source itself",21,0.0000,3.6260
+"the source itself",22,0.0000,3.8015
+"the source itself",23,0.0000,3.9733
+"the source itself",24,0.0000,4.1410
+"the source itself",25,0.0000,4.3113
+"the source itself",26,0.0000,4.4845
+"the source itself",27,0.0000,4.6495
+"the source itself",28,0.0000,4.8150
+"the source itself",29,0.0000,4.9843
+"the source itself",30,0.0000,5.1507
+"the source itself",31,0.0000,5.3208
+"the source itself",32,0.0000,5.4940
+"the source itself",35,0.0000,6.0042
+"the source itself",38,0.0000,6.5193
+"the source itself",41,0.0000,7.0307
+"the source itself",45,0.0000,7.7188
+"the source itself",49,0.0000,8.4007
+"the source itself",54,0.0000,9.2612
+"the source itself",59,0.0000,10.1348
+"the source itself",64,0.0000,10.9808
+"the source itself",70,0.0000,12.0108
+"the source itself",76,0.0000,13.0165
+"the source itself",83,0.0000,14.2045
+"the source itself",91,0.0000,15.5545
+"the source itself",99,0.0000,16.9462
+"the source itself",108,0.0000,18.4945
+"the source itself",117,0.0000,20.0462
+"the source itself",128,0.0000,21.9112
+"the source itself",140,0.0000,23.9597
+"the source itself",152,0.0000,26.0093
+"the source itself",166,0.0000,28.3912
+"the source itself",181,0.0000,30.9617
+"the source itself",197,0.0000,33.6878
+"the source itself",215,0.0000,36.7700
+"the source itself",235,0.0000,40.1507
+"the source itself",256,0.0000,43.7440
+"CTW, depth 24 (DeepMind)",1,0.4425,0.5050
+"CTW, depth 24 (DeepMind)",2,0.7641,0.8227
+"CTW, depth 24 (DeepMind)",3,1.0230,1.1050
+"CTW, depth 24 (DeepMind)",4,1.2505,1.3683
+"CTW, depth 24 (DeepMind)",5,1.4438,1.6053
+"CTW, depth 24 (DeepMind)",6,1.6155,1.8468
+"CTW, depth 24 (DeepMind)",7,1.7716,2.0720
+"CTW, depth 24 (DeepMind)",8,1.9182,2.3020
+"CTW, depth 24 (DeepMind)",9,2.0529,2.5285
+"CTW, depth 24 (DeepMind)",10,2.1786,2.7530
+"CTW, depth 24 (DeepMind)",11,2.2992,2.9650
+"CTW, depth 24 (DeepMind)",12,2.4140,3.1870
+"CTW, depth 24 (DeepMind)",13,2.5249,3.4040
+"CTW, depth 24 (DeepMind)",14,2.6296,3.6120
+"CTW, depth 24 (DeepMind)",15,2.7315,3.8112
+"CTW, depth 24 (DeepMind)",16,2.8251,4.0087
+"CTW, depth 24 (DeepMind)",17,2.9152,4.2098
+"CTW, depth 24 (DeepMind)",18,2.9996,4.4097
+"CTW, depth 24 (DeepMind)",19,3.0886,4.6177
+"CTW, depth 24 (DeepMind)",20,3.1707,4.8177
+"CTW, depth 24 (DeepMind)",21,3.2507,5.0195
+"CTW, depth 24 (DeepMind)",22,3.3313,5.2175
+"CTW, depth 24 (DeepMind)",23,3.4081,5.4223
+"CTW, depth 24 (DeepMind)",24,3.4840,5.6180
+"CTW, depth 24 (DeepMind)",25,3.5585,5.8180
+"CTW, depth 24 (DeepMind)",26,3.6301,6.0215
+"CTW, depth 24 (DeepMind)",27,3.6985,6.2163
+"CTW, depth 24 (DeepMind)",28,3.7657,6.3992
+"CTW, depth 24 (DeepMind)",29,3.8284,6.5877
+"CTW, depth 24 (DeepMind)",30,3.8903,6.7763
+"CTW, depth 24 (DeepMind)",31,3.9507,6.9652
+"CTW, depth 24 (DeepMind)",32,4.0130,7.1613
+"CTW, depth 24 (DeepMind)",35,4.1852,7.7330
+"CTW, depth 24 (DeepMind)",38,4.3518,8.3065
+"CTW, depth 24 (DeepMind)",41,4.5058,8.8742
+"CTW, depth 24 (DeepMind)",45,4.7021,9.6393
+"CTW, depth 24 (DeepMind)",49,4.8796,10.3832
+"CTW, depth 24 (DeepMind)",54,5.0855,11.3105
+"CTW, depth 24 (DeepMind)",59,5.2813,12.2530
+"CTW, depth 24 (DeepMind)",64,5.4669,13.1597
+"CTW, depth 24 (DeepMind)",70,5.6779,14.2555
+"CTW, depth 24 (DeepMind)",76,5.8666,15.3332
+"CTW, depth 24 (DeepMind)",83,6.0765,16.6038
+"CTW, depth 24 (DeepMind)",91,6.2956,18.0358
+"CTW, depth 24 (DeepMind)",99,6.5079,19.5073
+"CTW, depth 24 (DeepMind)",108,6.7265,21.1312
+"CTW, depth 24 (DeepMind)",117,6.9240,22.7435
+"CTW, depth 24 (DeepMind)",128,7.1497,24.6900
+"CTW, depth 24 (DeepMind)",140,7.3842,26.8225
+"CTW, depth 24 (DeepMind)",152,7.5980,28.9422
+"CTW, depth 24 (DeepMind)",166,7.8377,31.3928
+"CTW, depth 24 (DeepMind)",181,8.0713,34.0353
+"CTW, depth 24 (DeepMind)",197,8.3065,36.8265
+"CTW, depth 24 (DeepMind)",215,8.5446,39.9803
+"CTW, depth 24 (DeepMind)",235,8.7821,43.4538
+"CTW, depth 24 (DeepMind)",256,9.0165,47.1222

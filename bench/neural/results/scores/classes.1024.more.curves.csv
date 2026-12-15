@@ -1,0 +1,433 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,1.0000,1.0000
+"uniform distribution",2,2.0000,2.0000
+"uniform distribution",3,3.0000,3.0000
+"uniform distribution",4,4.0000,4.0000
+"uniform distribution",5,5.0000,5.0000
+"uniform distribution",6,6.0000,6.0000
+"uniform distribution",7,7.0000,7.0000
+"uniform distribution",8,8.0000,8.0000
+"uniform distribution",9,9.0000,9.0000
+"uniform distribution",10,10.0000,10.0000
+"uniform distribution",11,11.0000,11.0000
+"uniform distribution",12,12.0000,12.0000
+"uniform distribution",13,13.0000,13.0000
+"uniform distribution",14,14.0000,14.0000
+"uniform distribution",15,15.0000,15.0000
+"uniform distribution",16,16.0000,16.0000
+"uniform distribution",17,17.0000,17.0000
+"uniform distribution",18,18.0000,18.0000
+"uniform distribution",19,19.0000,19.0000
+"uniform distribution",20,20.0000,20.0000
+"uniform distribution",21,21.0000,21.0000
+"uniform distribution",22,22.0000,22.0000
+"uniform distribution",23,23.0000,23.0000
+"uniform distribution",24,24.0000,24.0000
+"uniform distribution",25,25.0000,25.0000
+"uniform distribution",26,26.0000,26.0000
+"uniform distribution",27,27.0000,27.0000
+"uniform distribution",28,28.0000,28.0000
+"uniform distribution",29,29.0000,29.0000
+"uniform distribution",30,30.0000,30.0000
+"uniform distribution",31,31.0000,31.0000
+"uniform distribution",32,32.0000,32.0000
+"uniform distribution",35,35.0000,35.0000
+"uniform distribution",38,38.0000,38.0000
+"uniform distribution",41,41.0000,41.0000
+"uniform distribution",45,45.0000,45.0000
+"uniform distribution",49,49.0000,49.0000
+"uniform distribution",54,54.0000,54.0000
+"uniform distribution",59,59.0000,59.0000
+"uniform distribution",64,64.0000,64.0000
+"uniform distribution",70,70.0000,70.0000
+"uniform distribution",76,76.0000,76.0000
+"uniform distribution",83,83.0000,83.0000
+"uniform distribution",91,91.0000,91.0000
+"uniform distribution",99,99.0000,99.0000
+"uniform distribution",108,108.0000,108.0000
+"uniform distribution",117,117.0000,117.0000
+"uniform distribution",128,128.0000,128.0000
+"uniform distribution",140,140.0000,140.0000
+"uniform distribution",152,152.0000,152.0000
+"uniform distribution",166,166.0000,166.0000
+"uniform distribution",181,181.0000,181.0000
+"uniform distribution",197,197.0000,197.0000
+"uniform distribution",215,215.0000,215.0000
+"uniform distribution",235,235.0000,235.0000
+"uniform distribution",256,256.0000,256.0000
+"uniform distribution",279,279.0000,279.0000
+"uniform distribution",304,304.0000,304.0000
+"uniform distribution",332,332.0000,332.0000
+"uniform distribution",362,362.0000,362.0000
+"uniform distribution",395,395.0000,395.0000
+"uniform distribution",431,431.0000,431.0000
+"uniform distribution",470,470.0000,470.0000
+"uniform distribution",512,512.0000,512.0000
+"uniform distribution",558,558.0000,558.0000
+"uniform distribution",609,609.0000,609.0000
+"uniform distribution",664,664.0000,664.0000
+"uniform distribution",724,724.0000,724.0000
+"uniform distribution",790,790.0000,790.0000
+"uniform distribution",861,861.0000,861.0000
+"uniform distribution",939,939.0000,939.0000
+"uniform distribution",1024,1024.0000,1024.0000
+"Transformer S, seed 0, a window of 256",1,0.9842,0.4260
+"Transformer S, seed 0, a window of 256",2,1.9850,0.9045
+"Transformer S, seed 0, a window of 256",3,2.9673,1.3390
+"Transformer S, seed 0, a window of 256",4,3.9161,1.7420
+"Transformer S, seed 0, a window of 256",5,4.8319,2.1095
+"Transformer S, seed 0, a window of 256",6,5.7262,2.4640
+"Transformer S, seed 0, a window of 256",7,6.6184,2.8305
+"Transformer S, seed 0, a window of 256",8,7.4895,3.1720
+"Transformer S, seed 0, a window of 256",9,8.3405,3.5080
+"Transformer S, seed 0, a window of 256",10,9.1718,3.8350
+"Transformer S, seed 0, a window of 256",11,9.9763,4.1535
+"Transformer S, seed 0, a window of 256",12,10.7619,4.4600
+"Transformer S, seed 0, a window of 256",13,11.5745,4.7890
+"Transformer S, seed 0, a window of 256",14,12.3506,5.0835
+"Transformer S, seed 0, a window of 256",15,13.0988,5.3855
+"Transformer S, seed 0, a window of 256",16,13.8237,5.6535
+"Transformer S, seed 0, a window of 256",17,14.5389,5.9220
+"Transformer S, seed 0, a window of 256",18,15.2272,6.1760
+"Transformer S, seed 0, a window of 256",19,15.9362,6.4550
+"Transformer S, seed 0, a window of 256",20,16.6594,6.7365
+"Transformer S, seed 0, a window of 256",21,17.3376,6.9965
+"Transformer S, seed 0, a window of 256",22,18.0267,7.2565
+"Transformer S, seed 0, a window of 256",23,18.7073,7.5210
+"Transformer S, seed 0, a window of 256",24,19.3514,7.7630
+"Transformer S, seed 0, a window of 256",25,20.0562,8.0290
+"Transformer S, seed 0, a window of 256",26,20.7126,8.2855
+"Transformer S, seed 0, a window of 256",27,21.3614,8.5295
+"Transformer S, seed 0, a window of 256",28,22.0014,8.7710
+"Transformer S, seed 0, a window of 256",29,22.6427,9.0190
+"Transformer S, seed 0, a window of 256",30,23.2542,9.2405
+"Transformer S, seed 0, a window of 256",31,23.8789,9.4760
+"Transformer S, seed 0, a window of 256",32,24.4538,9.6845
+"Transformer S, seed 0, a window of 256",35,26.2479,10.3620
+"Transformer S, seed 0, a window of 256",38,28.0376,11.0155
+"Transformer S, seed 0, a window of 256",41,29.7179,11.6280
+"Transformer S, seed 0, a window of 256",45,31.9064,12.4245
+"Transformer S, seed 0, a window of 256",49,34.0583,13.1800
+"Transformer S, seed 0, a window of 256",54,36.6337,14.0735
+"Transformer S, seed 0, a window of 256",59,39.1497,14.9400
+"Transformer S, seed 0, a window of 256",64,41.5121,15.7200
+"Transformer S, seed 0, a window of 256",70,44.1842,16.5850
+"Transformer S, seed 0, a window of 256",76,46.9415,17.4860
+"Transformer S, seed 0, a window of 256",83,49.9872,18.4840
+"Transformer S, seed 0, a window of 256",91,53.3537,19.6145
+"Transformer S, seed 0, a window of 256",99,56.5751,20.6605
+"Transformer S, seed 0, a window of 256",108,60.0863,21.7935
+"Transformer S, seed 0, a window of 256",117,63.9233,23.0675
+"Transformer S, seed 0, a window of 256",128,68.1256,24.4200
+"Transformer S, seed 0, a window of 256",140,72.4831,25.8235
+"Transformer S, seed 0, a window of 256",152,76.9225,27.2475
+"Transformer S, seed 0, a window of 256",166,82.0662,28.9230
+"Transformer S, seed 0, a window of 256",181,87.3071,30.5960
+"Transformer S, seed 0, a window of 256",197,92.8692,32.4245
+"Transformer S, seed 0, a window of 256",215,98.7508,34.3215
+"Transformer S, seed 0, a window of 256",235,105.8447,36.6460
+"Transformer S, seed 0, a window of 256",256,112.8198,38.9030
+"Transformer S, seed 0, a window of 256",279,120.9881,41.5180
+"Transformer S, seed 0, a window of 256",304,129.8275,44.3510
+"Transformer S, seed 0, a window of 256",332,139.3074,47.4615
+"Transformer S, seed 0, a window of 256",362,149.3429,50.6925
+"Transformer S, seed 0, a window of 256",395,160.4838,54.2715
+"Transformer S, seed 0, a window of 256",431,172.3993,58.1055
+"Transformer S, seed 0, a window of 256",470,186.2495,62.6225
+"Transformer S, seed 0, a window of 256",512,200.1913,67.1735
+"Transformer S, seed 0, a window of 256",558,215.9476,72.2735
+"Transformer S, seed 0, a window of 256",609,232.8190,77.7785
+"Transformer S, seed 0, a window of 256",664,251.4956,83.7980
+"Transformer S, seed 0, a window of 256",724,271.3816,90.2865
+"Transformer S, seed 0, a window of 256",790,293.2142,97.3935
+"Transformer S, seed 0, a window of 256",861,315.7152,104.6895
+"Transformer S, seed 0, a window of 256",939,342.3235,113.2230
+"Transformer S, seed 0, a window of 256",1024,369.9655,122.2010
+"Transformer S, seed 1, a window of 256",1,0.9841,0.4260
+"Transformer S, seed 1, a window of 256",2,1.9834,0.9045
+"Transformer S, seed 1, a window of 256",3,2.9657,1.3390
+"Transformer S, seed 1, a window of 256",4,3.9164,1.7500
+"Transformer S, seed 1, a window of 256",5,4.8304,2.1075
+"Transformer S, seed 1, a window of 256",6,5.7229,2.4820
+"Transformer S, seed 1, a window of 256",7,6.6143,2.8400
+"Transformer S, seed 1, a window of 256",8,7.4864,3.1855
+"Transformer S, seed 1, a window of 256",9,8.3262,3.5225
+"Transformer S, seed 1, a window of 256",10,9.1503,3.8380
+"Transformer S, seed 1, a window of 256",11,9.9355,4.1375
+"Transformer S, seed 1, a window of 256",12,10.7183,4.4305
+"Transformer S, seed 1, a window of 256",13,11.5284,4.7565
+"Transformer S, seed 1, a window of 256",14,12.2922,5.0475
+"Transformer S, seed 1, a window of 256",15,13.0238,5.3405
+"Transformer S, seed 1, a window of 256",16,13.7388,5.6040
+"Transformer S, seed 1, a window of 256",17,14.4460,5.8740
+"Transformer S, seed 1, a window of 256",18,15.1363,6.1410
+"Transformer S, seed 1, a window of 256",19,15.8305,6.4100
+"Transformer S, seed 1, a window of 256",20,16.5390,6.6810
+"Transformer S, seed 1, a window of 256",21,17.2112,6.9440
+"Transformer S, seed 1, a window of 256",22,17.8797,7.1940
+"Transformer S, seed 1, a window of 256",23,18.5354,7.4550
+"Transformer S, seed 1, a window of 256",24,19.1690,7.6935
+"Transformer S, seed 1, a window of 256",25,19.8582,7.9635
+"Transformer S, seed 1, a window of 256",26,20.5004,8.2140
+"Transformer S, seed 1, a window of 256",27,21.1365,8.4580
+"Transformer S, seed 1, a window of 256",28,21.7513,8.6985
+"Transformer S, seed 1, a window of 256",29,22.3688,8.9285
+"Transformer S, seed 1, a window of 256",30,22.9635,9.1435
+"Transformer S, seed 1, a window of 256",31,23.5778,9.3795
+"Transformer S, seed 1, a window of 256",32,24.1307,9.5775
+"Transformer S, seed 1, a window of 256",35,25.8616,10.2530
+"Transformer S, seed 1, a window of 256",38,27.6124,10.9135
+"Transformer S, seed 1, a window of 256",41,29.2293,11.5340
+"Transformer S, seed 1, a window of 256",45,31.3211,12.3055
+"Transformer S, seed 1, a window of 256",49,33.3537,13.0430
+"Transformer S, seed 1, a window of 256",54,35.7950,13.9140
+"Transformer S, seed 1, a window of 256",59,38.1728,14.7805
+"Transformer S, seed 1, a window of 256",64,40.3699,15.5555
+"Transformer S, seed 1, a window of 256",70,42.8658,16.4035
+"Transformer S, seed 1, a window of 256",76,45.4226,17.2775
+"Transformer S, seed 1, a window of 256",83,48.2310,18.2450
+"Transformer S, seed 1, a window of 256",91,51.3452,19.3415
+"Transformer S, seed 1, a window of 256",99,54.3358,20.3580
+"Transformer S, seed 1, a window of 256",108,57.5566,21.4625
+"Transformer S, seed 1, a window of 256",117,61.1124,22.6920
+"Transformer S, seed 1, a window of 256",128,64.9766,24.0125
+"Transformer S, seed 1, a window of 256",140,69.0583,25.3860
+"Transformer S, seed 1, a window of 256",152,73.1356,26.7305
+"Transformer S, seed 1, a window of 256",166,77.8909,28.3485
+"Transformer S, seed 1, a window of 256",181,82.7576,29.9760
+"Transformer S, seed 1, a window of 256",197,87.9085,31.7195
+"Transformer S, seed 1, a window of 256",215,93.4027,33.5490
+"Transformer S, seed 1, a window of 256",235,100.0852,35.7935
+"Transformer S, seed 1, a window of 256",256,106.5290,37.9640
+"Transformer S, seed 1, a window of 256",279,114.0836,40.4750
+"Transformer S, seed 1, a window of 256",304,122.2820,43.2230
+"Transformer S, seed 1, a window of 256",332,131.1361,46.2225
+"Transformer S, seed 1, a window of 256",362,140.4633,49.3305
+"Transformer S, seed 1, a window of 256",395,150.7855,52.7485
+"Transformer S, seed 1, a window of 256",431,161.7492,56.4440
+"Transformer S, seed 1, a window of 256",470,174.7186,60.7245
+"Transformer S, seed 1, a window of 256",512,187.6694,65.0570
+"Transformer S, seed 1, a window of 256",558,202.1996,69.9250
+"Transformer S, seed 1, a window of 256",609,217.9061,75.2240
+"Transformer S, seed 1, a window of 256",664,235.2555,81.0010
+"Transformer S, seed 1, a window of 256",724,253.6202,87.2120
+"Transformer S, seed 1, a window of 256",790,273.8641,94.0455
+"Transformer S, seed 1, a window of 256",861,294.5967,101.0495
+"Transformer S, seed 1, a window of 256",939,319.2337,109.3505
+"Transformer S, seed 1, a window of 256",1024,344.9268,117.9955
+"Transformer S, seed 2, a window of 256",1,0.9843,0.4260
+"Transformer S, seed 2, a window of 256",2,1.9857,0.9045
+"Transformer S, seed 2, a window of 256",3,2.9697,1.3390
+"Transformer S, seed 2, a window of 256",4,3.9182,1.7485
+"Transformer S, seed 2, a window of 256",5,4.8327,2.1160
+"Transformer S, seed 2, a window of 256",6,5.7272,2.4830
+"Transformer S, seed 2, a window of 256",7,6.6175,2.8450
+"Transformer S, seed 2, a window of 256",8,7.4929,3.1895
+"Transformer S, seed 2, a window of 256",9,8.3396,3.5265
+"Transformer S, seed 2, a window of 256",10,9.1590,3.8420
+"Transformer S, seed 2, a window of 256",11,9.9449,4.1340
+"Transformer S, seed 2, a window of 256",12,10.7380,4.4330
+"Transformer S, seed 2, a window of 256",13,11.5466,4.7590
+"Transformer S, seed 2, a window of 256",14,12.3088,5.0570
+"Transformer S, seed 2, a window of 256",15,13.0592,5.3525
+"Transformer S, seed 2, a window of 256",16,13.7832,5.6320
+"Transformer S, seed 2, a window of 256",17,14.5025,5.9125
+"Transformer S, seed 2, a window of 256",18,15.2029,6.1815
+"Transformer S, seed 2, a window of 256",19,15.9037,6.4610
+"Transformer S, seed 2, a window of 256",20,16.6096,6.7350
+"Transformer S, seed 2, a window of 256",21,17.2997,7.0025
+"Transformer S, seed 2, a window of 256",22,17.9703,7.2525
+"Transformer S, seed 2, a window of 256",23,18.6564,7.5240
+"Transformer S, seed 2, a window of 256",24,19.3026,7.7745
+"Transformer S, seed 2, a window of 256",25,20.0091,8.0555
+"Transformer S, seed 2, a window of 256",26,20.6615,8.3145
+"Transformer S, seed 2, a window of 256",27,21.3110,8.5585
+"Transformer S, seed 2, a window of 256",28,21.9389,8.7985
+"Transformer S, seed 2, a window of 256",29,22.5721,9.0420
+"Transformer S, seed 2, a window of 256",30,23.1722,9.2715
+"Transformer S, seed 2, a window of 256",31,23.7920,9.5045
+"Transformer S, seed 2, a window of 256",32,24.3682,9.7220
+"Transformer S, seed 2, a window of 256",35,26.1563,10.3840
+"Transformer S, seed 2, a window of 256",38,27.9462,11.0425
+"Transformer S, seed 2, a window of 256",41,29.6196,11.6585
+"Transformer S, seed 2, a window of 256",45,31.7927,12.4340
+"Transformer S, seed 2, a window of 256",49,33.9269,13.1790
+"Transformer S, seed 2, a window of 256",54,36.4840,14.0680
+"Transformer S, seed 2, a window of 256",59,38.9944,14.9365
+"Transformer S, seed 2, a window of 256",64,41.3230,15.7290
+"Transformer S, seed 2, a window of 256",70,43.9958,16.6190
+"Transformer S, seed 2, a window of 256",76,46.6796,17.5115
+"Transformer S, seed 2, a window of 256",83,49.7175,18.5170
+"Transformer S, seed 2, a window of 256",91,53.0320,19.6250
+"Transformer S, seed 2, a window of 256",99,56.2332,20.6755
+"Transformer S, seed 2, a window of 256",108,59.7028,21.8100
+"Transformer S, seed 2, a window of 256",117,63.4485,23.0455
+"Transformer S, seed 2, a window of 256",128,67.5834,24.4005
+"Transformer S, seed 2, a window of 256",140,71.8343,25.7865
+"Transformer S, seed 2, a window of 256",152,76.1232,27.1605
+"Transformer S, seed 2, a window of 256",166,81.1549,28.8310
+"Transformer S, seed 2, a window of 256",181,86.2645,30.4930
+"Transformer S, seed 2, a window of 256",197,91.7598,32.2775
+"Transformer S, seed 2, a window of 256",215,97.5196,34.1515
+"Transformer S, seed 2, a window of 256",235,104.4294,36.4460
+"Transformer S, seed 2, a window of 256",256,111.1977,38.6670
+"Transformer S, seed 2, a window of 256",279,119.2245,41.2680
+"Transformer S, seed 2, a window of 256",304,127.8446,44.0845
+"Transformer S, seed 2, a window of 256",332,137.1801,47.1735
+"Transformer S, seed 2, a window of 256",362,146.9473,50.3355
+"Transformer S, seed 2, a window of 256",395,157.8749,53.8730
+"Transformer S, seed 2, a window of 256",431,169.5339,57.6445
+"Transformer S, seed 2, a window of 256",470,183.1457,62.1050
+"Transformer S, seed 2, a window of 256",512,196.7689,66.5360
+"Transformer S, seed 2, a window of 256",558,212.1953,71.5750
+"Transformer S, seed 2, a window of 256",609,228.6856,77.0520
+"Transformer S, seed 2, a window of 256",664,246.9176,82.9740
+"Transformer S, seed 2, a window of 256",724,266.3404,89.3445
+"Transformer S, seed 2, a window of 256",790,287.7292,96.3740
+"Transformer S, seed 2, a window of 256",861,309.7089,103.5795
+"Transformer S, seed 2, a window of 256",939,335.7285,112.0665
+"Transformer S, seed 2, a window of 256",1024,362.7438,120.9050
+"Transformer S, seed 3, a window of 256",1,0.9842,0.4260
+"Transformer S, seed 3, a window of 256",2,1.9840,0.9045
+"Transformer S, seed 3, a window of 256",3,2.9667,1.3390
+"Transformer S, seed 3, a window of 256",4,3.9155,1.7405
+"Transformer S, seed 3, a window of 256",5,4.8326,2.1105
+"Transformer S, seed 3, a window of 256",6,5.7279,2.4715
+"Transformer S, seed 3, a window of 256",7,6.6152,2.8210
+"Transformer S, seed 3, a window of 256",8,7.4850,3.1685
+"Transformer S, seed 3, a window of 256",9,8.3280,3.4965
+"Transformer S, seed 3, a window of 256",10,9.1528,3.8235
+"Transformer S, seed 3, a window of 256",11,9.9447,4.1370
+"Transformer S, seed 3, a window of 256",12,10.7325,4.4310
+"Transformer S, seed 3, a window of 256",13,11.5400,4.7530
+"Transformer S, seed 3, a window of 256",14,12.3034,5.0485
+"Transformer S, seed 3, a window of 256",15,13.0428,5.3420
+"Transformer S, seed 3, a window of 256",16,13.7516,5.6130
+"Transformer S, seed 3, a window of 256",17,14.4703,5.8870
+"Transformer S, seed 3, a window of 256",18,15.1598,6.1610
+"Transformer S, seed 3, a window of 256",19,15.8610,6.4395
+"Transformer S, seed 3, a window of 256",20,16.5529,6.7050
+"Transformer S, seed 3, a window of 256",21,17.2385,6.9740
+"Transformer S, seed 3, a window of 256",22,17.9034,7.2345
+"Transformer S, seed 3, a window of 256",23,18.5675,7.5055
+"Transformer S, seed 3, a window of 256",24,19.1939,7.7515
+"Transformer S, seed 3, a window of 256",25,19.8896,8.0325
+"Transformer S, seed 3, a window of 256",26,20.5250,8.2840
+"Transformer S, seed 3, a window of 256",27,21.1628,8.5310
+"Transformer S, seed 3, a window of 256",28,21.7812,8.7800
+"Transformer S, seed 3, a window of 256",29,22.3983,9.0210
+"Transformer S, seed 3, a window of 256",30,22.9890,9.2400
+"Transformer S, seed 3, a window of 256",31,23.5954,9.4670
+"Transformer S, seed 3, a window of 256",32,24.1551,9.6855
+"Transformer S, seed 3, a window of 256",35,25.8845,10.3280
+"Transformer S, seed 3, a window of 256",38,27.6296,10.9900
+"Transformer S, seed 3, a window of 256",41,29.2384,11.5895
+"Transformer S, seed 3, a window of 256",45,31.3205,12.3695
+"Transformer S, seed 3, a window of 256",49,33.3937,13.1240
+"Transformer S, seed 3, a window of 256",54,35.8287,13.9920
+"Transformer S, seed 3, a window of 256",59,38.2222,14.8610
+"Transformer S, seed 3, a window of 256",64,40.4389,15.6395
+"Transformer S, seed 3, a window of 256",70,42.9646,16.5040
+"Transformer S, seed 3, a window of 256",76,45.5273,17.3795
+"Transformer S, seed 3, a window of 256",83,48.3938,18.3605
+"Transformer S, seed 3, a window of 256",91,51.5408,19.4510
+"Transformer S, seed 3, a window of 256",99,54.5602,20.4785
+"Transformer S, seed 3, a window of 256",108,57.8486,21.5970
+"Transformer S, seed 3, a window of 256",117,61.4561,22.8200
+"Transformer S, seed 3, a window of 256",128,65.4329,24.1460
+"Transformer S, seed 3, a window of 256",140,69.5120,25.5165
+"Transformer S, seed 3, a window of 256",152,73.6593,26.8880
+"Transformer S, seed 3, a window of 256",166,78.4964,28.5310
+"Transformer S, seed 3, a window of 256",181,83.4167,30.1795
+"Transformer S, seed 3, a window of 256",197,88.6489,31.9380
+"Transformer S, seed 3, a window of 256",215,94.1998,33.7725
+"Transformer S, seed 3, a window of 256",235,100.9297,36.0275
+"Transformer S, seed 3, a window of 256",256,107.4853,38.2095
+"Transformer S, seed 3, a window of 256",279,115.1565,40.7675
+"Transformer S, seed 3, a window of 256",304,123.4246,43.5280
+"Transformer S, seed 3, a window of 256",332,132.4157,46.5475
+"Transformer S, seed 3, a window of 256",362,141.8588,49.6725
+"Transformer S, seed 3, a window of 256",395,152.3593,53.1195
+"Transformer S, seed 3, a window of 256",431,163.5256,56.8105
+"Transformer S, seed 3, a window of 256",470,176.6489,61.1890
+"Transformer S, seed 3, a window of 256",512,189.7540,65.5720
+"Transformer S, seed 3, a window of 256",558,204.5010,70.5410
+"Transformer S, seed 3, a window of 256",609,220.3842,75.8885
+"Transformer S, seed 3, a window of 256",664,237.9229,81.6915
+"Transformer S, seed 3, a window of 256",724,256.6341,87.9510
+"Transformer S, seed 3, a window of 256",790,277.2243,94.8570
+"Transformer S, seed 3, a window of 256",861,298.3533,101.9380
+"Transformer S, seed 3, a window of 256",939,323.3363,110.3220
+"Transformer S, seed 3, a window of 256",1024,349.3648,119.0135
+"Transformer S, twice as long, a window of 256",1,0.9842,0.4260
+"Transformer S, twice as long, a window of 256",2,1.9832,0.9045
+"Transformer S, twice as long, a window of 256",3,2.9662,1.3390
+"Transformer S, twice as long, a window of 256",4,3.9149,1.7420
+"Transformer S, twice as long, a window of 256",5,4.8291,2.1100
+"Transformer S, twice as long, a window of 256",6,5.7184,2.4865
+"Transformer S, twice as long, a window of 256",7,6.6043,2.8335
+"Transformer S, twice as long, a window of 256",8,7.4710,3.1895
+"Transformer S, twice as long, a window of 256",9,8.3116,3.5220
+"Transformer S, twice as long, a window of 256",10,9.1320,3.8495
+"Transformer S, twice as long, a window of 256",11,9.9299,4.1620
+"Transformer S, twice as long, a window of 256",12,10.7159,4.4495
+"Transformer S, twice as long, a window of 256",13,11.5196,4.7840
+"Transformer S, twice as long, a window of 256",14,12.2868,5.0810
+"Transformer S, twice as long, a window of 256",15,13.0285,5.3785
+"Transformer S, twice as long, a window of 256",16,13.7433,5.6500
+"Transformer S, twice as long, a window of 256",17,14.4638,5.9315
+"Transformer S, twice as long, a window of 256",18,15.1494,6.1955
+"Transformer S, twice as long, a window of 256",19,15.8475,6.4685
+"Transformer S, twice as long, a window of 256",20,16.5498,6.7535
+"Transformer S, twice as long, a window of 256",21,17.2318,7.0270
+"Transformer S, twice as long, a window of 256",22,17.9021,7.2790
+"Transformer S, twice as long, a window of 256",23,18.5673,7.5470
+"Transformer S, twice as long, a window of 256",24,19.2052,7.7890
+"Transformer S, twice as long, a window of 256",25,19.9035,8.0615
+"Transformer S, twice as long, a window of 256",26,20.5400,8.3145
+"Transformer S, twice as long, a window of 256",27,21.1723,8.5555
+"Transformer S, twice as long, a window of 256",28,21.7928,8.7970
+"Transformer S, twice as long, a window of 256",29,22.4178,9.0485
+"Transformer S, twice as long, a window of 256",30,23.0150,9.2595
+"Transformer S, twice as long, a window of 256",31,23.6298,9.4920
+"Transformer S, twice as long, a window of 256",32,24.1798,9.6855
+"Transformer S, twice as long, a window of 256",35,25.8989,10.3315
+"Transformer S, twice as long, a window of 256",38,27.6383,10.9910
+"Transformer S, twice as long, a window of 256",41,29.2538,11.5975
+"Transformer S, twice as long, a window of 256",45,31.3484,12.3635
+"Transformer S, twice as long, a window of 256",49,33.3813,13.1125
+"Transformer S, twice as long, a window of 256",54,35.8277,14.0130
+"Transformer S, twice as long, a window of 256",59,38.1978,14.8770
+"Transformer S, twice as long, a window of 256",64,40.3957,15.6550
+"Transformer S, twice as long, a window of 256",70,42.8714,16.4970
+"Transformer S, twice as long, a window of 256",76,45.3823,17.3570
+"Transformer S, twice as long, a window of 256",83,48.1745,18.3285
+"Transformer S, twice as long, a window of 256",91,51.2641,19.3910
+"Transformer S, twice as long, a window of 256",99,54.1905,20.3960
+"Transformer S, twice as long, a window of 256",108,57.3648,21.4695
+"Transformer S, twice as long, a window of 256",117,60.9055,22.6705
+"Transformer S, twice as long, a window of 256",128,64.7319,23.9825
+"Transformer S, twice as long, a window of 256",140,68.7044,25.3010
+"Transformer S, twice as long, a window of 256",152,72.7672,26.6690
+"Transformer S, twice as long, a window of 256",166,77.4514,28.2380
+"Transformer S, twice as long, a window of 256",181,82.2063,29.8210
+"Transformer S, twice as long, a window of 256",197,87.2663,31.5165
+"Transformer S, twice as long, a window of 256",215,92.5551,33.2800
+"Transformer S, twice as long, a window of 256",235,99.0687,35.4855
+"Transformer S, twice as long, a window of 256",256,105.3025,37.5675
+"Transformer S, twice as long, a window of 256",279,112.7086,40.0245
+"Transformer S, twice as long, a window of 256",304,120.7159,42.7075
+"Transformer S, twice as long, a window of 256",332,129.3643,45.6270
+"Transformer S, twice as long, a window of 256",362,138.4215,48.6575
+"Transformer S, twice as long, a window of 256",395,148.4962,51.9990
+"Transformer S, twice as long, a window of 256",431,159.2688,55.5600
+"Transformer S, twice as long, a window of 256",470,171.9584,59.8005
+"Transformer S, twice as long, a window of 256",512,184.5388,63.9860
+"Transformer S, twice as long, a window of 256",558,198.7544,68.7650
+"Transformer S, twice as long, a window of 256",609,214.0193,73.9015
+"Transformer S, twice as long, a window of 256",664,230.9536,79.4970
+"Transformer S, twice as long, a window of 256",724,248.9272,85.5565
+"Transformer S, twice as long, a window of 256",790,268.6776,92.2100
+"Transformer S, twice as long, a window of 256",861,289.0186,99.0120
+"Transformer S, twice as long, a window of 256",939,313.1599,107.0835
+"Transformer S, twice as long, a window of 256",1024,338.1748,115.4680

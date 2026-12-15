@@ -1,0 +1,7 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,296.4984,4.9854,,72.5385,1.2197,0.000000,
+"uniform distribution",utm,256,6000,296.4984,4.9854,,72.5385,1.2197,0.000000,
+"Transformer S, seed 0, 8000 steps",all,256,6000,24.4950,0.5977,,5.4812,0.1276,0.924438,15.279
+"Transformer S, seed 0, 8000 steps",utm,256,6000,24.4950,0.5977,,5.4812,0.1276,0.924438,15.279
+"Transformer S, seed 1, 8000 steps",all,256,6000,23.0582,0.5142,,5.0972,0.1075,0.929732,11.787
+"Transformer S, seed 1, 8000 steps",utm,256,6000,23.0582,0.5142,,5.0972,0.1075,0.929732,11.787

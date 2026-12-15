@@ -1,0 +1,561 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,0.4425,1.0000
+"uniform distribution",2,0.8835,2.0000
+"uniform distribution",3,1.3455,3.0000
+"uniform distribution",4,1.8090,4.0000
+"uniform distribution",5,2.2730,5.0000
+"uniform distribution",6,2.7361,6.0000
+"uniform distribution",7,3.2038,7.0000
+"uniform distribution",8,3.6724,8.0000
+"uniform distribution",9,4.1371,9.0000
+"uniform distribution",10,4.6024,10.0000
+"uniform distribution",11,5.0775,11.0000
+"uniform distribution",12,5.5453,12.0000
+"uniform distribution",13,6.0137,13.0000
+"uniform distribution",14,6.4860,14.0000
+"uniform distribution",15,6.9560,15.0000
+"uniform distribution",16,7.4266,16.0000
+"uniform distribution",17,7.9008,17.0000
+"uniform distribution",18,8.3713,18.0000
+"uniform distribution",19,8.8412,19.0000
+"uniform distribution",20,9.3129,20.0000
+"uniform distribution",21,9.7853,21.0000
+"uniform distribution",22,10.2519,22.0000
+"uniform distribution",23,10.7240,23.0000
+"uniform distribution",24,11.1923,24.0000
+"uniform distribution",25,11.6614,25.0000
+"uniform distribution",26,12.1306,26.0000
+"uniform distribution",27,12.6012,27.0000
+"uniform distribution",28,13.0724,28.0000
+"uniform distribution",29,13.5437,29.0000
+"uniform distribution",30,14.0137,30.0000
+"uniform distribution",31,14.4860,31.0000
+"uniform distribution",32,14.9538,32.0000
+"uniform distribution",35,16.3696,35.0000
+"uniform distribution",38,17.7854,38.0000
+"uniform distribution",41,19.1953,41.0000
+"uniform distribution",45,21.0821,45.0000
+"uniform distribution",49,22.9680,49.0000
+"uniform distribution",54,25.3244,54.0000
+"uniform distribution",59,27.6795,59.0000
+"uniform distribution",64,30.0341,64.0000
+"uniform distribution",70,32.8531,70.0000
+"uniform distribution",76,35.6835,76.0000
+"uniform distribution",83,38.9801,83.0000
+"uniform distribution",91,42.7454,91.0000
+"uniform distribution",99,46.5039,99.0000
+"uniform distribution",108,50.7348,108.0000
+"uniform distribution",117,54.9674,117.0000
+"uniform distribution",128,60.1396,128.0000
+"uniform distribution",140,65.8039,140.0000
+"uniform distribution",152,71.4584,152.0000
+"uniform distribution",166,78.0482,166.0000
+"uniform distribution",181,85.1117,181.0000
+"uniform distribution",197,92.6444,197.0000
+"uniform distribution",215,101.1174,215.0000
+"uniform distribution",235,110.5303,235.0000
+"uniform distribution",256,120.4132,256.0000
+"the source itself",1,0.0000,0.1845
+"the source itself",2,0.0000,0.3637
+"the source itself",3,0.0000,0.5367
+"the source itself",4,0.0000,0.7078
+"the source itself",5,0.0000,0.8755
+"the source itself",6,0.0000,1.0543
+"the source itself",7,0.0000,1.2205
+"the source itself",8,0.0000,1.3913
+"the source itself",9,0.0000,1.5570
+"the source itself",10,0.0000,1.7402
+"the source itself",11,0.0000,1.9045
+"the source itself",12,0.0000,2.0848
+"the source itself",13,0.0000,2.2623
+"the source itself",14,0.0000,2.4288
+"the source itself",15,0.0000,2.5960
+"the source itself",16,0.0000,2.7567
+"the source itself",17,0.0000,2.9295
+"the source itself",18,0.0000,3.0970
+"the source itself",19,0.0000,3.2673
+"the source itself",20,0.0000,3.4435
+"the source itself",21,0.0000,3.6130
+"the source itself",22,0.0000,3.7850
+"the source itself",23,0.0000,3.9585
+"the source itself",24,0.0000,4.1275
+"the source itself",25,0.0000,4.2965
+"the source itself",26,0.0000,4.4697
+"the source itself",27,0.0000,4.6333
+"the source itself",28,0.0000,4.8035
+"the source itself",29,0.0000,4.9748
+"the source itself",30,0.0000,5.1408
+"the source itself",31,0.0000,5.3115
+"the source itself",32,0.0000,5.4833
+"the source itself",35,0.0000,5.9895
+"the source itself",38,0.0000,6.4993
+"the source itself",41,0.0000,7.0053
+"the source itself",45,0.0000,7.6883
+"the source itself",49,0.0000,8.3712
+"the source itself",54,0.0000,9.2198
+"the source itself",59,0.0000,10.0805
+"the source itself",64,0.0000,10.9323
+"the source itself",70,0.0000,11.9478
+"the source itself",76,0.0000,12.9480
+"the source itself",83,0.0000,14.1313
+"the source itself",91,0.0000,15.4602
+"the source itself",99,0.0000,16.8408
+"the source itself",108,0.0000,18.3847
+"the source itself",117,0.0000,19.9172
+"the source itself",128,0.0000,21.7702
+"the source itself",140,0.0000,23.8113
+"the source itself",152,0.0000,25.8510
+"the source itself",166,0.0000,28.2222
+"the source itself",181,0.0000,30.7897
+"the source itself",197,0.0000,33.4967
+"the source itself",215,0.0000,36.5667
+"the source itself",235,0.0000,39.9578
+"the source itself",256,0.0000,43.5420
+"Transformer S, seed 0, 8000 steps",1,0.4425,0.5050
+"Transformer S, seed 0, 8000 steps",2,0.7673,0.8253
+"Transformer S, seed 0, 8000 steps",3,1.0261,1.1028
+"Transformer S, seed 0, 8000 steps",4,1.2491,1.3627
+"Transformer S, seed 0, 8000 steps",5,1.4386,1.5977
+"Transformer S, seed 0, 8000 steps",6,1.6127,1.8397
+"Transformer S, seed 0, 8000 steps",7,1.7668,2.0625
+"Transformer S, seed 0, 8000 steps",8,1.9091,2.2898
+"Transformer S, seed 0, 8000 steps",9,2.0372,2.5095
+"Transformer S, seed 0, 8000 steps",10,2.1581,2.7318
+"Transformer S, seed 0, 8000 steps",11,2.2800,2.9428
+"Transformer S, seed 0, 8000 steps",12,2.3938,3.1593
+"Transformer S, seed 0, 8000 steps",13,2.5006,3.3765
+"Transformer S, seed 0, 8000 steps",14,2.6005,3.5735
+"Transformer S, seed 0, 8000 steps",15,2.6976,3.7723
+"Transformer S, seed 0, 8000 steps",16,2.7916,3.9678
+"Transformer S, seed 0, 8000 steps",17,2.8802,4.1718
+"Transformer S, seed 0, 8000 steps",18,2.9658,4.3712
+"Transformer S, seed 0, 8000 steps",19,3.0504,4.5722
+"Transformer S, seed 0, 8000 steps",20,3.1314,4.7712
+"Transformer S, seed 0, 8000 steps",21,3.2120,4.9677
+"Transformer S, seed 0, 8000 steps",22,3.2879,5.1688
+"Transformer S, seed 0, 8000 steps",23,3.3622,5.3665
+"Transformer S, seed 0, 8000 steps",24,3.4342,5.5560
+"Transformer S, seed 0, 8000 steps",25,3.5059,5.7500
+"Transformer S, seed 0, 8000 steps",26,3.5755,5.9470
+"Transformer S, seed 0, 8000 steps",27,3.6424,6.1352
+"Transformer S, seed 0, 8000 steps",28,3.7071,6.3230
+"Transformer S, seed 0, 8000 steps",29,3.7715,6.5138
+"Transformer S, seed 0, 8000 steps",30,3.8343,6.7000
+"Transformer S, seed 0, 8000 steps",31,3.8953,6.8920
+"Transformer S, seed 0, 8000 steps",32,3.9555,7.0888
+"Transformer S, seed 0, 8000 steps",35,4.1283,7.6603
+"Transformer S, seed 0, 8000 steps",38,4.2868,8.2253
+"Transformer S, seed 0, 8000 steps",41,4.4334,8.7880
+"Transformer S, seed 0, 8000 steps",45,4.6289,9.5425
+"Transformer S, seed 0, 8000 steps",49,4.8071,10.2885
+"Transformer S, seed 0, 8000 steps",54,5.0169,11.2052
+"Transformer S, seed 0, 8000 steps",59,5.2147,12.1318
+"Transformer S, seed 0, 8000 steps",64,5.4025,13.0433
+"Transformer S, seed 0, 8000 steps",70,5.6218,14.1327
+"Transformer S, seed 0, 8000 steps",76,5.8232,15.2125
+"Transformer S, seed 0, 8000 steps",83,6.0419,16.4752
+"Transformer S, seed 0, 8000 steps",91,6.2763,17.8805
+"Transformer S, seed 0, 8000 steps",99,6.5026,19.3300
+"Transformer S, seed 0, 8000 steps",108,6.7406,20.9412
+"Transformer S, seed 0, 8000 steps",117,6.9769,22.5595
+"Transformer S, seed 0, 8000 steps",128,7.2326,24.5162
+"Transformer S, seed 0, 8000 steps",140,7.5041,26.6527
+"Transformer S, seed 0, 8000 steps",152,7.7683,28.7742
+"Transformer S, seed 0, 8000 steps",166,8.0508,31.2320
+"Transformer S, seed 0, 8000 steps",181,8.3520,33.8878
+"Transformer S, seed 0, 8000 steps",197,8.6530,36.6863
+"Transformer S, seed 0, 8000 steps",215,8.9733,39.8557
+"Transformer S, seed 0, 8000 steps",235,9.3250,43.3728
+"Transformer S, seed 0, 8000 steps",256,9.6791,47.0763
+"Transformer S, seed 1, 8000 steps",1,0.4425,0.5050
+"Transformer S, seed 1, 8000 steps",2,0.7667,0.8253
+"Transformer S, seed 1, 8000 steps",3,1.0256,1.1028
+"Transformer S, seed 1, 8000 steps",4,1.2488,1.3627
+"Transformer S, seed 1, 8000 steps",5,1.4387,1.5988
+"Transformer S, seed 1, 8000 steps",6,1.6133,1.8418
+"Transformer S, seed 1, 8000 steps",7,1.7673,2.0670
+"Transformer S, seed 1, 8000 steps",8,1.9093,2.2952
+"Transformer S, seed 1, 8000 steps",9,2.0380,2.5167
+"Transformer S, seed 1, 8000 steps",10,2.1593,2.7373
+"Transformer S, seed 1, 8000 steps",11,2.2806,2.9497
+"Transformer S, seed 1, 8000 steps",12,2.3943,3.1703
+"Transformer S, seed 1, 8000 steps",13,2.5011,3.3885
+"Transformer S, seed 1, 8000 steps",14,2.6010,3.5878
+"Transformer S, seed 1, 8000 steps",15,2.6983,3.7880
+"Transformer S, seed 1, 8000 steps",16,2.7918,3.9815
+"Transformer S, seed 1, 8000 steps",17,2.8806,4.1862
+"Transformer S, seed 1, 8000 steps",18,2.9663,4.3868
+"Transformer S, seed 1, 8000 steps",19,3.0504,4.5902
+"Transformer S, seed 1, 8000 steps",20,3.1313,4.7870
+"Transformer S, seed 1, 8000 steps",21,3.2116,4.9848
+"Transformer S, seed 1, 8000 steps",22,3.2874,5.1840
+"Transformer S, seed 1, 8000 steps",23,3.3617,5.3847
+"Transformer S, seed 1, 8000 steps",24,3.4339,5.5765
+"Transformer S, seed 1, 8000 steps",25,3.5058,5.7737
+"Transformer S, seed 1, 8000 steps",26,3.5756,5.9707
+"Transformer S, seed 1, 8000 steps",27,3.6423,6.1558
+"Transformer S, seed 1, 8000 steps",28,3.7070,6.3435
+"Transformer S, seed 1, 8000 steps",29,3.7715,6.5340
+"Transformer S, seed 1, 8000 steps",30,3.8337,6.7197
+"Transformer S, seed 1, 8000 steps",31,3.8943,6.9123
+"Transformer S, seed 1, 8000 steps",32,3.9542,7.1065
+"Transformer S, seed 1, 8000 steps",35,4.1270,7.6758
+"Transformer S, seed 1, 8000 steps",38,4.2851,8.2385
+"Transformer S, seed 1, 8000 steps",41,4.4317,8.7978
+"Transformer S, seed 1, 8000 steps",45,4.6256,9.5522
+"Transformer S, seed 1, 8000 steps",49,4.8033,10.3008
+"Transformer S, seed 1, 8000 steps",54,5.0138,11.2168
+"Transformer S, seed 1, 8000 steps",59,5.2136,12.1415
+"Transformer S, seed 1, 8000 steps",64,5.4007,13.0480
+"Transformer S, seed 1, 8000 steps",70,5.6214,14.1345
+"Transformer S, seed 1, 8000 steps",76,5.8239,15.2080
+"Transformer S, seed 1, 8000 steps",83,6.0445,16.4732
+"Transformer S, seed 1, 8000 steps",91,6.2802,17.8880
+"Transformer S, seed 1, 8000 steps",99,6.5077,19.3455
+"Transformer S, seed 1, 8000 steps",108,6.7462,20.9595
+"Transformer S, seed 1, 8000 steps",117,6.9847,22.5787
+"Transformer S, seed 1, 8000 steps",128,7.2429,24.5313
+"Transformer S, seed 1, 8000 steps",140,7.5153,26.6690
+"Transformer S, seed 1, 8000 steps",152,7.7806,28.7873
+"Transformer S, seed 1, 8000 steps",166,8.0635,31.2433
+"Transformer S, seed 1, 8000 steps",181,8.3649,33.9052
+"Transformer S, seed 1, 8000 steps",197,8.6670,36.6963
+"Transformer S, seed 1, 8000 steps",215,8.9891,39.8638
+"Transformer S, seed 1, 8000 steps",235,9.3424,43.3825
+"Transformer S, seed 1, 8000 steps",256,9.6980,47.0868
+"Transformer S trained on the classes, seed 0",1,0.4563,0.5050
+"Transformer S trained on the classes, seed 0",2,0.8564,0.8253
+"Transformer S trained on the classes, seed 0",3,1.2093,1.1028
+"Transformer S trained on the classes, seed 0",4,1.4811,1.3902
+"Transformer S trained on the classes, seed 0",5,1.7013,1.6252
+"Transformer S trained on the classes, seed 0",6,1.9052,1.8748
+"Transformer S trained on the classes, seed 0",7,2.0921,2.1105
+"Transformer S trained on the classes, seed 0",8,2.2652,2.3492
+"Transformer S trained on the classes, seed 0",9,2.4194,2.5870
+"Transformer S trained on the classes, seed 0",10,2.5716,2.8318
+"Transformer S trained on the classes, seed 0",11,2.7260,3.0652
+"Transformer S trained on the classes, seed 0",12,2.8837,3.3078
+"Transformer S trained on the classes, seed 0",13,3.0312,3.5427
+"Transformer S trained on the classes, seed 0",14,3.1750,3.7657
+"Transformer S trained on the classes, seed 0",15,3.3153,3.9903
+"Transformer S trained on the classes, seed 0",16,3.4572,4.2135
+"Transformer S trained on the classes, seed 0",17,3.5959,4.4353
+"Transformer S trained on the classes, seed 0",18,3.7328,4.6577
+"Transformer S trained on the classes, seed 0",19,3.8679,4.8822
+"Transformer S trained on the classes, seed 0",20,4.0029,5.1062
+"Transformer S trained on the classes, seed 0",21,4.1385,5.3263
+"Transformer S trained on the classes, seed 0",22,4.2701,5.5452
+"Transformer S trained on the classes, seed 0",23,4.4002,5.7708
+"Transformer S trained on the classes, seed 0",24,4.5341,5.9942
+"Transformer S trained on the classes, seed 0",25,4.6591,6.2123
+"Transformer S trained on the classes, seed 0",26,4.7867,6.4322
+"Transformer S trained on the classes, seed 0",27,4.9128,6.6512
+"Transformer S trained on the classes, seed 0",28,5.0422,6.8680
+"Transformer S trained on the classes, seed 0",29,5.1668,7.0857
+"Transformer S trained on the classes, seed 0",30,5.2906,7.2990
+"Transformer S trained on the classes, seed 0",31,5.4184,7.5145
+"Transformer S trained on the classes, seed 0",32,5.5451,7.7420
+"Transformer S trained on the classes, seed 0",35,5.9228,8.3967
+"Transformer S trained on the classes, seed 0",38,6.3011,9.0648
+"Transformer S trained on the classes, seed 0",41,6.6806,9.7228
+"Transformer S trained on the classes, seed 0",45,7.1889,10.5853
+"Transformer S trained on the classes, seed 0",49,7.6957,11.4480
+"Transformer S trained on the classes, seed 0",54,8.3354,12.5347
+"Transformer S trained on the classes, seed 0",59,8.9759,13.6238
+"Transformer S trained on the classes, seed 0",64,9.6332,14.6830
+"Transformer S trained on the classes, seed 0",70,10.4270,15.9772
+"Transformer S trained on the classes, seed 0",76,11.2104,17.2308
+"Transformer S trained on the classes, seed 0",83,12.1144,18.7003
+"Transformer S trained on the classes, seed 0",91,13.1329,20.3475
+"Transformer S trained on the classes, seed 0",99,14.1521,22.0332
+"Transformer S trained on the classes, seed 0",108,15.2741,23.9082
+"Transformer S trained on the classes, seed 0",117,16.3901,25.7715
+"Transformer S trained on the classes, seed 0",128,17.7062,28.0092
+"Transformer S trained on the classes, seed 0",140,19.1096,30.4740
+"Transformer S trained on the classes, seed 0",152,20.4906,32.9303
+"Transformer S trained on the classes, seed 0",166,22.0377,35.7348
+"Transformer S trained on the classes, seed 0",181,23.7087,38.7645
+"Transformer S trained on the classes, seed 0",197,25.4357,41.9543
+"Transformer S trained on the classes, seed 0",215,27.3592,45.5485
+"Transformer S trained on the classes, seed 0",235,29.5219,49.5280
+"Transformer S trained on the classes, seed 0",256,31.7524,53.7185
+"Transformer S trained on the classes, seed 1",1,0.4570,0.5050
+"Transformer S trained on the classes, seed 1",2,0.8630,0.8253
+"Transformer S trained on the classes, seed 1",3,1.2155,1.1028
+"Transformer S trained on the classes, seed 1",4,1.4925,1.3627
+"Transformer S trained on the classes, seed 1",5,1.7069,1.5988
+"Transformer S trained on the classes, seed 1",6,1.8999,1.8485
+"Transformer S trained on the classes, seed 1",7,2.0731,2.0775
+"Transformer S trained on the classes, seed 1",8,2.2346,2.3142
+"Transformer S trained on the classes, seed 1",9,2.3830,2.5385
+"Transformer S trained on the classes, seed 1",10,2.5287,2.7668
+"Transformer S trained on the classes, seed 1",11,2.6735,2.9848
+"Transformer S trained on the classes, seed 1",12,2.8190,3.2207
+"Transformer S trained on the classes, seed 1",13,2.9580,3.4488
+"Transformer S trained on the classes, seed 1",14,3.0934,3.6585
+"Transformer S trained on the classes, seed 1",15,3.2296,3.8753
+"Transformer S trained on the classes, seed 1",16,3.3692,4.0975
+"Transformer S trained on the classes, seed 1",17,3.5031,4.3155
+"Transformer S trained on the classes, seed 1",18,3.6368,4.5337
+"Transformer S trained on the classes, seed 1",19,3.7706,4.7588
+"Transformer S trained on the classes, seed 1",20,3.9020,4.9792
+"Transformer S trained on the classes, seed 1",21,4.0374,5.2063
+"Transformer S trained on the classes, seed 1",22,4.1662,5.4220
+"Transformer S trained on the classes, seed 1",23,4.2962,5.6507
+"Transformer S trained on the classes, seed 1",24,4.4294,5.8673
+"Transformer S trained on the classes, seed 1",25,4.5585,6.0825
+"Transformer S trained on the classes, seed 1",26,4.6875,6.2923
+"Transformer S trained on the classes, seed 1",27,4.8150,6.5090
+"Transformer S trained on the classes, seed 1",28,4.9446,6.7248
+"Transformer S trained on the classes, seed 1",29,5.0725,6.9432
+"Transformer S trained on the classes, seed 1",30,5.1990,7.1533
+"Transformer S trained on the classes, seed 1",31,5.3273,7.3727
+"Transformer S trained on the classes, seed 1",32,5.4554,7.5953
+"Transformer S trained on the classes, seed 1",35,5.8306,8.2397
+"Transformer S trained on the classes, seed 1",38,6.2133,8.9040
+"Transformer S trained on the classes, seed 1",41,6.5869,9.5590
+"Transformer S trained on the classes, seed 1",45,7.0930,10.4248
+"Transformer S trained on the classes, seed 1",49,7.5965,11.2712
+"Transformer S trained on the classes, seed 1",54,8.2294,12.3300
+"Transformer S trained on the classes, seed 1",59,8.8571,13.3968
+"Transformer S trained on the classes, seed 1",64,9.5024,14.4460
+"Transformer S trained on the classes, seed 1",70,10.2797,15.7142
+"Transformer S trained on the classes, seed 1",76,11.0384,16.9583
+"Transformer S trained on the classes, seed 1",83,11.9113,18.4212
+"Transformer S trained on the classes, seed 1",91,12.8766,20.0508
+"Transformer S trained on the classes, seed 1",99,13.8417,21.7470
+"Transformer S trained on the classes, seed 1",108,14.8879,23.6102
+"Transformer S trained on the classes, seed 1",117,15.9288,25.4652
+"Transformer S trained on the classes, seed 1",128,17.1614,27.7068
+"Transformer S trained on the classes, seed 1",140,18.4879,30.1843
+"Transformer S trained on the classes, seed 1",152,19.8026,32.6507
+"Transformer S trained on the classes, seed 1",166,21.2469,35.4757
+"Transformer S trained on the classes, seed 1",181,22.8081,38.5233
+"Transformer S trained on the classes, seed 1",197,24.4208,41.7333
+"Transformer S trained on the classes, seed 1",215,26.2073,45.3632
+"Transformer S trained on the classes, seed 1",235,28.1792,49.3807
+"Transformer S trained on the classes, seed 1",256,30.2386,53.6215
+"Transformer S trained on the classes, seed 2",1,0.4547,0.5050
+"Transformer S trained on the classes, seed 2",2,0.8433,0.8253
+"Transformer S trained on the classes, seed 2",3,1.1973,1.1028
+"Transformer S trained on the classes, seed 2",4,1.4742,1.3643
+"Transformer S trained on the classes, seed 2",5,1.6943,1.5993
+"Transformer S trained on the classes, seed 2",6,1.8994,1.8488
+"Transformer S trained on the classes, seed 2",7,2.0776,2.0805
+"Transformer S trained on the classes, seed 2",8,2.2479,2.3135
+"Transformer S trained on the classes, seed 2",9,2.4011,2.5425
+"Transformer S trained on the classes, seed 2",10,2.5504,2.7848
+"Transformer S trained on the classes, seed 2",11,2.7023,3.0102
+"Transformer S trained on the classes, seed 2",12,2.8531,3.2498
+"Transformer S trained on the classes, seed 2",13,3.0022,3.4848
+"Transformer S trained on the classes, seed 2",14,3.1510,3.7138
+"Transformer S trained on the classes, seed 2",15,3.2987,3.9413
+"Transformer S trained on the classes, seed 2",16,3.4461,4.1698
+"Transformer S trained on the classes, seed 2",17,3.5924,4.3987
+"Transformer S trained on the classes, seed 2",18,3.7341,4.6168
+"Transformer S trained on the classes, seed 2",19,3.8774,4.8472
+"Transformer S trained on the classes, seed 2",20,4.0209,5.0752
+"Transformer S trained on the classes, seed 2",21,4.1678,5.3020
+"Transformer S trained on the classes, seed 2",22,4.3084,5.5272
+"Transformer S trained on the classes, seed 2",23,4.4542,5.7537
+"Transformer S trained on the classes, seed 2",24,4.5998,5.9777
+"Transformer S trained on the classes, seed 2",25,4.7402,6.1987
+"Transformer S trained on the classes, seed 2",26,4.8807,6.4288
+"Transformer S trained on the classes, seed 2",27,5.0219,6.6518
+"Transformer S trained on the classes, seed 2",28,5.1656,6.8722
+"Transformer S trained on the classes, seed 2",29,5.3038,7.0958
+"Transformer S trained on the classes, seed 2",30,5.4381,7.3162
+"Transformer S trained on the classes, seed 2",31,5.5794,7.5407
+"Transformer S trained on the classes, seed 2",32,5.7208,7.7703
+"Transformer S trained on the classes, seed 2",35,6.1352,8.4412
+"Transformer S trained on the classes, seed 2",38,6.5469,9.1120
+"Transformer S trained on the classes, seed 2",41,6.9570,9.7837
+"Transformer S trained on the classes, seed 2",45,7.5087,10.6795
+"Transformer S trained on the classes, seed 2",49,8.0558,11.5528
+"Transformer S trained on the classes, seed 2",54,8.7515,12.6487
+"Transformer S trained on the classes, seed 2",59,9.4512,13.7457
+"Transformer S trained on the classes, seed 2",64,10.1614,14.8162
+"Transformer S trained on the classes, seed 2",70,11.0253,16.1197
+"Transformer S trained on the classes, seed 2",76,11.8982,17.4002
+"Transformer S trained on the classes, seed 2",83,12.9084,18.8967
+"Transformer S trained on the classes, seed 2",91,14.0187,20.5442
+"Transformer S trained on the classes, seed 2",99,15.1359,22.2650
+"Transformer S trained on the classes, seed 2",108,16.3373,24.1587
+"Transformer S trained on the classes, seed 2",117,17.5301,26.0502
+"Transformer S trained on the classes, seed 2",128,18.9223,28.3307
+"Transformer S trained on the classes, seed 2",140,20.4402,30.8122
+"Transformer S trained on the classes, seed 2",152,21.9630,33.3090
+"Transformer S trained on the classes, seed 2",166,23.6645,36.1855
+"Transformer S trained on the classes, seed 2",181,25.5425,39.2775
+"Transformer S trained on the classes, seed 2",197,27.4880,42.5335
+"Transformer S trained on the classes, seed 2",215,29.6817,46.1938
+"Transformer S trained on the classes, seed 2",235,32.0727,50.2522
+"Transformer S trained on the classes, seed 2",256,34.4765,54.5472
+"Transformer S trained on the classes, seed 3",1,0.4599,0.5050
+"Transformer S trained on the classes, seed 3",2,0.8565,0.8253
+"Transformer S trained on the classes, seed 3",3,1.2091,1.1028
+"Transformer S trained on the classes, seed 3",4,1.4981,1.3918
+"Transformer S trained on the classes, seed 3",5,1.7222,1.6338
+"Transformer S trained on the classes, seed 3",6,1.9201,1.8772
+"Transformer S trained on the classes, seed 3",7,2.0953,2.1163
+"Transformer S trained on the classes, seed 3",8,2.2572,2.3472
+"Transformer S trained on the classes, seed 3",9,2.4083,2.5810
+"Transformer S trained on the classes, seed 3",10,2.5608,2.8163
+"Transformer S trained on the classes, seed 3",11,2.7159,3.0473
+"Transformer S trained on the classes, seed 3",12,2.8686,3.2858
+"Transformer S trained on the classes, seed 3",13,3.0199,3.5263
+"Transformer S trained on the classes, seed 3",14,3.1685,3.7555
+"Transformer S trained on the classes, seed 3",15,3.3170,3.9887
+"Transformer S trained on the classes, seed 3",16,3.4688,4.2183
+"Transformer S trained on the classes, seed 3",17,3.6158,4.4468
+"Transformer S trained on the classes, seed 3",18,3.7568,4.6665
+"Transformer S trained on the classes, seed 3",19,3.9015,4.8955
+"Transformer S trained on the classes, seed 3",20,4.0447,5.1240
+"Transformer S trained on the classes, seed 3",21,4.1927,5.3557
+"Transformer S trained on the classes, seed 3",22,4.3347,5.5803
+"Transformer S trained on the classes, seed 3",23,4.4805,5.8120
+"Transformer S trained on the classes, seed 3",24,4.6263,6.0378
+"Transformer S trained on the classes, seed 3",25,4.7681,6.2643
+"Transformer S trained on the classes, seed 3",26,4.9101,6.4902
+"Transformer S trained on the classes, seed 3",27,5.0535,6.7125
+"Transformer S trained on the classes, seed 3",28,5.1950,6.9293
+"Transformer S trained on the classes, seed 3",29,5.3339,7.1587
+"Transformer S trained on the classes, seed 3",30,5.4703,7.3768
+"Transformer S trained on the classes, seed 3",31,5.6113,7.5988
+"Transformer S trained on the classes, seed 3",32,5.7576,7.8202
+"Transformer S trained on the classes, seed 3",35,6.1631,8.4838
+"Transformer S trained on the classes, seed 3",38,6.5704,9.1633
+"Transformer S trained on the classes, seed 3",41,6.9752,9.8425
+"Transformer S trained on the classes, seed 3",45,7.5158,10.7340
+"Transformer S trained on the classes, seed 3",49,8.0544,11.6098
+"Transformer S trained on the classes, seed 3",54,8.7257,12.7093
+"Transformer S trained on the classes, seed 3",59,9.3959,13.8050
+"Transformer S trained on the classes, seed 3",64,10.0823,14.8977
+"Transformer S trained on the classes, seed 3",70,10.9101,16.2127
+"Transformer S trained on the classes, seed 3",76,11.7313,17.4888
+"Transformer S trained on the classes, seed 3",83,12.6729,18.9950
+"Transformer S trained on the classes, seed 3",91,13.7219,20.6698
+"Transformer S trained on the classes, seed 3",99,14.7821,22.3912
+"Transformer S trained on the classes, seed 3",108,15.9285,24.3143
+"Transformer S trained on the classes, seed 3",117,17.0673,26.2260
+"Transformer S trained on the classes, seed 3",128,18.4200,28.5245
+"Transformer S trained on the classes, seed 3",140,19.8809,31.0360
+"Transformer S trained on the classes, seed 3",152,21.3177,33.5517
+"Transformer S trained on the classes, seed 3",166,22.9236,36.4313
+"Transformer S trained on the classes, seed 3",181,24.6775,39.5438
+"Transformer S trained on the classes, seed 3",197,26.4924,42.8190
+"Transformer S trained on the classes, seed 3",215,28.4857,46.5003
+"Transformer S trained on the classes, seed 3",235,30.7268,50.5745
+"Transformer S trained on the classes, seed 3",256,33.0669,54.8728
+"Transformer S trained on outputs of programs, seed 0",1,0.5538,0.5050
+"Transformer S trained on outputs of programs, seed 0",2,0.9030,0.8253
+"Transformer S trained on outputs of programs, seed 0",3,1.2552,1.1378
+"Transformer S trained on outputs of programs, seed 0",4,1.5631,1.4272
+"Transformer S trained on outputs of programs, seed 0",5,1.8386,1.7347
+"Transformer S trained on outputs of programs, seed 0",6,2.0763,2.0195
+"Transformer S trained on outputs of programs, seed 0",7,2.2963,2.2842
+"Transformer S trained on outputs of programs, seed 0",8,2.5060,2.5465
+"Transformer S trained on outputs of programs, seed 0",9,2.7046,2.8045
+"Transformer S trained on outputs of programs, seed 0",10,2.8964,3.0595
+"Transformer S trained on outputs of programs, seed 0",11,3.0930,3.3050
+"Transformer S trained on outputs of programs, seed 0",12,3.2914,3.5707
+"Transformer S trained on outputs of programs, seed 0",13,3.4938,3.8298
+"Transformer S trained on outputs of programs, seed 0",14,3.6975,4.0713
+"Transformer S trained on outputs of programs, seed 0",15,3.9045,4.3057
+"Transformer S trained on outputs of programs, seed 0",16,4.1193,4.5438
+"Transformer S trained on outputs of programs, seed 0",17,4.3277,4.7802
+"Transformer S trained on outputs of programs, seed 0",18,4.5464,5.0168
+"Transformer S trained on outputs of programs, seed 0",19,4.7669,5.2488
+"Transformer S trained on outputs of programs, seed 0",20,4.9903,5.4780
+"Transformer S trained on outputs of programs, seed 0",21,5.2188,5.7062
+"Transformer S trained on outputs of programs, seed 0",22,5.4440,5.9350
+"Transformer S trained on outputs of programs, seed 0",23,5.6657,6.1685
+"Transformer S trained on outputs of programs, seed 0",24,5.8846,6.3903
+"Transformer S trained on outputs of programs, seed 0",25,6.1168,6.6197
+"Transformer S trained on outputs of programs, seed 0",26,6.3489,6.8495
+"Transformer S trained on outputs of programs, seed 0",27,6.5831,7.0733
+"Transformer S trained on outputs of programs, seed 0",28,6.8129,7.2965
+"Transformer S trained on outputs of programs, seed 0",29,7.0457,7.5250
+"Transformer S trained on outputs of programs, seed 0",30,7.2754,7.7423
+"Transformer S trained on outputs of programs, seed 0",31,7.5060,7.9688
+"Transformer S trained on outputs of programs, seed 0",32,7.7341,8.2002
+"Transformer S trained on outputs of programs, seed 0",35,8.4324,8.8747
+"Transformer S trained on outputs of programs, seed 0",38,9.1379,9.5343
+"Transformer S trained on outputs of programs, seed 0",41,9.8532,10.1998
+"Transformer S trained on outputs of programs, seed 0",45,10.8594,11.0807
+"Transformer S trained on outputs of programs, seed 0",49,11.8737,11.9523
+"Transformer S trained on outputs of programs, seed 0",54,13.1857,13.0513
+"Transformer S trained on outputs of programs, seed 0",59,14.4821,14.1547
+"Transformer S trained on outputs of programs, seed 0",64,15.8269,15.2555
+"Transformer S trained on outputs of programs, seed 0",70,17.4162,16.5883
+"Transformer S trained on outputs of programs, seed 0",76,18.9155,17.8720
+"Transformer S trained on outputs of programs, seed 0",83,20.5545,19.3912
+"Transformer S trained on outputs of programs, seed 0",91,22.3577,21.0888
+"Transformer S trained on outputs of programs, seed 0",99,24.0646,22.8152
+"Transformer S trained on outputs of programs, seed 0",108,25.8920,24.7038
+"Transformer S trained on outputs of programs, seed 0",117,27.7215,26.5968
+"Transformer S trained on outputs of programs, seed 0",128,29.8136,28.8693
+"Transformer S trained on outputs of programs, seed 0",140,31.9806,31.3535
+"Transformer S trained on outputs of programs, seed 0",152,33.9759,33.7998
+"Transformer S trained on outputs of programs, seed 0",166,36.2300,36.6830
+"Transformer S trained on outputs of programs, seed 0",181,38.6951,39.7870
+"Transformer S trained on outputs of programs, seed 0",197,41.2642,43.0508
+"Transformer S trained on outputs of programs, seed 0",215,43.9537,46.6835
+"Transformer S trained on outputs of programs, seed 0",235,46.9074,50.6955
+"Transformer S trained on outputs of programs, seed 0",256,50.2017,54.9975
+"Transformer S trained on outputs of programs, seed 1",1,0.5555,0.5050
+"Transformer S trained on outputs of programs, seed 1",2,0.8990,0.8253
+"Transformer S trained on outputs of programs, seed 1",3,1.2544,1.1378
+"Transformer S trained on outputs of programs, seed 1",4,1.5681,1.4547
+"Transformer S trained on outputs of programs, seed 1",5,1.8437,1.7590
+"Transformer S trained on outputs of programs, seed 1",6,2.0811,2.0423
+"Transformer S trained on outputs of programs, seed 1",7,2.3047,2.3130
+"Transformer S trained on outputs of programs, seed 1",8,2.5167,2.5833
+"Transformer S trained on outputs of programs, seed 1",9,2.7186,2.8473
+"Transformer S trained on outputs of programs, seed 1",10,2.9185,3.1055
+"Transformer S trained on outputs of programs, seed 1",11,3.1221,3.3578
+"Transformer S trained on outputs of programs, seed 1",12,3.3301,3.6285
+"Transformer S trained on outputs of programs, seed 1",13,3.5385,3.8948
+"Transformer S trained on outputs of programs, seed 1",14,3.7465,4.1463
+"Transformer S trained on outputs of programs, seed 1",15,3.9566,4.3897
+"Transformer S trained on outputs of programs, seed 1",16,4.1729,4.6197
+"Transformer S trained on outputs of programs, seed 1",17,4.3782,4.8493
+"Transformer S trained on outputs of programs, seed 1",18,4.5888,5.0793
+"Transformer S trained on outputs of programs, seed 1",19,4.8045,5.3160
+"Transformer S trained on outputs of programs, seed 1",20,5.0166,5.5445
+"Transformer S trained on outputs of programs, seed 1",21,5.2409,5.7662
+"Transformer S trained on outputs of programs, seed 1",22,5.4577,5.9867
+"Transformer S trained on outputs of programs, seed 1",23,5.6737,6.2190
+"Transformer S trained on outputs of programs, seed 1",24,5.8833,6.4425
+"Transformer S trained on outputs of programs, seed 1",25,6.1024,6.6678
+"Transformer S trained on outputs of programs, seed 1",26,6.3209,6.8910
+"Transformer S trained on outputs of programs, seed 1",27,6.5493,7.1178
+"Transformer S trained on outputs of programs, seed 1",28,6.7587,7.3390
+"Transformer S trained on outputs of programs, seed 1",29,6.9755,7.5642
+"Transformer S trained on outputs of programs, seed 1",30,7.1856,7.7828
+"Transformer S trained on outputs of programs, seed 1",31,7.3978,8.0028
+"Transformer S trained on outputs of programs, seed 1",32,7.6072,8.2258
+"Transformer S trained on outputs of programs, seed 1",35,8.2529,8.8808
+"Transformer S trained on outputs of programs, seed 1",38,8.8838,9.5408
+"Transformer S trained on outputs of programs, seed 1",41,9.5131,10.1948
+"Transformer S trained on outputs of programs, seed 1",45,10.3725,11.0818
+"Transformer S trained on outputs of programs, seed 1",49,11.2204,11.9658
+"Transformer S trained on outputs of programs, seed 1",54,12.3891,13.0845
+"Transformer S trained on outputs of programs, seed 1",59,13.5604,14.2018
+"Transformer S trained on outputs of programs, seed 1",64,14.7020,15.3098
+"Transformer S trained on outputs of programs, seed 1",70,16.1289,16.6367
+"Transformer S trained on outputs of programs, seed 1",76,17.5686,17.9930
+"Transformer S trained on outputs of programs, seed 1",83,19.2503,19.5655
+"Transformer S trained on outputs of programs, seed 1",91,21.0741,21.3257
+"Transformer S trained on outputs of programs, seed 1",99,22.9178,23.1070
+"Transformer S trained on outputs of programs, seed 1",108,24.8563,25.0855
+"Transformer S trained on outputs of programs, seed 1",117,26.7898,27.0998
+"Transformer S trained on outputs of programs, seed 1",128,29.0621,29.5413
+"Transformer S trained on outputs of programs, seed 1",140,31.5751,32.2207
+"Transformer S trained on outputs of programs, seed 1",152,34.1727,34.9483
+"Transformer S trained on outputs of programs, seed 1",166,37.3324,38.1532
+"Transformer S trained on outputs of programs, seed 1",181,40.4941,41.5743
+"Transformer S trained on outputs of programs, seed 1",197,43.7745,45.1412
+"Transformer S trained on outputs of programs, seed 1",215,47.6371,49.1613
+"Transformer S trained on outputs of programs, seed 1",235,51.9177,53.6215
+"Transformer S trained on outputs of programs, seed 1",256,56.1639,58.3383

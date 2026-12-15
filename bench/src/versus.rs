@@ -39,7 +39,7 @@ use strpred::wm::WeightedMajority;
 use strpred::{Predictor, Symbol, seq};
 
 use crate::eval::{MistakeCode, Outcome, evaluate};
-use crate::yardstick::Backoff;
+use crate::yardstick::{Backoff, Majority};
 use crate::{oeis, synthetic};
 
 /// One sequence of a suite.
@@ -408,11 +408,22 @@ fn field(alphabet: u32) -> u32 {
 /// One of the crate's predictors or yardsticks, by name: `lzp`, `lzm`,
 /// `tp2`, `tp3`, `tp6`, `p3`, `vote`, `bm` (Berlekamp-Massey over the
 /// smallest field that holds the alphabet), `vote3` (the vote with it as a
-/// third expert), `tlzp`, `tbm` and `tvote` (the tolerant LZP, the tolerant
-/// Berlekamp-Massey and the vote over them and P³), or `backoff:K`.
-fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
+/// third expert), `vote5` (the vote over LZP, TP(2), TP(3), P³ and
+/// Berlekamp-Massey), `tlzp`, `tbm` and `tvote` (the tolerant LZP, the
+/// tolerant Berlekamp-Massey and the vote over them and P³), `majority`
+/// (the most frequent symbol so far), or `backoff:K`.
+pub fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
     match name {
         "bm" => Box::new(BerlekampMassey::new(field(alphabet))),
+        "vote5" => Box::new(
+            WeightedMajority::new()
+                .with(RlbwtLzp::new())
+                .with(Tp::new(2))
+                .with(Tp::new(3))
+                .with(P3::new(&[2, 3]))
+                .with(BerlekampMassey::with_cap(field(alphabet), BM_CAP)),
+        ),
+        "majority" => Box::new(Majority::default()),
         "vote3" => Box::new(
             WeightedMajority::new()
                 .with(RlbwtLzp::new())
@@ -433,7 +444,7 @@ fn named(name: &str, alphabet: u32) -> Box<dyn Predictor> {
             Some(k) => Box::new(Backoff::new(k)),
             None => {
                 eprintln!(
-                    "a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | bm | vote3 | tlzp | tbm | tvote | backoff:K"
+                    "a predictor: lzp | lzm | tp2 | tp3 | tp6 | p3 | vote | bm | vote3 | vote5 | tlzp | tbm | tvote | majority | backoff:K"
                 );
                 std::process::exit(2);
             }

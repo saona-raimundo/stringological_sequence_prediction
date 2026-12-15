@@ -1,11 +1,12 @@
 # Drivers for other people's predictors
 
 The head-to-head comparisons of [BENCHMARKS.md](../../BENCHMARKS.md) run the
-earlier approaches in the implementations of their own authors. Nothing of
-those implementations is in this repository: each is fetched by hand into
-`bench/third_party/` (ignored by Git) or installed with `pip`, and a
-*driver* -- a thin program that contains no prediction algorithm -- feeds it
-sequences and writes down its guesses.
+earlier approaches in the implementations of their own authors, and
+[NEURAL.md](../../NEURAL.md) trains a Transformer with the code of the paper
+it comes from. Nothing of those implementations is in this repository: each
+is fetched by hand into `bench/third_party/` (ignored by Git) or installed
+with `pip`, and a *driver* -- a thin program that contains no prediction
+algorithm -- feeds it sequences and writes down its guesses.
 
 ## The exchange format
 
@@ -29,6 +30,8 @@ guess for the first symbol, for which the crate's predictors have none.
 | `vmm/VmmDriver.java` | the VMM package of R. Begleiter, R. El-Yaniv and G. Yona (PPM-C, DE-CTW, BI-CTW, LZ78, LZ-MS, PST), the Java code of their JAIR 2004 study, as redistributed in `github.com/locklin/VMM` (`inst/java/vmm.jar`, `trove.jar`) | commit `bcbc3fb` | GPL (2 or later in the Java sources) |
 | `lz78/` | `lz78-rust`, the LZ78 sequential probability assignment of N. Sagan and T. Weissman, `github.com/NSagan271/lz78_rust` | commit `fb7c7ab` | none stated |
 | `python/ctw_deepmind.py` | `models/ctw.py` of `github.com/google-deepmind/neural_networks_solomonoff_induction` ("Learning Universal Predictors") | commit `d938e63` | Apache 2.0 |
+| `python/transformer_deepmind.py` | `models/transformer.py` of the same repository, with the loss and the update of its `train.py`; on `jax` 0.12.1, `dm-haiku` 0.0.17, `optax` 0.2.9 | commit `d938e63` | Apache 2.0 |
+| `python/check_sources.py` | `data/utms.py` and `data/ctw_data_generator.py` of the same repository: no predictor, the sources of sequences that `bench/src/sources.rs` ports | commit `d938e63` | Apache 2.0 |
 | `python/rpni_aalpy.py` | RPNI of AALpy, `github.com/DES-Lab/AALpy` | 2.0.0 | MIT |
 | `python/berlekamp_massey.py` | `galois.berlekamp_massey`, `github.com/mhostetter/galois` | 0.4.11 | MIT |
 | `python/forecast.py` | `chronos-forecasting` 2.3.2 with the weights `amazon/chronos-bolt-small`, `amazon/chronos-bolt-base`, `amazon/chronos-2`; `timesfm` 3.0.2 with the weights `google/timesfm-2.5-200m-pytorch`, `google/timesfm-3.0-pytorch`; on `torch` 2.15 | as named | Apache 2.0 (the libraries) |
@@ -50,7 +53,7 @@ cargo build --release --manifest-path drivers/lz78/Cargo.toml
 ```
 
 ```bash
-python3 -m venv venv-small && venv-small/bin/pip install numpy jax jaxtyping aalpy galois
+python3 -m venv venv-small && venv-small/bin/pip install numpy jax jaxtyping aalpy galois dm-haiku optax dm-tree absl-py tqdm matplotlib
 ```
 
 ```bash
@@ -116,6 +119,52 @@ with it.
 
 ```bash
 venv-small/bin/python -I drivers/python/ctw_deepmind.py third_party 32 < sequences > guesses
+```
+
+With a third argument it writes probabilities instead of guesses, for
+`strpred-bench regret`: `PREFIX.lp`, `PREFIX.arg`, `PREFIX.odds` and
+`PREFIX.info` (see [`../README.md`](../README.md)).
+
+```bash
+venv-small/bin/python -I drivers/python/ctw_deepmind.py third_party 24 work/pred/voms.256.ctw24 < work/test/voms.256.seq
+```
+
+**DeepMind's Transformer** is the only predictor here that is trained
+before it is used. `train` reads the stream of a source from its standard
+input (`strpred-bench sample`: 128 sequences of 256 symbols per step, each
+seen once), and makes the steps of the released `train.py` -- its loss, its
+Adam update -- on the released network, in the paper's size `S`, `M` or
+`L`. Positions after the end of a sequence that stopped early do not count
+in the loss. The driver adds what the released loop lacks: a log
+(`OUT.log`: step, seconds, seconds of processor, mean loss in bits per
+sequence since the last line), saved parameters (`OUT.stepK.npz`, with the
+state of the optimizer, so that a run can go on: `--resume`), a choice of
+the learning rate (`--lr`, and `--decay K`: constant up to step `K`, then
+falling linearly to zero at the last step) and of the seed.
+
+```bash
+target/release/strpred-bench sample classes 1 0 256 | venv-small/bin/python -I drivers/python/transformer_deepmind.py train third_party S 2 8000 work/runs/classes.S --lr 3e-3 --save 1000,8000
+```
+
+`predict` runs saved parameters on a test set and writes the same four
+files as the CTW driver. The network sees a whole sequence at once, as in
+the paper; with `--window 256` it sees the last 256 symbols at most, for
+sequences longer than those it was trained on. `count` prints the number of
+parameters of the three sizes.
+
+```bash
+venv-small/bin/python -I drivers/python/transformer_deepmind.py predict third_party S 2 work/runs/classes.S.step8000.npz work/pred/classes.256.S < work/test/classes.256.seq
+```
+
+**The sources of the paper** are not predictors, but the ports of
+`bench/src/sources.rs` are checked against them in the same way:
+`check_sources.py` replays through the released machine every program that
+`strpred-bench sample --trace` drew, asks the released Markov source for
+its probabilities along every sequence, and compares. `neural/check.sh`
+runs it:
+
+```bash
+neural/check.sh
 ```
 
 **RPNI** gets the positions `0 .. t-1`, written in a base, as words, and the

@@ -1,0 +1,25 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,2000,120.9647,1.7472,,256.0000,0.0000,0.000000,
+"uniform distribution",all,512,2000,242.0780,3.4972,,512.0000,0.0000,0.000000,
+"uniform distribution",all,1024,2000,484.5741,6.9979,,1024.0000,0.0000,0.000000,
+"uniform distribution",voms,256,2000,120.9647,1.7472,,256.0000,0.0000,0.000000,
+"uniform distribution",voms,512,2000,242.0780,3.4972,,512.0000,0.0000,0.000000,
+"uniform distribution",voms,1024,2000,484.5741,6.9979,,1024.0000,0.0000,0.000000,
+"the source itself",all,256,2000,0.0000,0.0000,,43.0800,0.7672,0.831719,
+"the source itself",all,512,2000,0.0000,0.0000,,86.2455,1.5266,0.831552,
+"the source itself",all,1024,2000,0.0000,0.0000,,172.1180,3.0458,0.831916,
+"the source itself",voms,256,2000,0.0000,0.0000,,43.0800,0.7672,0.831719,
+"the source itself",voms,512,2000,0.0000,0.0000,,86.2455,1.5266,0.831552,
+"the source itself",voms,1024,2000,0.0000,0.0000,,172.1180,3.0458,0.831916,
+"Transformer S, seed 0, a window of 256",all,256,2000,9.6644,0.2211,,46.6555,0.8160,0.817752,5.254
+"Transformer S, seed 0, a window of 256",all,512,2000,14.6370,0.3901,,91.5005,1.5997,0.821288,5.254
+"Transformer S, seed 0, a window of 256",all,1024,2000,24.5057,0.7292,,180.6055,3.1675,0.823627,5.254
+"Transformer S, seed 0, a window of 256",voms,256,2000,9.6644,0.2211,,46.6555,0.8160,0.817752,5.254
+"Transformer S, seed 0, a window of 256",voms,512,2000,14.6370,0.3901,,91.5005,1.5997,0.821288,5.254
+"Transformer S, seed 0, a window of 256",voms,1024,2000,24.5057,0.7292,,180.6055,3.1675,0.823627,5.254
+"Transformer S, seed 1, a window of 256",all,256,2000,9.6418,0.2184,,46.5760,0.8131,0.818063,6.167
+"Transformer S, seed 1, a window of 256",all,512,2000,14.6163,0.3843,,91.4420,1.5966,0.821402,6.167
+"Transformer S, seed 1, a window of 256",all,1024,2000,24.5076,0.7182,,180.6235,3.1657,0.823610,6.167
+"Transformer S, seed 1, a window of 256",voms,256,2000,9.6418,0.2184,,46.5760,0.8131,0.818063,6.167
+"Transformer S, seed 1, a window of 256",voms,512,2000,14.6163,0.3843,,91.4420,1.5966,0.821402,6.167
+"Transformer S, seed 1, a window of 256",voms,1024,2000,24.5076,0.7182,,180.6235,3.1657,0.823610,6.167

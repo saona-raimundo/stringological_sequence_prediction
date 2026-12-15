@@ -2,5 +2,6 @@
 /bench/target
 /bench/build
 /bench/third_party
+/bench/neural/work
 /bench/drivers/*/target
 __pycache__/

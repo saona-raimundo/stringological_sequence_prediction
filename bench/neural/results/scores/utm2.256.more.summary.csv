@@ -1,0 +1,19 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,74.9785,1.2134,,74.9785,1.2134,0.000000,
+"uniform distribution",utm,256,6000,74.9785,1.2134,,74.9785,1.2134,0.000000,
+"Transformer S, seed 0, 8000 steps",all,256,6000,11.2028,0.1777,,3.9577,0.0648,0.947216,9.981
+"Transformer S, seed 0, 8000 steps",utm,256,6000,11.2028,0.1777,,3.9577,0.0648,0.947216,9.981
+"Transformer S, seed 1, 8000 steps",all,256,6000,11.4089,0.1950,,4.0500,0.0710,0.945985,13.826
+"Transformer S, seed 1, 8000 steps",utm,256,6000,11.4089,0.1950,,4.0500,0.0710,0.945985,13.826
+"Transformer S trained on the classes, seed 0",all,256,6000,16.6625,0.3358,,5.0338,0.1096,0.932863,9.869
+"Transformer S trained on the classes, seed 0",utm,256,6000,16.6625,0.3358,,5.0338,0.1096,0.932863,9.869
+"Transformer S trained on the classes, seed 1",all,256,6000,15.8423,0.2861,,4.3378,0.0616,0.942146,12.137
+"Transformer S trained on the classes, seed 1",utm,256,6000,15.8423,0.2861,,4.3378,0.0616,0.942146,12.137
+"Transformer S trained on the classes, seed 2",all,256,6000,19.1415,0.3818,,4.7415,0.0911,0.936762,10.870
+"Transformer S trained on the classes, seed 2",utm,256,6000,19.1415,0.3818,,4.7415,0.0911,0.936762,10.870
+"Transformer S trained on the classes, seed 3",all,256,6000,17.5301,0.3225,,4.2828,0.0622,0.942879,12.626
+"Transformer S trained on the classes, seed 3",utm,256,6000,17.5301,0.3225,,4.2828,0.0622,0.942879,12.626
+"Transformer S trained on Markov sources, seed 0",all,256,6000,14.9283,0.2326,,4.4063,0.0735,0.941232,10.403
+"Transformer S trained on Markov sources, seed 0",utm,256,6000,14.9283,0.2326,,4.4063,0.0735,0.941232,10.403
+"Transformer S trained on Markov sources, seed 1",all,256,6000,14.8991,0.2318,,4.4180,0.0732,0.941076,13.715
+"Transformer S trained on Markov sources, seed 1",utm,256,6000,14.8991,0.2318,,4.4180,0.0732,0.941076,13.715

@@ -1,8 +1,10 @@
 # strpred-bench
 
-The harness behind [BENCHMARKS.md](../BENCHMARKS.md): it runs the predictors
-of `strpred` online on external data, next to three textbook yardsticks and
-to the compressors installed on the system.
+The harness behind [BENCHMARKS.md](../BENCHMARKS.md) and
+[NEURAL.md](../NEURAL.md): it runs the predictors of `strpred` online on
+external data, next to three textbook yardsticks and to the compressors
+installed on the system, and on random sequences of known sources, next to a
+neural network trained on them.
 
 It is a separate crate so that `strpred` itself keeps no dependency; the
 harness depends on `strpred` only, and calls `gzip`, `bzip2` and `xz` as
@@ -127,6 +129,84 @@ Three more commands:
   one more `NAME=GUESSES`.
 * `agree A B [SKIP]` checks that two runs made the same guesses.
 
+## Against a trained network
+
+[NEURAL.md](../NEURAL.md) follows the design of Grau-Moya et al., "Learning
+Universal Predictors" (ICML 2024): a source from which sequences can be
+drawn without end, a network trained on such sequences, and the cumulative
+regret on other sequences of the source. Two commands serve it.
+
+```bash
+cargo run --release -- sample --test work/test/classes.256 classes 1000003 6000 256
+```
+
+draws the sequences 0 to 5 999 of seed 1000003 of a source, 256 symbols
+each, and writes them as a test set: `PREFIX.seq` in the exchange format,
+`PREFIX.meta` with what every sequence is (its class, the size of what made
+it, its length, its number of Lempel-Ziv phrases) and, for a random source,
+`PREFIX.theta` with the probability the source gave a 1 at every step.
+Without `--test` the sequences go to the standard output, one byte per
+symbol and `LENGTH` bytes per sequence (255 after the end of a sequence that
+stopped early), and a `COUNT` of 0 means without end: this is the stream a
+network is trained on. Sequence `i` of a seed is a function of the two, so a
+stream can be taken up where it was left.
+
+The sources (`src/sources.rs`) are the two of that paper, ported from its
+released code -- `voms` (variable-order Markov sources; `voms-text` reads
+the context tree as the paper's text does) and `utm17`, `utm2` (the outputs
+of random programs for the paper's machine, over 17 or 2 symbols) -- and the
+classes the crate's predictors are made for: `periodic`, `sturmian`,
+`morphic`, `automatic`, `zipline`, `lfsr`, and `classes`, which draws one of
+the six. `sample --trace` writes, for the paper's sources, everything that
+made a sequence, for the comparison with the released code.
+
+```bash
+cargo run --release -- regret work/test/classes.256 --csv scores/classes.256 -- "CTW=work/pred/classes.256.ctw24"
+```
+
+runs the crate's predictors on a test set, turns their guesses into
+probabilities (`src/regret.rs`; NEURAL.md, §3), and prints for each the mean
+cumulative regret in bits, the mistakes and the time per symbol, on the
+whole set and on every class in it, next to the programs that wrote down
+their probabilities (`NAME=PREFIX`). Such a program writes `PREFIX.lp`, the
+natural logarithm of the probability it gave the symbol that came (32-bit
+floats, one per symbol of the test set, in order); `PREFIX.arg`, the symbol
+it found most probable (bytes); for a random binary source `PREFIX.odds`,
+the logarithm of its odds of a 1, from which the expected regret is
+computed; and `PREFIX.info`, the time it took.
+
+| option | |
+|---|---|
+| `--at 256,1024` | the lengths at which the tables are made (default: the whole length) |
+| `--own lzp,bm` | which of the crate's predictors are run (default `lzp,tp2,tp3,p3,bm`, with their vote and their mixture); `none` for the programs alone |
+| `--threads 4` | sequences are run in parallel; the time per symbol is only meaningful with 1 |
+| `--csv PREFIX` | also writes `PREFIX.summary.csv`, `PREFIX.curves.csv` (the regret and the mistakes along the sequence) and `PREFIX.sequences.csv` (one line per predictor and sequence) |
+| `--title TEXT` | the heading of the tables |
+
+The runs of NEURAL.md are three scripts, to be run from `bench/` once the
+drivers are set up ([`drivers/README.md`](drivers/README.md)):
+
+```bash
+neural/check.sh
+```
+
+compares the ported sources with the released code, symbol by symbol, and
+the sizes of the network with the paper's;
+
+```bash
+neural/run.sh sets sweep train ctw predict score timing more paired figures
+```
+
+makes the test sets, trains the networks (hours of four cores), runs them
+and the paper's Context Tree Weighting on the test sets, scores everything
+into `neural/results/scores`, trains the networks again from other initial
+parameters (`more`: two more hours), sets them against the other predictors
+sequence by sequence (`paired`), and draws the figures. The stages can
+be run one at a time; all but `sweep` and `train`, which train, only make
+what is missing. The large files (test sets, predictions) go to
+`neural/work`, which Git ignores; the logs of training, the tables and the
+trained parameters are kept in `neural/results`.
+
 ## What is measured
 
 * **Error rate**: every predictor starts from nothing, guesses each symbol
@@ -145,3 +225,6 @@ Three more commands:
   guesses, their total log-loss, in the same unit as the induced code.
 * **Compressors**: `gzip -9`, `bzip2 -9` and `xz -9e`, sizes in bits per
   input byte, container included.
+* **Cumulative regret** (`regret`): the bits that a predictor's
+  probabilities lose, over a sequence, to the source that made it; see
+  above and NEURAL.md.

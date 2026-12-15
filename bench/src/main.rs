@@ -10,6 +10,8 @@
 //! strpred-bench guess PREDICTOR SUITE...    the guesses of one of the crate's predictors, in the same format
 //! strpred-bench sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES...   the same at the positions the programs answered
 //! strpred-bench agree GUESSES GUESSES [SKIP]         whether two files hold the same guesses
+//! strpred-bench sample [--test PREFIX | --trace] SOURCE SEED COUNT LENGTH   random sequences of a source
+//! strpred-bench regret TEST_PREFIX [options] [-- NAME=PREFIX...]   regret and accuracy on a test set
 //! ```
 //!
 //! A suite is `synthetic EXP [SKIP...]`, `small EXP`, `noisy EXP RATE SEED`, `files FILE...`,
@@ -18,11 +20,15 @@
 //!
 //! Every predictor is run online from an empty state: it guesses the next
 //! symbol, then sees it. See BENCHMARKS.md at the root of the repository
-//! for where the data comes from and for the results.
+//! for where the data comes from and for the results, and NEURAL.md for the
+//! last two commands: the comparison with neural sequence models
+//! (`sources.rs`, `regret.rs`).
 #![forbid(unsafe_code)]
 
 mod eval;
 mod oeis;
+mod regret;
+mod sources;
 mod synthetic;
 mod tools;
 mod versus;
@@ -442,6 +448,8 @@ fn main() {
             }
             versus::sampled(&suite, context, &mut programs);
         }
+        Some("sample") => sources::command(&args[1..]),
+        Some("regret") => regret::command(&args[1..]),
         Some("agree") if args.len() >= 3 => {
             let skip = args.get(3).map_or(0, |s| s.parse().expect("a position"));
             if !versus::agree(&args[1], &args[2], skip) {
@@ -450,7 +458,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP]"
+                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP] | sample [--test PREFIX | --trace] SOURCE SEED COUNT LENGTH | regret TEST_PREFIX [options] [-- NAME=PREFIX...]"
             );
             std::process::exit(2);
         }

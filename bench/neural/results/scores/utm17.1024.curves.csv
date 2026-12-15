@@ -1,0 +1,721 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,3.8300,0.9370
+"uniform distribution",2,7.3656,1.8020
+"uniform distribution",3,10.6111,2.5960
+"uniform distribution",4,13.6276,3.3340
+"uniform distribution",5,16.4357,4.0210
+"uniform distribution",6,19.0701,4.6655
+"uniform distribution",7,21.5614,5.2750
+"uniform distribution",8,23.9484,5.8590
+"uniform distribution",9,26.2313,6.4175
+"uniform distribution",10,28.3976,6.9475
+"uniform distribution",11,30.4925,7.4600
+"uniform distribution",12,32.5199,7.9560
+"uniform distribution",13,34.5043,8.4415
+"uniform distribution",14,36.4683,8.9220
+"uniform distribution",15,38.3956,9.3935
+"uniform distribution",16,40.2922,9.8575
+"uniform distribution",17,42.1724,10.3175
+"uniform distribution",18,44.0342,10.7730
+"uniform distribution",19,45.8797,11.2245
+"uniform distribution",20,47.7007,11.6700
+"uniform distribution",21,49.5012,12.1105
+"uniform distribution",22,51.2711,12.5435
+"uniform distribution",23,53.0287,12.9735
+"uniform distribution",24,54.7720,13.4000
+"uniform distribution",25,56.5112,13.8255
+"uniform distribution",26,58.2382,14.2480
+"uniform distribution",27,59.9549,14.6680
+"uniform distribution",28,61.6655,15.0865
+"uniform distribution",29,63.3700,15.5035
+"uniform distribution",30,65.0704,15.9195
+"uniform distribution",31,66.7646,16.3340
+"uniform distribution",32,68.4589,16.7485
+"uniform distribution",35,73.5192,17.9865
+"uniform distribution",38,78.5549,19.2185
+"uniform distribution",41,83.5804,20.4480
+"uniform distribution",45,90.2532,22.0805
+"uniform distribution",49,96.8892,23.7040
+"uniform distribution",54,105.1541,25.7260
+"uniform distribution",59,113.3331,27.7270
+"uniform distribution",64,121.4671,29.7170
+"uniform distribution",70,131.1708,32.0910
+"uniform distribution",76,140.7681,34.4390
+"uniform distribution",83,151.8881,37.1595
+"uniform distribution",91,164.5245,40.2510
+"uniform distribution",99,177.1322,43.3355
+"uniform distribution",108,191.2381,46.7865
+"uniform distribution",117,205.2254,50.2085
+"uniform distribution",128,222.2333,54.3695
+"uniform distribution",140,240.7250,58.8935
+"uniform distribution",152,259.0307,63.3720
+"uniform distribution",166,280.2405,68.5610
+"uniform distribution",181,302.8197,74.0850
+"uniform distribution",197,326.8029,79.9525
+"uniform distribution",215,353.0056,86.3630
+"uniform distribution",235,381.3296,93.2925
+"uniform distribution",256,410.8595,100.5170
+"uniform distribution",279,442.6804,108.3020
+"uniform distribution",304,476.5225,116.5815
+"uniform distribution",332,513.8431,125.7120
+"uniform distribution",362,552.9745,135.2855
+"uniform distribution",395,594.8280,145.5250
+"uniform distribution",431,637.9487,156.0745
+"uniform distribution",470,683.0130,167.0995
+"uniform distribution",512,729.7511,178.5340
+"uniform distribution",558,778.2774,190.4060
+"uniform distribution",609,829.3953,202.9120
+"uniform distribution",664,880.5458,215.4260
+"uniform distribution",724,931.2855,227.8395
+"uniform distribution",790,984.0853,240.7570
+"uniform distribution",861,1030.5557,252.1260
+"uniform distribution",939,1076.6295,263.3980
+"uniform distribution",1024,1123.3881,274.8375
+"LZP",1,3.8300,0.9370
+"LZP",2,6.3310,1.3460
+"LZP",3,8.8535,1.7635
+"LZP",4,11.2750,2.1690
+"LZP",5,13.3530,2.5195
+"LZP",6,15.3074,2.8480
+"LZP",7,17.1041,3.1525
+"LZP",8,18.7084,3.4245
+"LZP",9,20.1786,3.6765
+"LZP",10,21.4851,3.8955
+"LZP",11,22.6524,4.0890
+"LZP",12,23.6675,4.2550
+"LZP",13,24.6036,4.4080
+"LZP",14,25.4690,4.5510
+"LZP",15,26.2621,4.6805
+"LZP",16,26.9832,4.7975
+"LZP",17,27.6361,4.8985
+"LZP",18,28.2398,4.9920
+"LZP",19,28.8474,5.0875
+"LZP",20,29.3905,5.1715
+"LZP",21,29.8895,5.2485
+"LZP",22,30.3408,5.3175
+"LZP",23,30.7813,5.3875
+"LZP",24,31.1797,5.4495
+"LZP",25,31.5544,5.5055
+"LZP",26,31.8991,5.5590
+"LZP",27,32.2236,5.6080
+"LZP",28,32.5329,5.6565
+"LZP",29,32.8288,5.7020
+"LZP",30,33.1021,5.7445
+"LZP",31,33.3647,5.7850
+"LZP",32,33.6284,5.8275
+"LZP",35,34.3467,5.9385
+"LZP",38,34.9457,6.0215
+"LZP",41,35.4957,6.0980
+"LZP",45,36.1138,6.1770
+"LZP",49,36.6430,6.2450
+"LZP",54,37.2525,6.3255
+"LZP",59,37.7315,6.3860
+"LZP",64,38.1220,6.4285
+"LZP",70,38.5853,6.4765
+"LZP",76,38.9710,6.5090
+"LZP",83,39.3602,6.5385
+"LZP",91,39.7511,6.5655
+"LZP",99,40.1027,6.5885
+"LZP",108,40.7027,6.6390
+"LZP",117,41.2206,6.6845
+"LZP",128,41.6620,6.7150
+"LZP",140,42.1760,6.7550
+"LZP",152,42.7884,6.8200
+"LZP",166,43.4304,6.8810
+"LZP",181,43.9018,6.9165
+"LZP",197,44.2543,6.9320
+"LZP",215,46.7249,7.2230
+"LZP",235,47.6711,7.3190
+"LZP",256,48.3709,7.3795
+"LZP",279,49.1108,7.4400
+"LZP",304,49.9027,7.5060
+"LZP",332,50.9026,7.6035
+"LZP",362,51.6403,7.6640
+"LZP",395,52.1770,7.6970
+"LZP",431,55.5146,8.0960
+"LZP",470,56.4884,8.1900
+"LZP",512,57.3330,8.2670
+"LZP",558,57.9727,8.3165
+"LZP",609,59.4353,8.4760
+"LZP",664,60.3286,8.5575
+"LZP",724,60.7941,8.5895
+"LZP",790,61.2144,8.6190
+"LZP",861,62.2697,8.7345
+"LZP",939,62.5310,8.7495
+"LZP",1024,62.8608,8.7765
+"TP(2)",1,3.8300,0.9370
+"TP(2)",2,6.3310,1.3460
+"TP(2)",3,8.9791,1.8155
+"TP(2)",4,11.3041,2.1995
+"TP(2)",5,13.6722,2.6260
+"TP(2)",6,15.6019,2.9355
+"TP(2)",7,17.4620,3.2450
+"TP(2)",8,19.1154,3.5275
+"TP(2)",9,21.1432,3.9145
+"TP(2)",10,22.5328,4.1400
+"TP(2)",11,23.8062,4.3470
+"TP(2)",12,24.9675,4.5350
+"TP(2)",13,26.1038,4.7275
+"TP(2)",14,27.1571,4.9065
+"TP(2)",15,28.1064,5.0625
+"TP(2)",16,28.9765,5.2025
+"TP(2)",17,30.7360,5.5245
+"TP(2)",18,31.6435,5.6700
+"TP(2)",19,32.4805,5.8040
+"TP(2)",20,33.2490,5.9235
+"TP(2)",21,33.9367,6.0275
+"TP(2)",22,34.6130,6.1310
+"TP(2)",23,35.2347,6.2265
+"TP(2)",24,35.7959,6.3090
+"TP(2)",25,36.3905,6.4040
+"TP(2)",26,36.9573,6.4915
+"TP(2)",27,37.4827,6.5715
+"TP(2)",28,37.9744,6.6455
+"TP(2)",29,38.4332,6.7130
+"TP(2)",30,38.8615,6.7755
+"TP(2)",31,39.2652,6.8330
+"TP(2)",32,39.6617,6.8925
+"TP(2)",35,42.7396,7.3740
+"TP(2)",38,44.1654,7.5940
+"TP(2)",41,45.3721,7.7740
+"TP(2)",45,46.7521,7.9720
+"TP(2)",49,47.9316,8.1405
+"TP(2)",54,49.6025,8.3940
+"TP(2)",59,50.7964,8.5605
+"TP(2)",64,51.7446,8.6835
+"TP(2)",70,56.0196,9.2860
+"TP(2)",76,57.7160,9.5260
+"TP(2)",83,59.1891,9.7215
+"TP(2)",91,60.4857,9.8860
+"TP(2)",99,62.0429,10.0860
+"TP(2)",108,63.8580,10.3195
+"TP(2)",117,65.1840,10.4790
+"TP(2)",128,66.3063,10.6100
+"TP(2)",140,72.4170,11.4575
+"TP(2)",152,74.6137,11.7630
+"TP(2)",166,76.7841,12.0585
+"TP(2)",181,78.2790,12.2405
+"TP(2)",197,80.4564,12.5195
+"TP(2)",215,84.7945,13.0880
+"TP(2)",235,87.4687,13.4350
+"TP(2)",256,89.0658,13.6290
+"TP(2)",279,96.9543,14.7205
+"TP(2)",304,99.7086,15.0915
+"TP(2)",332,102.8821,15.5210
+"TP(2)",362,105.1209,15.8015
+"TP(2)",395,108.3495,16.2240
+"TP(2)",431,114.0519,16.9960
+"TP(2)",470,117.9263,17.5400
+"TP(2)",512,120.2496,17.8445
+"TP(2)",558,128.4948,19.0130
+"TP(2)",609,131.8576,19.4575
+"TP(2)",664,135.3230,19.9230
+"TP(2)",724,137.3108,20.1795
+"TP(2)",790,139.7390,20.4990
+"TP(2)",861,142.0775,20.8135
+"TP(2)",939,143.6753,21.0185
+"TP(2)",1024,144.5256,21.1170
+"TP(3)",1,3.8300,0.9370
+"TP(3)",2,6.3310,1.3460
+"TP(3)",3,8.9791,1.8155
+"TP(3)",4,11.4717,2.2635
+"TP(3)",5,13.5747,2.5980
+"TP(3)",6,15.5661,2.9225
+"TP(3)",7,17.4454,3.2420
+"TP(3)",8,19.1318,3.5360
+"TP(3)",9,20.7020,3.8060
+"TP(3)",10,22.6163,4.1685
+"TP(3)",11,23.9073,4.3770
+"TP(3)",12,25.0505,4.5595
+"TP(3)",13,26.1518,4.7420
+"TP(3)",14,27.1589,4.9095
+"TP(3)",15,28.0999,5.0685
+"TP(3)",16,28.9537,5.2075
+"TP(3)",17,29.7912,5.3470
+"TP(3)",18,30.5449,5.4660
+"TP(3)",19,31.3836,5.6075
+"TP(3)",20,32.2011,5.7455
+"TP(3)",21,32.9248,5.8640
+"TP(3)",22,33.5894,5.9715
+"TP(3)",23,34.1876,6.0675
+"TP(3)",24,34.7467,6.1535
+"TP(3)",25,35.2954,6.2420
+"TP(3)",26,35.8175,6.3235
+"TP(3)",27,36.2949,6.3970
+"TP(3)",28,38.1246,6.6895
+"TP(3)",29,38.8332,6.8075
+"TP(3)",30,39.4083,6.8985
+"TP(3)",31,39.9438,6.9840
+"TP(3)",32,40.4515,7.0650
+"TP(3)",35,41.7973,7.2670
+"TP(3)",38,43.0891,7.4690
+"TP(3)",41,44.1957,7.6340
+"TP(3)",45,45.4585,7.8165
+"TP(3)",49,46.6433,7.9910
+"TP(3)",54,47.9392,8.1760
+"TP(3)",59,50.1029,8.5125
+"TP(3)",64,51.5984,8.7400
+"TP(3)",70,53.0420,8.9465
+"TP(3)",76,54.1805,9.0935
+"TP(3)",83,57.7215,9.5680
+"TP(3)",91,60.4245,9.9715
+"TP(3)",99,62.0600,10.1990
+"TP(3)",108,63.6542,10.4075
+"TP(3)",117,65.9175,10.7290
+"TP(3)",128,67.5345,10.9430
+"TP(3)",140,69.3610,11.1855
+"TP(3)",152,71.1111,11.4150
+"TP(3)",166,74.2682,11.8470
+"TP(3)",181,77.6486,12.3575
+"TP(3)",197,79.9284,12.6825
+"TP(3)",215,84.1777,13.2600
+"TP(3)",235,87.6057,13.7255
+"TP(3)",256,94.6247,14.6775
+"TP(3)",279,98.1202,15.1805
+"TP(3)",304,100.4427,15.4665
+"TP(3)",332,104.1877,15.9755
+"TP(3)",362,107.2441,16.3700
+"TP(3)",395,109.1258,16.5965
+"TP(3)",431,115.6447,17.5145
+"TP(3)",470,118.9992,17.9765
+"TP(3)",512,125.7870,18.9980
+"TP(3)",558,129.0058,19.4580
+"TP(3)",609,132.9438,19.9995
+"TP(3)",664,136.9165,20.5495
+"TP(3)",724,139.1759,20.8395
+"TP(3)",790,144.9613,21.6255
+"TP(3)",861,147.1993,21.9295
+"TP(3)",939,148.4476,22.0870
+"TP(3)",1024,150.0449,22.2995
+"P³({2, 3})",1,3.8300,0.9370
+"P³({2, 3})",2,6.3310,1.3460
+"P³({2, 3})",3,8.7932,1.7385
+"P³({2, 3})",4,11.1486,2.1550
+"P³({2, 3})",5,13.2552,2.5010
+"P³({2, 3})",6,15.1707,2.8210
+"P³({2, 3})",7,16.9215,3.1175
+"P³({2, 3})",8,18.5407,3.3985
+"P³({2, 3})",9,20.0192,3.6530
+"P³({2, 3})",10,21.3505,3.8800
+"P³({2, 3})",11,22.5400,4.0810
+"P³({2, 3})",12,23.6043,4.2530
+"P³({2, 3})",13,24.5930,4.4175
+"P³({2, 3})",14,25.5224,4.5730
+"P³({2, 3})",15,26.4220,4.7245
+"P³({2, 3})",16,27.2421,4.8600
+"P³({2, 3})",17,28.0476,4.9965
+"P³({2, 3})",18,28.7712,5.1145
+"P³({2, 3})",19,29.4737,5.2295
+"P³({2, 3})",20,30.1105,5.3315
+"P³({2, 3})",21,30.7046,5.4250
+"P³({2, 3})",22,31.2741,5.5150
+"P³({2, 3})",23,31.8370,5.6045
+"P³({2, 3})",24,32.3245,5.6790
+"P³({2, 3})",25,32.7938,5.7520
+"P³({2, 3})",26,33.2370,5.8205
+"P³({2, 3})",27,33.6891,5.8885
+"P³({2, 3})",28,34.1176,5.9550
+"P³({2, 3})",29,34.5399,6.0210
+"P³({2, 3})",30,34.9425,6.0800
+"P³({2, 3})",31,35.3164,6.1315
+"P³({2, 3})",32,35.6963,6.1875
+"P³({2, 3})",35,36.8151,6.3580
+"P³({2, 3})",38,37.7285,6.4920
+"P³({2, 3})",41,38.6184,6.6250
+"P³({2, 3})",45,39.7056,6.7875
+"P³({2, 3})",49,40.7295,6.9445
+"P³({2, 3})",54,41.8613,7.1160
+"P³({2, 3})",59,42.8506,7.2655
+"P³({2, 3})",64,43.7279,7.3980
+"P³({2, 3})",70,44.6993,7.5390
+"P³({2, 3})",76,45.6117,7.6705
+"P³({2, 3})",83,46.6935,7.8195
+"P³({2, 3})",91,47.8017,7.9745
+"P³({2, 3})",99,48.7562,8.1045
+"P³({2, 3})",108,50.0590,8.2780
+"P³({2, 3})",117,51.3111,8.4575
+"P³({2, 3})",128,52.5602,8.6310
+"P³({2, 3})",140,53.7996,8.7890
+"P³({2, 3})",152,55.0086,8.9430
+"P³({2, 3})",166,56.4726,9.1340
+"P³({2, 3})",181,57.5559,9.2595
+"P³({2, 3})",197,58.4884,9.3590
+"P³({2, 3})",215,61.4019,9.7165
+"P³({2, 3})",235,63.2168,9.9430
+"P³({2, 3})",256,64.5906,10.1065
+"P³({2, 3})",279,65.9602,10.2660
+"P³({2, 3})",304,67.4873,10.4540
+"P³({2, 3})",332,69.3598,10.6885
+"P³({2, 3})",362,70.8659,10.8785
+"P³({2, 3})",395,72.0595,11.0125
+"P³({2, 3})",431,76.3447,11.5640
+"P³({2, 3})",470,78.3345,11.8155
+"P³({2, 3})",512,80.2640,12.0650
+"P³({2, 3})",558,81.9035,12.2605
+"P³({2, 3})",609,84.0408,12.5135
+"P³({2, 3})",664,86.1846,12.7845
+"P³({2, 3})",724,87.1625,12.8870
+"P³({2, 3})",790,88.0373,12.9840
+"P³({2, 3})",861,89.8415,13.2100
+"P³({2, 3})",939,90.5285,13.2795
+"P³({2, 3})",1024,91.1665,13.3510
+"Berlekamp-Massey",1,2.3230,0.3465
+"Berlekamp-Massey",2,5.0665,0.8285
+"Berlekamp-Massey",3,7.7001,1.2625
+"Berlekamp-Massey",4,10.3940,1.7525
+"Berlekamp-Massey",5,12.6660,2.1515
+"Berlekamp-Massey",6,14.9174,2.5665
+"Berlekamp-Massey",7,16.9624,2.9395
+"Berlekamp-Massey",8,18.8636,3.2975
+"Berlekamp-Massey",9,20.5985,3.6245
+"Berlekamp-Massey",10,22.2296,3.9380
+"Berlekamp-Massey",11,23.7074,4.2140
+"Berlekamp-Massey",12,25.0639,4.4710
+"Berlekamp-Massey",13,26.3291,4.7025
+"Berlekamp-Massey",14,27.5235,4.9240
+"Berlekamp-Massey",15,28.6156,5.1245
+"Berlekamp-Massey",16,29.6490,5.3215
+"Berlekamp-Massey",17,30.6147,5.4870
+"Berlekamp-Massey",18,31.5314,5.6505
+"Berlekamp-Massey",19,32.3989,5.7975
+"Berlekamp-Massey",20,33.2170,5.9400
+"Berlekamp-Massey",21,33.9857,6.0695
+"Berlekamp-Massey",22,34.6954,6.1960
+"Berlekamp-Massey",23,35.3413,6.2995
+"Berlekamp-Massey",24,35.9508,6.4045
+"Berlekamp-Massey",25,36.5170,6.4940
+"Berlekamp-Massey",26,37.0460,6.5825
+"Berlekamp-Massey",27,37.5463,6.6610
+"Berlekamp-Massey",28,38.0186,6.7390
+"Berlekamp-Massey",29,38.4684,6.8140
+"Berlekamp-Massey",30,38.8938,6.8865
+"Berlekamp-Massey",31,39.2940,6.9510
+"Berlekamp-Massey",32,39.6794,7.0150
+"Berlekamp-Massey",35,40.7277,7.1870
+"Berlekamp-Massey",38,41.6545,7.3450
+"Berlekamp-Massey",41,42.5462,7.4910
+"Berlekamp-Massey",45,43.6089,7.6745
+"Berlekamp-Massey",49,44.5476,7.8330
+"Berlekamp-Massey",54,45.6037,8.0045
+"Berlekamp-Massey",59,46.5013,8.1465
+"Berlekamp-Massey",64,47.2964,8.2740
+"Berlekamp-Massey",70,48.1909,8.4140
+"Berlekamp-Massey",76,49.0374,8.5460
+"Berlekamp-Massey",83,49.9215,8.6770
+"Berlekamp-Massey",91,50.8257,8.8060
+"Berlekamp-Massey",99,51.6416,8.9265
+"Berlekamp-Massey",108,52.9029,9.1135
+"Berlekamp-Massey",117,54.3240,9.3575
+"Berlekamp-Massey",128,55.9548,9.6510
+"Berlekamp-Massey",140,57.7463,9.9710
+"Berlekamp-Massey",152,59.6596,10.3250
+"Berlekamp-Massey",166,61.9177,10.7490
+"Berlekamp-Massey",181,64.1840,11.1710
+"Berlekamp-Massey",197,66.3716,11.5800
+"Berlekamp-Massey",215,71.6183,12.5080
+"Berlekamp-Massey",235,76.9275,13.6040
+"Berlekamp-Massey",256,82.3120,14.7265
+"Berlekamp-Massey",279,88.0384,15.9140
+"Berlekamp-Massey",304,93.8418,17.1125
+"Berlekamp-Massey",332,100.6686,18.5185
+"Berlekamp-Massey",362,107.8135,20.0125
+"Berlekamp-Massey",395,115.3033,21.5950
+"Berlekamp-Massey",431,124.7885,23.4080
+"Berlekamp-Massey",470,132.1258,24.9225
+"Berlekamp-Massey",512,139.4150,26.4275
+"Berlekamp-Massey",558,147.3306,28.0880
+"Berlekamp-Massey",609,156.3730,29.9505
+"Berlekamp-Massey",664,166.4244,32.0960
+"Berlekamp-Massey",724,175.7790,34.1145
+"Berlekamp-Massey",790,184.8546,36.0825
+"Berlekamp-Massey",861,189.7294,37.0505
+"Berlekamp-Massey",939,192.0845,37.5005
+"Berlekamp-Massey",1024,194.0282,37.8720
+"weighted majority of the five",1,2.3230,0.3465
+"weighted majority of the five",2,4.8902,0.7555
+"weighted majority of the five",3,7.4650,1.1755
+"weighted majority of the five",4,9.8607,1.5735
+"weighted majority of the five",5,11.9159,1.9090
+"weighted majority of the five",6,13.8598,2.2245
+"weighted majority of the five",7,15.6123,2.5125
+"weighted majority of the five",8,17.1834,2.7710
+"weighted majority of the five",9,18.6310,3.0115
+"weighted majority of the five",10,19.8780,3.2105
+"weighted majority of the five",11,20.9855,3.3860
+"weighted majority of the five",12,21.9526,3.5315
+"weighted majority of the five",13,22.8708,3.6735
+"weighted majority of the five",14,23.6915,3.7960
+"weighted majority of the five",15,24.4270,3.9025
+"weighted majority of the five",16,25.0999,3.9990
+"weighted majority of the five",17,25.7640,4.0995
+"weighted majority of the five",18,26.3290,4.1770
+"weighted majority of the five",19,26.8992,4.2575
+"weighted majority of the five",20,27.4348,4.3330
+"weighted majority of the five",21,27.9308,4.4025
+"weighted majority of the five",22,28.3863,4.4660
+"weighted majority of the five",23,28.8125,4.5275
+"weighted majority of the five",24,29.1878,4.5780
+"weighted majority of the five",25,29.5556,4.6300
+"weighted majority of the five",26,29.9043,4.6775
+"weighted majority of the five",27,30.2241,4.7225
+"weighted majority of the five",28,30.5454,4.7680
+"weighted majority of the five",29,30.8268,4.8050
+"weighted majority of the five",30,31.0830,4.8365
+"weighted majority of the five",31,31.3250,4.8680
+"weighted majority of the five",32,31.5658,4.8995
+"weighted majority of the five",35,32.2284,4.9810
+"weighted majority of the five",38,32.7609,5.0455
+"weighted majority of the five",41,33.2833,5.1100
+"weighted majority of the five",45,33.8875,5.1895
+"weighted majority of the five",49,34.4126,5.2570
+"weighted majority of the five",54,35.0089,5.3280
+"weighted majority of the five",59,35.5163,5.3855
+"weighted majority of the five",64,35.9054,5.4205
+"weighted majority of the five",70,36.3698,5.4635
+"weighted majority of the five",76,36.7526,5.4930
+"weighted majority of the five",83,37.1802,5.5255
+"weighted majority of the five",91,37.5813,5.5515
+"weighted majority of the five",99,37.9376,5.5755
+"weighted majority of the five",108,38.5681,5.6290
+"weighted majority of the five",117,39.1409,5.6830
+"weighted majority of the five",128,39.6148,5.7155
+"weighted majority of the five",140,40.1598,5.7570
+"weighted majority of the five",152,40.7717,5.8160
+"weighted majority of the five",166,41.4741,5.8865
+"weighted majority of the five",181,41.9988,5.9275
+"weighted majority of the five",197,42.3622,5.9430
+"weighted majority of the five",215,44.7720,6.2240
+"weighted majority of the five",235,45.7882,6.3325
+"weighted majority of the five",256,46.5522,6.4045
+"weighted majority of the five",279,47.3067,6.4655
+"weighted majority of the five",304,48.0841,6.5305
+"weighted majority of the five",332,49.1252,6.6365
+"weighted majority of the five",362,49.8491,6.6945
+"weighted majority of the five",395,50.3118,6.7140
+"weighted majority of the five",431,53.5092,7.0875
+"weighted majority of the five",470,54.4430,7.1725
+"weighted majority of the five",512,55.2704,7.2460
+"weighted majority of the five",558,55.9270,7.2970
+"weighted majority of the five",609,57.3689,7.4525
+"weighted majority of the five",664,58.3210,7.5385
+"weighted majority of the five",724,58.7848,7.5680
+"weighted majority of the five",790,59.2678,7.6060
+"weighted majority of the five",861,60.3610,7.7245
+"weighted majority of the five",939,60.6326,7.7400
+"weighted majority of the five",1024,60.9701,7.7680
+"Bayes mixture of the above",1,3.0986,0.3465
+"Bayes mixture of the above",2,5.5946,0.7555
+"Bayes mixture of the above",3,8.1014,1.1755
+"Bayes mixture of the above",4,10.3589,1.6000
+"Bayes mixture of the above",5,12.2657,1.9455
+"Bayes mixture of the above",6,14.0887,2.2745
+"Bayes mixture of the above",7,15.7556,2.5650
+"Bayes mixture of the above",8,17.2477,2.8330
+"Bayes mixture of the above",9,18.6235,3.0775
+"Bayes mixture of the above",10,19.8047,3.2815
+"Bayes mixture of the above",11,20.8490,3.4625
+"Bayes mixture of the above",12,21.7721,3.6095
+"Bayes mixture of the above",13,22.6232,3.7515
+"Bayes mixture of the above",14,23.3792,3.8740
+"Bayes mixture of the above",15,24.0552,3.9800
+"Bayes mixture of the above",16,24.6729,4.0770
+"Bayes mixture of the above",17,25.2862,4.1765
+"Bayes mixture of the above",18,25.8037,4.2545
+"Bayes mixture of the above",19,26.3252,4.3330
+"Bayes mixture of the above",20,26.8141,4.4090
+"Bayes mixture of the above",21,27.2577,4.4775
+"Bayes mixture of the above",22,27.6654,4.5375
+"Bayes mixture of the above",23,28.0501,4.5970
+"Bayes mixture of the above",24,28.3887,4.6465
+"Bayes mixture of the above",25,28.7203,4.6960
+"Bayes mixture of the above",26,29.0216,4.7420
+"Bayes mixture of the above",27,29.2992,4.7830
+"Bayes mixture of the above",28,29.5861,4.8260
+"Bayes mixture of the above",29,29.8232,4.8595
+"Bayes mixture of the above",30,30.0449,4.8905
+"Bayes mixture of the above",31,30.2539,4.9200
+"Bayes mixture of the above",32,30.4600,4.9500
+"Bayes mixture of the above",35,31.0316,5.0290
+"Bayes mixture of the above",38,31.4919,5.0915
+"Bayes mixture of the above",41,31.9624,5.1540
+"Bayes mixture of the above",45,32.5202,5.2335
+"Bayes mixture of the above",49,33.0179,5.3035
+"Bayes mixture of the above",54,33.5726,5.3770
+"Bayes mixture of the above",59,34.0203,5.4290
+"Bayes mixture of the above",64,34.3625,5.4640
+"Bayes mixture of the above",70,34.7610,5.5030
+"Bayes mixture of the above",76,35.0952,5.5290
+"Bayes mixture of the above",83,35.4728,5.5630
+"Bayes mixture of the above",91,35.8312,5.5875
+"Bayes mixture of the above",99,36.1536,5.6115
+"Bayes mixture of the above",108,36.7474,5.6670
+"Bayes mixture of the above",117,37.2813,5.7235
+"Bayes mixture of the above",128,37.7216,5.7590
+"Bayes mixture of the above",140,38.2452,5.8045
+"Bayes mixture of the above",152,38.8249,5.8645
+"Bayes mixture of the above",166,39.4930,5.9365
+"Bayes mixture of the above",181,39.9603,5.9760
+"Bayes mixture of the above",197,40.2789,5.9900
+"Bayes mixture of the above",215,42.6077,6.2725
+"Bayes mixture of the above",235,43.5801,6.3825
+"Bayes mixture of the above",256,44.3093,6.4545
+"Bayes mixture of the above",279,45.0361,6.5180
+"Bayes mixture of the above",304,45.7795,6.5825
+"Bayes mixture of the above",332,46.7394,6.6780
+"Bayes mixture of the above",362,47.3997,6.7300
+"Bayes mixture of the above",395,47.8310,6.7495
+"Bayes mixture of the above",431,51.0147,7.1290
+"Bayes mixture of the above",470,51.8997,7.2110
+"Bayes mixture of the above",512,52.7083,7.2845
+"Bayes mixture of the above",558,53.3375,7.3355
+"Bayes mixture of the above",609,54.7536,7.4935
+"Bayes mixture of the above",664,55.6878,7.5825
+"Bayes mixture of the above",724,56.1381,7.6155
+"Bayes mixture of the above",790,56.5410,7.6450
+"Bayes mixture of the above",861,57.6012,7.7630
+"Bayes mixture of the above",939,57.8510,7.7785
+"Bayes mixture of the above",1024,58.1669,7.8065
+"Transformer S, the whole sequence",1,1.5858,0.3465
+"Transformer S, the whole sequence",2,3.2434,0.7710
+"Transformer S, the whole sequence",3,4.8559,1.1655
+"Transformer S, the whole sequence",4,6.3291,1.5315
+"Transformer S, the whole sequence",5,7.6509,1.8455
+"Transformer S, the whole sequence",6,8.8901,2.1410
+"Transformer S, the whole sequence",7,10.0004,2.4055
+"Transformer S, the whole sequence",8,11.0222,2.6430
+"Transformer S, the whole sequence",9,11.8808,2.8385
+"Transformer S, the whole sequence",10,12.6424,3.0125
+"Transformer S, the whole sequence",11,13.2961,3.1615
+"Transformer S, the whole sequence",12,13.8532,3.2880
+"Transformer S, the whole sequence",13,14.3406,3.3980
+"Transformer S, the whole sequence",14,14.7952,3.5015
+"Transformer S, the whole sequence",15,15.1844,3.5855
+"Transformer S, the whole sequence",16,15.5348,3.6565
+"Transformer S, the whole sequence",17,15.8399,3.7180
+"Transformer S, the whole sequence",18,16.1061,3.7715
+"Transformer S, the whole sequence",19,16.3763,3.8290
+"Transformer S, the whole sequence",20,16.6207,3.8810
+"Transformer S, the whole sequence",21,16.8299,3.9255
+"Transformer S, the whole sequence",22,17.0227,3.9690
+"Transformer S, the whole sequence",23,17.2040,4.0085
+"Transformer S, the whole sequence",24,17.3779,4.0435
+"Transformer S, the whole sequence",25,17.5357,4.0790
+"Transformer S, the whole sequence",26,17.6772,4.1115
+"Transformer S, the whole sequence",27,17.8138,4.1390
+"Transformer S, the whole sequence",28,17.9678,4.1710
+"Transformer S, the whole sequence",29,18.0935,4.1990
+"Transformer S, the whole sequence",30,18.2201,4.2230
+"Transformer S, the whole sequence",31,18.3337,4.2475
+"Transformer S, the whole sequence",32,18.4593,4.2725
+"Transformer S, the whole sequence",35,18.7683,4.3450
+"Transformer S, the whole sequence",38,19.0653,4.4100
+"Transformer S, the whole sequence",41,19.3846,4.4850
+"Transformer S, the whole sequence",45,19.7343,4.5595
+"Transformer S, the whole sequence",49,20.0160,4.6200
+"Transformer S, the whole sequence",54,20.3648,4.6900
+"Transformer S, the whole sequence",59,20.6444,4.7520
+"Transformer S, the whole sequence",64,20.8459,4.7940
+"Transformer S, the whole sequence",70,21.1167,4.8505
+"Transformer S, the whole sequence",76,21.3912,4.9050
+"Transformer S, the whole sequence",83,21.6536,4.9590
+"Transformer S, the whole sequence",91,21.9104,5.0085
+"Transformer S, the whole sequence",99,22.1480,5.0550
+"Transformer S, the whole sequence",108,22.6813,5.1360
+"Transformer S, the whole sequence",117,23.1698,5.2155
+"Transformer S, the whole sequence",128,23.5305,5.2845
+"Transformer S, the whole sequence",140,23.9715,5.3630
+"Transformer S, the whole sequence",152,24.5691,5.4695
+"Transformer S, the whole sequence",166,25.2694,5.5985
+"Transformer S, the whole sequence",181,25.9240,5.7210
+"Transformer S, the whole sequence",197,26.4022,5.8155
+"Transformer S, the whole sequence",215,28.9778,6.1925
+"Transformer S, the whole sequence",235,30.1523,6.4205
+"Transformer S, the whole sequence",256,31.1754,6.6135
+"Transformer S, the whole sequence",279,32.4889,6.8525
+"Transformer S, the whole sequence",304,34.1879,7.1770
+"Transformer S, the whole sequence",332,37.3971,7.7660
+"Transformer S, the whole sequence",362,41.3860,8.4520
+"Transformer S, the whole sequence",395,45.9984,9.2380
+"Transformer S, the whole sequence",431,57.9413,11.4965
+"Transformer S, the whole sequence",470,69.2139,13.6035
+"Transformer S, the whole sequence",512,81.7148,16.7385
+"Transformer S, the whole sequence",558,94.6711,21.0380
+"Transformer S, the whole sequence",609,105.8157,23.0850
+"Transformer S, the whole sequence",664,117.6907,25.3370
+"Transformer S, the whole sequence",724,127.8488,27.4630
+"Transformer S, the whole sequence",790,137.5780,29.5575
+"Transformer S, the whole sequence",861,146.2570,31.2000
+"Transformer S, the whole sequence",939,153.3097,32.5275
+"Transformer S, the whole sequence",1024,158.6463,33.4615
+"Transformer S, a window of 256",1,1.5858,0.3465
+"Transformer S, a window of 256",2,3.2434,0.7710
+"Transformer S, a window of 256",3,4.8559,1.1655
+"Transformer S, a window of 256",4,6.3291,1.5315
+"Transformer S, a window of 256",5,7.6509,1.8455
+"Transformer S, a window of 256",6,8.8901,2.1410
+"Transformer S, a window of 256",7,10.0004,2.4055
+"Transformer S, a window of 256",8,11.0222,2.6430
+"Transformer S, a window of 256",9,11.8808,2.8385
+"Transformer S, a window of 256",10,12.6424,3.0125
+"Transformer S, a window of 256",11,13.2961,3.1615
+"Transformer S, a window of 256",12,13.8532,3.2880
+"Transformer S, a window of 256",13,14.3406,3.3980
+"Transformer S, a window of 256",14,14.7952,3.5015
+"Transformer S, a window of 256",15,15.1844,3.5855
+"Transformer S, a window of 256",16,15.5348,3.6565
+"Transformer S, a window of 256",17,15.8399,3.7180
+"Transformer S, a window of 256",18,16.1061,3.7715
+"Transformer S, a window of 256",19,16.3763,3.8290
+"Transformer S, a window of 256",20,16.6207,3.8810
+"Transformer S, a window of 256",21,16.8299,3.9255
+"Transformer S, a window of 256",22,17.0227,3.9690
+"Transformer S, a window of 256",23,17.2040,4.0085
+"Transformer S, a window of 256",24,17.3779,4.0435
+"Transformer S, a window of 256",25,17.5357,4.0790
+"Transformer S, a window of 256",26,17.6772,4.1115
+"Transformer S, a window of 256",27,17.8138,4.1390
+"Transformer S, a window of 256",28,17.9678,4.1710
+"Transformer S, a window of 256",29,18.0935,4.1990
+"Transformer S, a window of 256",30,18.2201,4.2230
+"Transformer S, a window of 256",31,18.3337,4.2475
+"Transformer S, a window of 256",32,18.4593,4.2725
+"Transformer S, a window of 256",35,18.7683,4.3450
+"Transformer S, a window of 256",38,19.0653,4.4100
+"Transformer S, a window of 256",41,19.3846,4.4850
+"Transformer S, a window of 256",45,19.7343,4.5595
+"Transformer S, a window of 256",49,20.0160,4.6200
+"Transformer S, a window of 256",54,20.3648,4.6900
+"Transformer S, a window of 256",59,20.6444,4.7520
+"Transformer S, a window of 256",64,20.8459,4.7940
+"Transformer S, a window of 256",70,21.1167,4.8505
+"Transformer S, a window of 256",76,21.3912,4.9050
+"Transformer S, a window of 256",83,21.6536,4.9590
+"Transformer S, a window of 256",91,21.9104,5.0085
+"Transformer S, a window of 256",99,22.1480,5.0550
+"Transformer S, a window of 256",108,22.6813,5.1360
+"Transformer S, a window of 256",117,23.1698,5.2155
+"Transformer S, a window of 256",128,23.5305,5.2845
+"Transformer S, a window of 256",140,23.9715,5.3630
+"Transformer S, a window of 256",152,24.5691,5.4695
+"Transformer S, a window of 256",166,25.2694,5.5985
+"Transformer S, a window of 256",181,25.9240,5.7210
+"Transformer S, a window of 256",197,26.4022,5.8155
+"Transformer S, a window of 256",215,28.9778,6.1925
+"Transformer S, a window of 256",235,30.1523,6.4205
+"Transformer S, a window of 256",256,31.1754,6.6135
+"Transformer S, a window of 256",279,32.1918,6.7895
+"Transformer S, a window of 256",304,33.3440,6.9990
+"Transformer S, a window of 256",332,35.0772,7.2830
+"Transformer S, a window of 256",362,36.6236,7.5660
+"Transformer S, a window of 256",395,37.7657,7.8020
+"Transformer S, a window of 256",431,42.1696,8.4665
+"Transformer S, a window of 256",470,43.9233,8.8195
+"Transformer S, a window of 256",512,45.5979,9.1175
+"Transformer S, a window of 256",558,46.9037,9.3670
+"Transformer S, a window of 256",609,49.2108,9.7325
+"Transformer S, a window of 256",664,51.7926,10.1880
+"Transformer S, a window of 256",724,53.1088,10.4305
+"Transformer S, a window of 256",790,54.4597,10.6885
+"Transformer S, a window of 256",861,57.1692,11.1320
+"Transformer S, a window of 256",939,58.2693,11.3440
+"Transformer S, a window of 256",1024,59.1548,11.5215

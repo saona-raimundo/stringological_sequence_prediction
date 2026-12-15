@@ -1,0 +1,1065 @@
+predictor,length,regret,mistakes
+"uniform distribution",1,0.4425,1.0000
+"uniform distribution",2,0.8835,2.0000
+"uniform distribution",3,1.3455,3.0000
+"uniform distribution",4,1.8090,4.0000
+"uniform distribution",5,2.2730,5.0000
+"uniform distribution",6,2.7361,6.0000
+"uniform distribution",7,3.2038,7.0000
+"uniform distribution",8,3.6724,8.0000
+"uniform distribution",9,4.1371,9.0000
+"uniform distribution",10,4.6024,10.0000
+"uniform distribution",11,5.0775,11.0000
+"uniform distribution",12,5.5453,12.0000
+"uniform distribution",13,6.0137,13.0000
+"uniform distribution",14,6.4860,14.0000
+"uniform distribution",15,6.9560,15.0000
+"uniform distribution",16,7.4266,16.0000
+"uniform distribution",17,7.9008,17.0000
+"uniform distribution",18,8.3713,18.0000
+"uniform distribution",19,8.8412,19.0000
+"uniform distribution",20,9.3129,20.0000
+"uniform distribution",21,9.7853,21.0000
+"uniform distribution",22,10.2519,22.0000
+"uniform distribution",23,10.7240,23.0000
+"uniform distribution",24,11.1923,24.0000
+"uniform distribution",25,11.6614,25.0000
+"uniform distribution",26,12.1306,26.0000
+"uniform distribution",27,12.6012,27.0000
+"uniform distribution",28,13.0724,28.0000
+"uniform distribution",29,13.5437,29.0000
+"uniform distribution",30,14.0137,30.0000
+"uniform distribution",31,14.4860,31.0000
+"uniform distribution",32,14.9538,32.0000
+"uniform distribution",35,16.3696,35.0000
+"uniform distribution",38,17.7854,38.0000
+"uniform distribution",41,19.1953,41.0000
+"uniform distribution",45,21.0821,45.0000
+"uniform distribution",49,22.9680,49.0000
+"uniform distribution",54,25.3244,54.0000
+"uniform distribution",59,27.6795,59.0000
+"uniform distribution",64,30.0341,64.0000
+"uniform distribution",70,32.8531,70.0000
+"uniform distribution",76,35.6835,76.0000
+"uniform distribution",83,38.9801,83.0000
+"uniform distribution",91,42.7454,91.0000
+"uniform distribution",99,46.5039,99.0000
+"uniform distribution",108,50.7348,108.0000
+"uniform distribution",117,54.9674,117.0000
+"uniform distribution",128,60.1396,128.0000
+"uniform distribution",140,65.8039,140.0000
+"uniform distribution",152,71.4584,152.0000
+"uniform distribution",166,78.0482,166.0000
+"uniform distribution",181,85.1117,181.0000
+"uniform distribution",197,92.6444,197.0000
+"uniform distribution",215,101.1174,215.0000
+"uniform distribution",235,110.5303,235.0000
+"uniform distribution",256,120.4132,256.0000
+"the source itself",1,0.0000,0.1845
+"the source itself",2,0.0000,0.3637
+"the source itself",3,0.0000,0.5367
+"the source itself",4,0.0000,0.7078
+"the source itself",5,0.0000,0.8755
+"the source itself",6,0.0000,1.0543
+"the source itself",7,0.0000,1.2205
+"the source itself",8,0.0000,1.3913
+"the source itself",9,0.0000,1.5570
+"the source itself",10,0.0000,1.7402
+"the source itself",11,0.0000,1.9045
+"the source itself",12,0.0000,2.0848
+"the source itself",13,0.0000,2.2623
+"the source itself",14,0.0000,2.4288
+"the source itself",15,0.0000,2.5960
+"the source itself",16,0.0000,2.7567
+"the source itself",17,0.0000,2.9295
+"the source itself",18,0.0000,3.0970
+"the source itself",19,0.0000,3.2673
+"the source itself",20,0.0000,3.4435
+"the source itself",21,0.0000,3.6130
+"the source itself",22,0.0000,3.7850
+"the source itself",23,0.0000,3.9585
+"the source itself",24,0.0000,4.1275
+"the source itself",25,0.0000,4.2965
+"the source itself",26,0.0000,4.4697
+"the source itself",27,0.0000,4.6333
+"the source itself",28,0.0000,4.8035
+"the source itself",29,0.0000,4.9748
+"the source itself",30,0.0000,5.1408
+"the source itself",31,0.0000,5.3115
+"the source itself",32,0.0000,5.4833
+"the source itself",35,0.0000,5.9895
+"the source itself",38,0.0000,6.4993
+"the source itself",41,0.0000,7.0053
+"the source itself",45,0.0000,7.6883
+"the source itself",49,0.0000,8.3712
+"the source itself",54,0.0000,9.2198
+"the source itself",59,0.0000,10.0805
+"the source itself",64,0.0000,10.9323
+"the source itself",70,0.0000,11.9478
+"the source itself",76,0.0000,12.9480
+"the source itself",83,0.0000,14.1313
+"the source itself",91,0.0000,15.4602
+"the source itself",99,0.0000,16.8408
+"the source itself",108,0.0000,18.3847
+"the source itself",117,0.0000,19.9172
+"the source itself",128,0.0000,21.7702
+"the source itself",140,0.0000,23.8113
+"the source itself",152,0.0000,25.8510
+"the source itself",166,0.0000,28.2222
+"the source itself",181,0.0000,30.7897
+"the source itself",197,0.0000,33.4967
+"the source itself",215,0.0000,36.5667
+"the source itself",235,0.0000,39.9578
+"the source itself",256,0.0000,43.5420
+"LZP",1,0.4425,1.0000
+"LZP",2,0.8835,1.3203
+"LZP",3,1.1983,1.6353
+"LZP",4,1.5669,1.9200
+"LZP",5,1.8535,2.1895
+"LZP",6,2.1557,2.4585
+"LZP",7,2.4284,2.7045
+"LZP",8,2.6728,2.9533
+"LZP",9,2.8990,3.2000
+"LZP",10,3.1180,3.4475
+"LZP",11,3.3317,3.6815
+"LZP",12,3.5354,3.9283
+"LZP",13,3.7273,4.1698
+"LZP",14,3.9205,4.3993
+"LZP",15,4.1030,4.6235
+"LZP",16,4.2889,4.8487
+"LZP",17,4.4622,5.0765
+"LZP",18,4.6317,5.3017
+"LZP",19,4.7962,5.5225
+"LZP",20,4.9665,5.7485
+"LZP",21,5.1260,5.9772
+"LZP",22,5.2909,6.2032
+"LZP",23,5.4501,6.4367
+"LZP",24,5.6157,6.6638
+"LZP",25,5.7688,6.8873
+"LZP",26,5.9289,7.1208
+"LZP",27,6.0764,7.3415
+"LZP",28,6.2190,7.5557
+"LZP",29,6.3602,7.7723
+"LZP",30,6.5056,7.9927
+"LZP",31,6.6522,8.2163
+"LZP",32,6.7951,8.4455
+"LZP",35,7.2173,9.1043
+"LZP",38,7.6275,9.7598
+"LZP",41,8.0281,10.4193
+"LZP",45,8.5596,11.2922
+"LZP",49,9.0759,12.1660
+"LZP",54,9.6943,13.2280
+"LZP",59,10.3027,14.2953
+"LZP",64,10.8974,15.3572
+"LZP",70,11.5898,16.6225
+"LZP",76,12.2848,17.8855
+"LZP",83,13.0818,19.3560
+"LZP",91,13.9552,20.9912
+"LZP",99,14.8172,22.6748
+"LZP",108,15.7526,24.5293
+"LZP",117,16.6801,26.4010
+"LZP",128,17.7720,28.6530
+"LZP",140,18.9552,31.1272
+"LZP",152,20.1212,33.5713
+"LZP",166,21.4343,36.3935
+"LZP",181,22.8382,39.4660
+"LZP",197,24.2943,42.6878
+"LZP",215,25.9399,46.3202
+"LZP",235,27.7375,50.3347
+"LZP",256,29.5794,54.5622
+"TP(2)",1,0.4425,1.0000
+"TP(2)",2,0.8835,1.3203
+"TP(2)",3,1.2549,1.5978
+"TP(2)",4,1.5768,1.9147
+"TP(2)",5,1.8530,2.1977
+"TP(2)",6,2.1494,2.5140
+"TP(2)",7,2.4076,2.7790
+"TP(2)",8,2.6616,3.0425
+"TP(2)",9,2.8902,3.3393
+"TP(2)",10,3.1441,3.6580
+"TP(2)",11,3.3795,3.9142
+"TP(2)",12,3.6114,4.1848
+"TP(2)",13,3.8228,4.4558
+"TP(2)",14,4.0367,4.7283
+"TP(2)",15,4.2489,4.9812
+"TP(2)",16,4.4577,5.2322
+"TP(2)",17,4.7097,5.5453
+"TP(2)",18,4.9590,5.8672
+"TP(2)",19,5.1612,6.1385
+"TP(2)",20,5.3579,6.3967
+"TP(2)",21,5.5525,6.6517
+"TP(2)",22,5.7434,6.9098
+"TP(2)",23,5.9303,7.1733
+"TP(2)",24,6.1229,7.4323
+"TP(2)",25,6.3135,7.7012
+"TP(2)",26,6.5087,7.9725
+"TP(2)",27,6.6933,8.2248
+"TP(2)",28,6.8734,8.4760
+"TP(2)",29,7.0531,8.7343
+"TP(2)",30,7.2378,8.9852
+"TP(2)",31,7.4143,9.2345
+"TP(2)",32,7.5947,9.4947
+"TP(2)",35,8.2963,10.3797
+"TP(2)",38,8.8115,11.1515
+"TP(2)",41,9.3405,11.9412
+"TP(2)",45,10.0427,12.9743
+"TP(2)",49,10.7371,14.0275
+"TP(2)",54,11.5964,15.3337
+"TP(2)",59,12.4455,16.6153
+"TP(2)",64,13.2725,17.8710
+"TP(2)",70,14.4924,19.5685
+"TP(2)",76,15.5042,21.1235
+"TP(2)",83,16.7086,22.9372
+"TP(2)",91,18.0002,24.9312
+"TP(2)",99,19.3765,27.0173
+"TP(2)",108,20.8306,29.3163
+"TP(2)",117,22.3092,31.6480
+"TP(2)",128,24.0265,34.4035
+"TP(2)",140,26.2706,37.6467
+"TP(2)",152,28.2179,40.7482
+"TP(2)",166,30.5059,44.3393
+"TP(2)",181,32.9245,48.1610
+"TP(2)",197,35.5587,52.3325
+"TP(2)",215,38.3866,56.9048
+"TP(2)",235,41.5315,62.0197
+"TP(2)",256,44.7868,67.3323
+"TP(3)",1,0.4425,1.0000
+"TP(3)",2,0.8835,1.3203
+"TP(3)",3,1.2549,1.5978
+"TP(3)",4,1.5311,1.9075
+"TP(3)",5,1.8433,2.2238
+"TP(3)",6,2.1368,2.4902
+"TP(3)",7,2.4007,2.7292
+"TP(3)",8,2.6602,3.0220
+"TP(3)",9,2.8925,3.2893
+"TP(3)",10,3.1333,3.6135
+"TP(3)",11,3.3857,3.9333
+"TP(3)",12,3.6132,4.2033
+"TP(3)",13,3.8314,4.4738
+"TP(3)",14,4.0500,4.7323
+"TP(3)",15,4.2552,4.9838
+"TP(3)",16,4.4418,5.2195
+"TP(3)",17,4.6378,5.4798
+"TP(3)",18,4.8248,5.7312
+"TP(3)",19,5.0086,5.9935
+"TP(3)",20,5.2294,6.2978
+"TP(3)",21,5.4277,6.5618
+"TP(3)",22,5.6090,6.8190
+"TP(3)",23,5.7969,7.0752
+"TP(3)",24,5.9812,7.3307
+"TP(3)",25,6.1525,7.5785
+"TP(3)",26,6.3235,7.8303
+"TP(3)",27,6.4965,8.0898
+"TP(3)",28,6.7927,8.4052
+"TP(3)",29,7.0216,8.7272
+"TP(3)",30,7.2042,8.9858
+"TP(3)",31,7.3800,9.2390
+"TP(3)",32,7.5566,9.4958
+"TP(3)",35,8.0651,10.2663
+"TP(3)",38,8.5942,11.0613
+"TP(3)",41,9.1018,11.8173
+"TP(3)",45,9.7541,12.8160
+"TP(3)",49,10.3808,13.7972
+"TP(3)",54,11.1513,15.0050
+"TP(3)",59,12.0781,16.3962
+"TP(3)",64,12.8825,17.6605
+"TP(3)",70,13.8063,19.1363
+"TP(3)",76,14.7137,20.6062
+"TP(3)",83,16.0140,22.4570
+"TP(3)",91,17.2913,24.4808
+"TP(3)",99,18.5476,26.5155
+"TP(3)",108,19.9317,28.7672
+"TP(3)",117,21.3683,31.0587
+"TP(3)",128,23.0041,33.7958
+"TP(3)",140,24.7809,36.7630
+"TP(3)",152,26.5283,39.6770
+"TP(3)",166,28.7518,43.2588
+"TP(3)",181,31.0293,47.0665
+"TP(3)",197,33.4112,51.0202
+"TP(3)",215,36.0190,55.4435
+"TP(3)",235,38.8048,60.2447
+"TP(3)",256,42.2285,65.6353
+"P³({2, 3})",1,0.4425,1.0000
+"P³({2, 3})",2,0.8835,1.3203
+"P³({2, 3})",3,1.1974,1.6328
+"P³({2, 3})",4,1.5358,1.9257
+"P³({2, 3})",5,1.8136,2.2642
+"P³({2, 3})",6,2.0732,2.5997
+"P³({2, 3})",7,2.3299,2.9267
+"P³({2, 3})",8,2.6363,3.2100
+"P³({2, 3})",9,2.8802,3.5348
+"P³({2, 3})",10,3.1478,3.8287
+"P³({2, 3})",11,3.4242,4.1207
+"P³({2, 3})",12,3.6868,4.4105
+"P³({2, 3})",13,3.9231,4.7130
+"P³({2, 3})",14,4.1503,5.0058
+"P³({2, 3})",15,4.3865,5.3155
+"P³({2, 3})",16,4.6167,5.5930
+"P³({2, 3})",17,4.8359,5.8810
+"P³({2, 3})",18,5.0569,6.1633
+"P³({2, 3})",19,5.2814,6.4408
+"P³({2, 3})",20,5.5000,6.7315
+"P³({2, 3})",21,5.7221,7.0053
+"P³({2, 3})",22,5.9336,7.2830
+"P³({2, 3})",23,6.1447,7.5628
+"P³({2, 3})",24,6.3571,7.8352
+"P³({2, 3})",25,6.5601,8.1072
+"P³({2, 3})",26,6.7604,8.3785
+"P³({2, 3})",27,6.9891,8.6598
+"P³({2, 3})",28,7.1909,8.9187
+"P³({2, 3})",29,7.3902,9.1913
+"P³({2, 3})",30,7.5868,9.4562
+"P³({2, 3})",31,7.7854,9.7205
+"P³({2, 3})",32,7.9779,9.9840
+"P³({2, 3})",35,8.5458,10.7755
+"P³({2, 3})",38,9.0954,11.5735
+"P³({2, 3})",41,9.6377,12.3870
+"P³({2, 3})",45,10.3392,13.4695
+"P³({2, 3})",49,11.0425,14.5535
+"P³({2, 3})",54,11.9326,15.9180
+"P³({2, 3})",59,12.8258,17.2675
+"P³({2, 3})",64,13.6901,18.5743
+"P³({2, 3})",70,14.7130,20.1467
+"P³({2, 3})",76,15.7221,21.6835
+"P³({2, 3})",83,16.8897,23.4597
+"P³({2, 3})",91,18.1510,25.4295
+"P³({2, 3})",99,19.4173,27.4547
+"P³({2, 3})",108,20.8298,29.7063
+"P³({2, 3})",117,22.2350,31.9623
+"P³({2, 3})",128,23.9085,34.7132
+"P³({2, 3})",140,25.8102,37.8288
+"P³({2, 3})",152,27.6751,40.9208
+"P³({2, 3})",166,29.8288,44.4523
+"P³({2, 3})",181,32.1121,48.1877
+"P³({2, 3})",197,34.5184,52.1603
+"P³({2, 3})",215,37.1652,56.6012
+"P³({2, 3})",235,40.0640,61.4458
+"P³({2, 3})",256,42.9971,66.4922
+"Berlekamp-Massey",1,0.4425,0.5050
+"Berlekamp-Massey",2,0.9866,0.8253
+"Berlekamp-Massey",3,1.3489,1.1403
+"Berlekamp-Massey",4,1.7388,1.4243
+"Berlekamp-Massey",5,2.0624,1.6675
+"Berlekamp-Massey",6,2.3909,1.9470
+"Berlekamp-Massey",7,2.6423,2.2163
+"Berlekamp-Massey",8,2.9109,2.4893
+"Berlekamp-Massey",9,3.1349,2.7502
+"Berlekamp-Massey",10,3.3887,3.0465
+"Berlekamp-Massey",11,3.6254,3.3303
+"Berlekamp-Massey",12,3.8710,3.6338
+"Berlekamp-Massey",13,4.1032,3.9330
+"Berlekamp-Massey",14,4.3516,4.2463
+"Berlekamp-Massey",15,4.5906,4.5555
+"Berlekamp-Massey",16,4.8421,4.8617
+"Berlekamp-Massey",17,5.0804,5.1700
+"Berlekamp-Massey",18,5.3363,5.4842
+"Berlekamp-Massey",19,5.5802,5.8065
+"Berlekamp-Massey",20,5.8435,6.1355
+"Berlekamp-Massey",21,6.0932,6.4572
+"Berlekamp-Massey",22,6.3562,6.7757
+"Berlekamp-Massey",23,6.6122,7.1070
+"Berlekamp-Massey",24,6.8759,7.4410
+"Berlekamp-Massey",25,7.1280,7.7742
+"Berlekamp-Massey",26,7.3925,8.1108
+"Berlekamp-Massey",27,7.6505,8.4483
+"Berlekamp-Massey",28,7.9170,8.7817
+"Berlekamp-Massey",29,8.1767,9.1202
+"Berlekamp-Massey",30,8.4436,9.4707
+"Berlekamp-Massey",31,8.7111,9.8200
+"Berlekamp-Massey",32,8.9796,10.1768
+"Berlekamp-Massey",35,9.8032,11.2402
+"Berlekamp-Massey",38,10.6487,12.3083
+"Berlekamp-Massey",41,11.4896,13.3895
+"Berlekamp-Massey",45,12.6302,14.8542
+"Berlekamp-Massey",49,13.7935,16.3202
+"Berlekamp-Massey",54,15.2517,18.1817
+"Berlekamp-Massey",59,16.7382,20.0930
+"Berlekamp-Massey",64,18.2310,22.0260
+"Berlekamp-Massey",70,20.0534,24.3292
+"Berlekamp-Massey",76,21.9209,26.6805
+"Berlekamp-Massey",83,24.1323,29.4542
+"Berlekamp-Massey",91,26.6904,32.6337
+"Berlekamp-Massey",99,29.2644,35.8393
+"Berlekamp-Massey",108,32.2084,39.5047
+"Berlekamp-Massey",117,35.2007,43.1855
+"Berlekamp-Massey",128,38.8899,47.6917
+"Berlekamp-Massey",140,43.0201,52.6742
+"Berlekamp-Massey",152,47.1780,57.7135
+"Berlekamp-Massey",166,52.0339,63.6320
+"Berlekamp-Massey",181,57.2869,69.9583
+"Berlekamp-Massey",197,62.9325,76.7595
+"Berlekamp-Massey",215,69.3836,84.4752
+"Berlekamp-Massey",235,76.6163,93.1343
+"Berlekamp-Massey",256,84.2896,102.2545
+"weighted majority of the five",1,0.4425,0.5050
+"weighted majority of the five",2,0.9866,0.8253
+"weighted majority of the five",3,1.3489,1.1403
+"weighted majority of the five",4,1.6618,1.4525
+"weighted majority of the five",5,2.0349,1.7128
+"weighted majority of the five",6,2.3528,1.9980
+"weighted majority of the five",7,2.6210,2.2427
+"weighted majority of the five",8,2.8825,2.4932
+"weighted majority of the five",9,3.1046,2.7378
+"weighted majority of the five",10,3.3336,2.9932
+"weighted majority of the five",11,3.5526,3.2517
+"weighted majority of the five",12,3.7679,3.5097
+"weighted majority of the five",13,3.9556,3.7587
+"weighted majority of the five",14,4.1595,4.0018
+"weighted majority of the five",15,4.3462,4.2395
+"weighted majority of the five",16,4.5398,4.4758
+"weighted majority of the five",17,4.7163,4.7150
+"weighted majority of the five",18,4.9056,4.9635
+"weighted majority of the five",19,5.0695,5.2028
+"weighted majority of the five",20,5.2541,5.4487
+"weighted majority of the five",21,5.4182,5.6800
+"weighted majority of the five",22,5.5893,5.9157
+"weighted majority of the five",23,5.7525,6.1520
+"weighted majority of the five",24,5.9235,6.3885
+"weighted majority of the five",25,6.0717,6.6197
+"weighted majority of the five",26,6.2370,6.8653
+"weighted majority of the five",27,6.3876,7.0955
+"weighted majority of the five",28,6.5366,7.3187
+"weighted majority of the five",29,6.6879,7.5513
+"weighted majority of the five",30,6.8427,7.7832
+"weighted majority of the five",31,6.9895,8.0172
+"weighted majority of the five",32,7.1393,8.2578
+"weighted majority of the five",35,7.5678,8.9463
+"weighted majority of the five",38,7.9789,9.6200
+"weighted majority of the five",41,8.3871,10.3012
+"weighted majority of the five",45,8.9197,11.2037
+"weighted majority of the five",49,9.4335,12.0912
+"weighted majority of the five",54,10.0577,13.2003
+"weighted majority of the five",59,10.6812,14.3062
+"weighted majority of the five",64,11.2898,15.4015
+"weighted majority of the five",70,11.9943,16.7225
+"weighted majority of the five",76,12.6800,18.0095
+"weighted majority of the five",83,13.4803,19.4965
+"weighted majority of the five",91,14.3408,21.1668
+"weighted majority of the five",99,15.2215,22.8778
+"weighted majority of the five",108,16.1707,24.7673
+"weighted majority of the five",117,17.1179,26.6705
+"weighted majority of the five",128,18.2178,28.9573
+"weighted majority of the five",140,19.4122,31.4825
+"weighted majority of the five",152,20.5907,33.9608
+"weighted majority of the five",166,21.9444,36.8287
+"weighted majority of the five",181,23.3933,39.9630
+"weighted majority of the five",197,24.9014,43.2383
+"weighted majority of the five",215,26.5548,46.9197
+"weighted majority of the five",235,28.3166,50.9185
+"weighted majority of the five",256,30.1807,55.1858
+"Bayes mixture of the above",1,0.4425,0.5050
+"Bayes mixture of the above",2,0.8717,0.9393
+"Bayes mixture of the above",3,1.1443,1.2143
+"Bayes mixture of the above",4,1.4544,1.5453
+"Bayes mixture of the above",5,1.7187,1.8747
+"Bayes mixture of the above",6,1.9927,2.2020
+"Bayes mixture of the above",7,2.2243,2.4722
+"Bayes mixture of the above",8,2.4692,2.7840
+"Bayes mixture of the above",9,2.6591,3.0417
+"Bayes mixture of the above",10,2.8556,3.3103
+"Bayes mixture of the above",11,3.0469,3.5785
+"Bayes mixture of the above",12,3.2384,3.8473
+"Bayes mixture of the above",13,3.4063,4.1060
+"Bayes mixture of the above",14,3.5822,4.3655
+"Bayes mixture of the above",15,3.7564,4.6245
+"Bayes mixture of the above",16,3.9226,4.8773
+"Bayes mixture of the above",17,4.0752,5.1210
+"Bayes mixture of the above",18,4.2361,5.3830
+"Bayes mixture of the above",19,4.3836,5.6300
+"Bayes mixture of the above",20,4.5407,5.8868
+"Bayes mixture of the above",21,4.6892,6.1313
+"Bayes mixture of the above",22,4.8384,6.3743
+"Bayes mixture of the above",23,4.9808,6.6217
+"Bayes mixture of the above",24,5.1272,6.8687
+"Bayes mixture of the above",25,5.2641,7.1085
+"Bayes mixture of the above",26,5.4163,7.3647
+"Bayes mixture of the above",27,5.5540,7.6122
+"Bayes mixture of the above",28,5.6853,7.8465
+"Bayes mixture of the above",29,5.8202,8.0833
+"Bayes mixture of the above",30,5.9571,8.3228
+"Bayes mixture of the above",31,6.0895,8.5617
+"Bayes mixture of the above",32,6.2222,8.8082
+"Bayes mixture of the above",35,6.6000,9.5112
+"Bayes mixture of the above",38,6.9623,10.2028
+"Bayes mixture of the above",41,7.3267,10.9072
+"Bayes mixture of the above",45,7.8063,11.8252
+"Bayes mixture of the above",49,8.2715,12.7408
+"Bayes mixture of the above",54,8.8383,13.8863
+"Bayes mixture of the above",59,9.4141,15.0063
+"Bayes mixture of the above",64,9.9692,16.1357
+"Bayes mixture of the above",70,10.6185,17.4865
+"Bayes mixture of the above",76,11.2499,18.7973
+"Bayes mixture of the above",83,11.9920,20.3362
+"Bayes mixture of the above",91,12.7931,22.0415
+"Bayes mixture of the above",99,13.6143,23.7727
+"Bayes mixture of the above",108,14.5009,25.7032
+"Bayes mixture of the above",117,15.3942,27.6565
+"Bayes mixture of the above",128,16.4274,29.9932
+"Bayes mixture of the above",140,17.5648,32.5637
+"Bayes mixture of the above",152,18.6736,35.0965
+"Bayes mixture of the above",166,19.9617,38.0282
+"Bayes mixture of the above",181,21.3411,41.2313
+"Bayes mixture of the above",197,22.7751,44.5723
+"Bayes mixture of the above",215,24.3528,48.3035
+"Bayes mixture of the above",235,26.0291,52.3652
+"Bayes mixture of the above",256,27.8141,56.7022
+"CTW, depth 24 (DeepMind)",1,0.4425,0.5050
+"CTW, depth 24 (DeepMind)",2,0.7666,0.8253
+"CTW, depth 24 (DeepMind)",3,1.0254,1.1028
+"CTW, depth 24 (DeepMind)",4,1.2484,1.3627
+"CTW, depth 24 (DeepMind)",5,1.4380,1.5977
+"CTW, depth 24 (DeepMind)",6,1.6117,1.8397
+"CTW, depth 24 (DeepMind)",7,1.7655,2.0657
+"CTW, depth 24 (DeepMind)",8,1.9069,2.2913
+"CTW, depth 24 (DeepMind)",9,2.0345,2.5113
+"CTW, depth 24 (DeepMind)",10,2.1550,2.7327
+"CTW, depth 24 (DeepMind)",11,2.2746,2.9412
+"CTW, depth 24 (DeepMind)",12,2.3863,3.1583
+"CTW, depth 24 (DeepMind)",13,2.4920,3.3753
+"CTW, depth 24 (DeepMind)",14,2.5902,3.5732
+"CTW, depth 24 (DeepMind)",15,2.6862,3.7713
+"CTW, depth 24 (DeepMind)",16,2.7790,3.9653
+"CTW, depth 24 (DeepMind)",17,2.8663,4.1688
+"CTW, depth 24 (DeepMind)",18,2.9497,4.3648
+"CTW, depth 24 (DeepMind)",19,3.0318,4.5670
+"CTW, depth 24 (DeepMind)",20,3.1109,4.7637
+"CTW, depth 24 (DeepMind)",21,3.1891,4.9595
+"CTW, depth 24 (DeepMind)",22,3.2620,5.1560
+"CTW, depth 24 (DeepMind)",23,3.3333,5.3575
+"CTW, depth 24 (DeepMind)",24,3.4020,5.5482
+"CTW, depth 24 (DeepMind)",25,3.4706,5.7420
+"CTW, depth 24 (DeepMind)",26,3.5374,5.9368
+"CTW, depth 24 (DeepMind)",27,3.6013,6.1252
+"CTW, depth 24 (DeepMind)",28,3.6637,6.3067
+"CTW, depth 24 (DeepMind)",29,3.7237,6.4970
+"CTW, depth 24 (DeepMind)",30,3.7822,6.6825
+"CTW, depth 24 (DeepMind)",31,3.8396,6.8720
+"CTW, depth 24 (DeepMind)",32,3.8960,7.0667
+"CTW, depth 24 (DeepMind)",35,4.0566,7.6270
+"CTW, depth 24 (DeepMind)",38,4.2026,8.1823
+"CTW, depth 24 (DeepMind)",41,4.3379,8.7395
+"CTW, depth 24 (DeepMind)",45,4.5151,9.4830
+"CTW, depth 24 (DeepMind)",49,4.6771,10.2233
+"CTW, depth 24 (DeepMind)",54,4.8627,11.1307
+"CTW, depth 24 (DeepMind)",59,5.0367,12.0455
+"CTW, depth 24 (DeepMind)",64,5.1980,12.9395
+"CTW, depth 24 (DeepMind)",70,5.3857,14.0140
+"CTW, depth 24 (DeepMind)",76,5.5563,15.0790
+"CTW, depth 24 (DeepMind)",83,5.7401,16.3328
+"CTW, depth 24 (DeepMind)",91,5.9293,17.7177
+"CTW, depth 24 (DeepMind)",99,6.1121,19.1535
+"CTW, depth 24 (DeepMind)",108,6.2989,20.7465
+"CTW, depth 24 (DeepMind)",117,6.4817,22.3315
+"CTW, depth 24 (DeepMind)",128,6.6785,24.2537
+"CTW, depth 24 (DeepMind)",140,6.8828,26.3545
+"CTW, depth 24 (DeepMind)",152,7.0786,28.4608
+"CTW, depth 24 (DeepMind)",166,7.2813,30.8870
+"CTW, depth 24 (DeepMind)",181,7.4931,33.5095
+"CTW, depth 24 (DeepMind)",197,7.7023,36.2647
+"CTW, depth 24 (DeepMind)",215,7.9193,39.3898
+"CTW, depth 24 (DeepMind)",235,8.1494,42.8515
+"CTW, depth 24 (DeepMind)",256,8.3741,46.4912
+"Transformer S (rate 0.003), 1000 steps",1,0.4466,0.5050
+"Transformer S (rate 0.003), 1000 steps",2,0.7729,0.8253
+"Transformer S (rate 0.003), 1000 steps",3,1.0326,1.1028
+"Transformer S (rate 0.003), 1000 steps",4,1.2569,1.3627
+"Transformer S (rate 0.003), 1000 steps",5,1.4486,1.5988
+"Transformer S (rate 0.003), 1000 steps",6,1.6273,1.8422
+"Transformer S (rate 0.003), 1000 steps",7,1.7869,2.0775
+"Transformer S (rate 0.003), 1000 steps",8,1.9367,2.3058
+"Transformer S (rate 0.003), 1000 steps",9,2.0728,2.5315
+"Transformer S (rate 0.003), 1000 steps",10,2.2030,2.7617
+"Transformer S (rate 0.003), 1000 steps",11,2.3346,2.9780
+"Transformer S (rate 0.003), 1000 steps",12,2.4627,3.2110
+"Transformer S (rate 0.003), 1000 steps",13,2.5831,3.4363
+"Transformer S (rate 0.003), 1000 steps",14,2.6975,3.6433
+"Transformer S (rate 0.003), 1000 steps",15,2.8096,3.8543
+"Transformer S (rate 0.003), 1000 steps",16,2.9194,4.0612
+"Transformer S (rate 0.003), 1000 steps",17,3.0265,4.2742
+"Transformer S (rate 0.003), 1000 steps",18,3.1321,4.4860
+"Transformer S (rate 0.003), 1000 steps",19,3.2360,4.7010
+"Transformer S (rate 0.003), 1000 steps",20,3.3371,4.9108
+"Transformer S (rate 0.003), 1000 steps",21,3.4402,5.1243
+"Transformer S (rate 0.003), 1000 steps",22,3.5405,5.3400
+"Transformer S (rate 0.003), 1000 steps",23,3.6375,5.5532
+"Transformer S (rate 0.003), 1000 steps",24,3.7321,5.7543
+"Transformer S (rate 0.003), 1000 steps",25,3.8260,5.9578
+"Transformer S (rate 0.003), 1000 steps",26,3.9187,6.1677
+"Transformer S (rate 0.003), 1000 steps",27,4.0115,6.3773
+"Transformer S (rate 0.003), 1000 steps",28,4.1050,6.5812
+"Transformer S (rate 0.003), 1000 steps",29,4.1934,6.7847
+"Transformer S (rate 0.003), 1000 steps",30,4.2813,6.9855
+"Transformer S (rate 0.003), 1000 steps",31,4.3673,7.1913
+"Transformer S (rate 0.003), 1000 steps",32,4.4521,7.4007
+"Transformer S (rate 0.003), 1000 steps",35,4.7025,8.0063
+"Transformer S (rate 0.003), 1000 steps",38,4.9460,8.6175
+"Transformer S (rate 0.003), 1000 steps",41,5.1771,9.2273
+"Transformer S (rate 0.003), 1000 steps",45,5.4861,10.0335
+"Transformer S (rate 0.003), 1000 steps",49,5.7788,10.8448
+"Transformer S (rate 0.003), 1000 steps",54,6.1420,11.8542
+"Transformer S (rate 0.003), 1000 steps",59,6.5043,12.8717
+"Transformer S (rate 0.003), 1000 steps",64,6.8617,13.8613
+"Transformer S (rate 0.003), 1000 steps",70,7.2965,15.0700
+"Transformer S (rate 0.003), 1000 steps",76,7.7229,16.2627
+"Transformer S (rate 0.003), 1000 steps",83,8.2161,17.6732
+"Transformer S (rate 0.003), 1000 steps",91,8.7701,19.2433
+"Transformer S (rate 0.003), 1000 steps",99,9.3329,20.8598
+"Transformer S (rate 0.003), 1000 steps",108,9.9519,22.6702
+"Transformer S (rate 0.003), 1000 steps",117,10.5785,24.4817
+"Transformer S (rate 0.003), 1000 steps",128,11.3168,26.6765
+"Transformer S (rate 0.003), 1000 steps",140,12.1276,29.0708
+"Transformer S (rate 0.003), 1000 steps",152,12.9171,31.4577
+"Transformer S (rate 0.003), 1000 steps",166,13.8384,34.2448
+"Transformer S (rate 0.003), 1000 steps",181,14.8799,37.2665
+"Transformer S (rate 0.003), 1000 steps",197,15.9853,40.4642
+"Transformer S (rate 0.003), 1000 steps",215,17.2014,44.0492
+"Transformer S (rate 0.003), 1000 steps",235,18.6094,48.0250
+"Transformer S (rate 0.003), 1000 steps",256,20.0827,52.2328
+"Transformer S (rate 0.003), 3000 steps",1,0.4451,0.4950
+"Transformer S (rate 0.003), 3000 steps",2,0.7735,0.8153
+"Transformer S (rate 0.003), 3000 steps",3,1.0368,1.0903
+"Transformer S (rate 0.003), 3000 steps",4,1.2603,1.3518
+"Transformer S (rate 0.003), 3000 steps",5,1.4530,1.5868
+"Transformer S (rate 0.003), 3000 steps",6,1.6301,1.8315
+"Transformer S (rate 0.003), 3000 steps",7,1.7869,2.0575
+"Transformer S (rate 0.003), 3000 steps",8,1.9329,2.2820
+"Transformer S (rate 0.003), 3000 steps",9,2.0651,2.5038
+"Transformer S (rate 0.003), 3000 steps",10,2.1894,2.7278
+"Transformer S (rate 0.003), 3000 steps",11,2.3153,2.9403
+"Transformer S (rate 0.003), 3000 steps",12,2.4327,3.1610
+"Transformer S (rate 0.003), 3000 steps",13,2.5422,3.3815
+"Transformer S (rate 0.003), 3000 steps",14,2.6469,3.5793
+"Transformer S (rate 0.003), 3000 steps",15,2.7487,3.7817
+"Transformer S (rate 0.003), 3000 steps",16,2.8464,3.9783
+"Transformer S (rate 0.003), 3000 steps",17,2.9394,4.1852
+"Transformer S (rate 0.003), 3000 steps",18,3.0291,4.3847
+"Transformer S (rate 0.003), 3000 steps",19,3.1175,4.5880
+"Transformer S (rate 0.003), 3000 steps",20,3.2038,4.7875
+"Transformer S (rate 0.003), 3000 steps",21,3.2902,4.9877
+"Transformer S (rate 0.003), 3000 steps",22,3.3701,5.1892
+"Transformer S (rate 0.003), 3000 steps",23,3.4492,5.3890
+"Transformer S (rate 0.003), 3000 steps",24,3.5266,5.5810
+"Transformer S (rate 0.003), 3000 steps",25,3.6034,5.7755
+"Transformer S (rate 0.003), 3000 steps",26,3.6790,5.9717
+"Transformer S (rate 0.003), 3000 steps",27,3.7526,6.1653
+"Transformer S (rate 0.003), 3000 steps",28,3.8241,6.3552
+"Transformer S (rate 0.003), 3000 steps",29,3.8956,6.5512
+"Transformer S (rate 0.003), 3000 steps",30,3.9644,6.7395
+"Transformer S (rate 0.003), 3000 steps",31,4.0317,6.9327
+"Transformer S (rate 0.003), 3000 steps",32,4.0983,7.1332
+"Transformer S (rate 0.003), 3000 steps",35,4.2891,7.7093
+"Transformer S (rate 0.003), 3000 steps",38,4.4664,8.2815
+"Transformer S (rate 0.003), 3000 steps",41,4.6354,8.8512
+"Transformer S (rate 0.003), 3000 steps",45,4.8578,9.6153
+"Transformer S (rate 0.003), 3000 steps",49,5.0644,10.3733
+"Transformer S (rate 0.003), 3000 steps",54,5.3138,11.3120
+"Transformer S (rate 0.003), 3000 steps",59,5.5558,12.2517
+"Transformer S (rate 0.003), 3000 steps",64,5.7843,13.1802
+"Transformer S (rate 0.003), 3000 steps",70,6.0591,14.2952
+"Transformer S (rate 0.003), 3000 steps",76,6.3127,15.3985
+"Transformer S (rate 0.003), 3000 steps",83,6.5935,16.6905
+"Transformer S (rate 0.003), 3000 steps",91,6.9031,18.1292
+"Transformer S (rate 0.003), 3000 steps",99,7.2089,19.6108
+"Transformer S (rate 0.003), 3000 steps",108,7.5384,21.2553
+"Transformer S (rate 0.003), 3000 steps",117,7.8710,22.9047
+"Transformer S (rate 0.003), 3000 steps",128,8.2436,24.9077
+"Transformer S (rate 0.003), 3000 steps",140,8.6428,27.1082
+"Transformer S (rate 0.003), 3000 steps",152,9.0388,29.2898
+"Transformer S (rate 0.003), 3000 steps",166,9.4816,31.8137
+"Transformer S (rate 0.003), 3000 steps",181,9.9642,34.5668
+"Transformer S (rate 0.003), 3000 steps",197,10.4541,37.4547
+"Transformer S (rate 0.003), 3000 steps",215,11.0004,40.7227
+"Transformer S (rate 0.003), 3000 steps",235,11.6147,44.3460
+"Transformer S (rate 0.003), 3000 steps",256,12.2319,48.1498
+"Transformer S (rate 0.003), 6000 steps",1,0.4427,0.4950
+"Transformer S (rate 0.003), 6000 steps",2,0.7701,0.8153
+"Transformer S (rate 0.003), 6000 steps",3,1.0297,1.0903
+"Transformer S (rate 0.003), 6000 steps",4,1.2567,1.3502
+"Transformer S (rate 0.003), 6000 steps",5,1.4503,1.5863
+"Transformer S (rate 0.003), 6000 steps",6,1.6279,1.8350
+"Transformer S (rate 0.003), 6000 steps",7,1.7851,2.0658
+"Transformer S (rate 0.003), 6000 steps",8,1.9314,2.2917
+"Transformer S (rate 0.003), 6000 steps",9,2.0625,2.5140
+"Transformer S (rate 0.003), 6000 steps",10,2.1876,2.7392
+"Transformer S (rate 0.003), 6000 steps",11,2.3131,2.9530
+"Transformer S (rate 0.003), 6000 steps",12,2.4311,3.1728
+"Transformer S (rate 0.003), 6000 steps",13,2.5423,3.3885
+"Transformer S (rate 0.003), 6000 steps",14,2.6472,3.5848
+"Transformer S (rate 0.003), 6000 steps",15,2.7492,3.7853
+"Transformer S (rate 0.003), 6000 steps",16,2.8480,3.9832
+"Transformer S (rate 0.003), 6000 steps",17,2.9415,4.1870
+"Transformer S (rate 0.003), 6000 steps",18,3.0313,4.3885
+"Transformer S (rate 0.003), 6000 steps",19,3.1190,4.5930
+"Transformer S (rate 0.003), 6000 steps",20,3.2051,4.7878
+"Transformer S (rate 0.003), 6000 steps",21,3.2896,4.9865
+"Transformer S (rate 0.003), 6000 steps",22,3.3696,5.1883
+"Transformer S (rate 0.003), 6000 steps",23,3.4466,5.3883
+"Transformer S (rate 0.003), 6000 steps",24,3.5223,5.5792
+"Transformer S (rate 0.003), 6000 steps",25,3.5977,5.7745
+"Transformer S (rate 0.003), 6000 steps",26,3.6721,5.9707
+"Transformer S (rate 0.003), 6000 steps",27,3.7435,6.1637
+"Transformer S (rate 0.003), 6000 steps",28,3.8126,6.3523
+"Transformer S (rate 0.003), 6000 steps",29,3.8816,6.5448
+"Transformer S (rate 0.003), 6000 steps",30,3.9483,6.7333
+"Transformer S (rate 0.003), 6000 steps",31,4.0136,6.9295
+"Transformer S (rate 0.003), 6000 steps",32,4.0787,7.1250
+"Transformer S (rate 0.003), 6000 steps",35,4.2625,7.6990
+"Transformer S (rate 0.003), 6000 steps",38,4.4326,8.2663
+"Transformer S (rate 0.003), 6000 steps",41,4.5926,8.8357
+"Transformer S (rate 0.003), 6000 steps",45,4.8060,9.5930
+"Transformer S (rate 0.003), 6000 steps",49,5.0023,10.3488
+"Transformer S (rate 0.003), 6000 steps",54,5.2399,11.2743
+"Transformer S (rate 0.003), 6000 steps",59,5.4670,12.2100
+"Transformer S (rate 0.003), 6000 steps",64,5.6813,13.1343
+"Transformer S (rate 0.003), 6000 steps",70,5.9379,14.2410
+"Transformer S (rate 0.003), 6000 steps",76,6.1707,15.3315
+"Transformer S (rate 0.003), 6000 steps",83,6.4275,16.6212
+"Transformer S (rate 0.003), 6000 steps",91,6.7109,18.0532
+"Transformer S (rate 0.003), 6000 steps",99,6.9898,19.5275
+"Transformer S (rate 0.003), 6000 steps",108,7.2817,21.1638
+"Transformer S (rate 0.003), 6000 steps",117,7.5783,22.8022
+"Transformer S (rate 0.003), 6000 steps",128,7.9074,24.7912
+"Transformer S (rate 0.003), 6000 steps",140,8.2631,26.9570
+"Transformer S (rate 0.003), 6000 steps",152,8.6066,29.1120
+"Transformer S (rate 0.003), 6000 steps",166,8.9919,31.6048
+"Transformer S (rate 0.003), 6000 steps",181,9.4074,34.3145
+"Transformer S (rate 0.003), 6000 steps",197,9.8321,37.1672
+"Transformer S (rate 0.003), 6000 steps",215,10.2863,40.3967
+"Transformer S (rate 0.003), 6000 steps",235,10.7992,43.9820
+"Transformer S (rate 0.003), 6000 steps",256,11.3287,47.7507
+"Transformer S (rate 0.01, then falling), 1000 steps",1,0.4509,0.5050
+"Transformer S (rate 0.01, then falling), 1000 steps",2,0.7764,0.8253
+"Transformer S (rate 0.01, then falling), 1000 steps",3,1.0386,1.1028
+"Transformer S (rate 0.01, then falling), 1000 steps",4,1.2656,1.3643
+"Transformer S (rate 0.01, then falling), 1000 steps",5,1.4618,1.6005
+"Transformer S (rate 0.01, then falling), 1000 steps",6,1.6443,1.8435
+"Transformer S (rate 0.01, then falling), 1000 steps",7,1.8049,2.0697
+"Transformer S (rate 0.01, then falling), 1000 steps",8,1.9533,2.2948
+"Transformer S (rate 0.01, then falling), 1000 steps",9,2.0879,2.5187
+"Transformer S (rate 0.01, then falling), 1000 steps",10,2.2166,2.7447
+"Transformer S (rate 0.01, then falling), 1000 steps",11,2.3450,2.9592
+"Transformer S (rate 0.01, then falling), 1000 steps",12,2.4662,3.1803
+"Transformer S (rate 0.01, then falling), 1000 steps",13,2.5812,3.4020
+"Transformer S (rate 0.01, then falling), 1000 steps",14,2.6909,3.6048
+"Transformer S (rate 0.01, then falling), 1000 steps",15,2.7966,3.8075
+"Transformer S (rate 0.01, then falling), 1000 steps",16,2.8982,4.0043
+"Transformer S (rate 0.01, then falling), 1000 steps",17,2.9944,4.2138
+"Transformer S (rate 0.01, then falling), 1000 steps",18,3.0872,4.4148
+"Transformer S (rate 0.01, then falling), 1000 steps",19,3.1783,4.6165
+"Transformer S (rate 0.01, then falling), 1000 steps",20,3.2692,4.8152
+"Transformer S (rate 0.01, then falling), 1000 steps",21,3.3583,5.0148
+"Transformer S (rate 0.01, then falling), 1000 steps",22,3.4399,5.2170
+"Transformer S (rate 0.01, then falling), 1000 steps",23,3.5220,5.4203
+"Transformer S (rate 0.01, then falling), 1000 steps",24,3.6021,5.6137
+"Transformer S (rate 0.01, then falling), 1000 steps",25,3.6829,5.8103
+"Transformer S (rate 0.01, then falling), 1000 steps",26,3.7608,6.0112
+"Transformer S (rate 0.01, then falling), 1000 steps",27,3.8365,6.2042
+"Transformer S (rate 0.01, then falling), 1000 steps",28,3.9099,6.3955
+"Transformer S (rate 0.01, then falling), 1000 steps",29,3.9839,6.5918
+"Transformer S (rate 0.01, then falling), 1000 steps",30,4.0551,6.7805
+"Transformer S (rate 0.01, then falling), 1000 steps",31,4.1251,6.9763
+"Transformer S (rate 0.01, then falling), 1000 steps",32,4.1946,7.1793
+"Transformer S (rate 0.01, then falling), 1000 steps",35,4.3950,7.7630
+"Transformer S (rate 0.01, then falling), 1000 steps",38,4.5806,8.3337
+"Transformer S (rate 0.01, then falling), 1000 steps",41,4.7572,8.9038
+"Transformer S (rate 0.01, then falling), 1000 steps",45,4.9868,9.6697
+"Transformer S (rate 0.01, then falling), 1000 steps",49,5.2011,10.4383
+"Transformer S (rate 0.01, then falling), 1000 steps",54,5.4625,11.3822
+"Transformer S (rate 0.01, then falling), 1000 steps",59,5.7142,12.3237
+"Transformer S (rate 0.01, then falling), 1000 steps",64,5.9710,13.2637
+"Transformer S (rate 0.01, then falling), 1000 steps",70,6.2725,14.3890
+"Transformer S (rate 0.01, then falling), 1000 steps",76,6.5388,15.4972
+"Transformer S (rate 0.01, then falling), 1000 steps",83,6.8490,16.7997
+"Transformer S (rate 0.01, then falling), 1000 steps",91,7.1876,18.2487
+"Transformer S (rate 0.01, then falling), 1000 steps",99,7.5135,19.7458
+"Transformer S (rate 0.01, then falling), 1000 steps",108,7.8603,21.3952
+"Transformer S (rate 0.01, then falling), 1000 steps",117,8.2089,23.0537
+"Transformer S (rate 0.01, then falling), 1000 steps",128,8.6008,25.0553
+"Transformer S (rate 0.01, then falling), 1000 steps",140,9.0241,27.2503
+"Transformer S (rate 0.01, then falling), 1000 steps",152,9.4385,29.4353
+"Transformer S (rate 0.01, then falling), 1000 steps",166,9.9098,31.9792
+"Transformer S (rate 0.01, then falling), 1000 steps",181,10.4876,34.7697
+"Transformer S (rate 0.01, then falling), 1000 steps",197,11.0340,37.6575
+"Transformer S (rate 0.01, then falling), 1000 steps",215,11.6126,40.9388
+"Transformer S (rate 0.01, then falling), 1000 steps",235,12.2704,44.5630
+"Transformer S (rate 0.01, then falling), 1000 steps",256,12.9445,48.3780
+"Transformer S (rate 0.01, then falling), 3000 steps",1,0.4471,0.5050
+"Transformer S (rate 0.01, then falling), 3000 steps",2,0.7715,0.8253
+"Transformer S (rate 0.01, then falling), 3000 steps",3,1.0303,1.1028
+"Transformer S (rate 0.01, then falling), 3000 steps",4,1.2555,1.3643
+"Transformer S (rate 0.01, then falling), 3000 steps",5,1.4488,1.6005
+"Transformer S (rate 0.01, then falling), 3000 steps",6,1.6276,1.8455
+"Transformer S (rate 0.01, then falling), 3000 steps",7,1.7850,2.0738
+"Transformer S (rate 0.01, then falling), 3000 steps",8,1.9304,2.3028
+"Transformer S (rate 0.01, then falling), 3000 steps",9,2.0604,2.5215
+"Transformer S (rate 0.01, then falling), 3000 steps",10,2.1844,2.7445
+"Transformer S (rate 0.01, then falling), 3000 steps",11,2.3100,2.9565
+"Transformer S (rate 0.01, then falling), 3000 steps",12,2.4280,3.1763
+"Transformer S (rate 0.01, then falling), 3000 steps",13,2.5393,3.3950
+"Transformer S (rate 0.01, then falling), 3000 steps",14,2.6433,3.5955
+"Transformer S (rate 0.01, then falling), 3000 steps",15,2.7452,3.7990
+"Transformer S (rate 0.01, then falling), 3000 steps",16,2.8420,3.9943
+"Transformer S (rate 0.01, then falling), 3000 steps",17,2.9341,4.1968
+"Transformer S (rate 0.01, then falling), 3000 steps",18,3.0242,4.3978
+"Transformer S (rate 0.01, then falling), 3000 steps",19,3.1120,4.5990
+"Transformer S (rate 0.01, then falling), 3000 steps",20,3.1968,4.7963
+"Transformer S (rate 0.01, then falling), 3000 steps",21,3.2800,4.9945
+"Transformer S (rate 0.01, then falling), 3000 steps",22,3.3591,5.1957
+"Transformer S (rate 0.01, then falling), 3000 steps",23,3.4369,5.3928
+"Transformer S (rate 0.01, then falling), 3000 steps",24,3.5116,5.5835
+"Transformer S (rate 0.01, then falling), 3000 steps",25,3.5869,5.7795
+"Transformer S (rate 0.01, then falling), 3000 steps",26,3.6597,5.9743
+"Transformer S (rate 0.01, then falling), 3000 steps",27,3.7311,6.1618
+"Transformer S (rate 0.01, then falling), 3000 steps",28,3.7996,6.3512
+"Transformer S (rate 0.01, then falling), 3000 steps",29,3.8676,6.5398
+"Transformer S (rate 0.01, then falling), 3000 steps",30,3.9329,6.7270
+"Transformer S (rate 0.01, then falling), 3000 steps",31,3.9971,6.9225
+"Transformer S (rate 0.01, then falling), 3000 steps",32,4.0617,7.1217
+"Transformer S (rate 0.01, then falling), 3000 steps",35,4.2447,7.6927
+"Transformer S (rate 0.01, then falling), 3000 steps",38,4.4133,8.2597
+"Transformer S (rate 0.01, then falling), 3000 steps",41,4.5709,8.8230
+"Transformer S (rate 0.01, then falling), 3000 steps",45,4.7792,9.5793
+"Transformer S (rate 0.01, then falling), 3000 steps",49,4.9732,10.3262
+"Transformer S (rate 0.01, then falling), 3000 steps",54,5.2024,11.2568
+"Transformer S (rate 0.01, then falling), 3000 steps",59,5.4199,12.1888
+"Transformer S (rate 0.01, then falling), 3000 steps",64,5.6255,13.1032
+"Transformer S (rate 0.01, then falling), 3000 steps",70,5.8690,14.2022
+"Transformer S (rate 0.01, then falling), 3000 steps",76,6.0912,15.2942
+"Transformer S (rate 0.01, then falling), 3000 steps",83,6.3360,16.5777
+"Transformer S (rate 0.01, then falling), 3000 steps",91,6.6034,17.9983
+"Transformer S (rate 0.01, then falling), 3000 steps",99,6.8639,19.4672
+"Transformer S (rate 0.01, then falling), 3000 steps",108,7.1351,21.0915
+"Transformer S (rate 0.01, then falling), 3000 steps",117,7.4114,22.7213
+"Transformer S (rate 0.01, then falling), 3000 steps",128,7.7161,24.6945
+"Transformer S (rate 0.01, then falling), 3000 steps",140,8.0409,26.8342
+"Transformer S (rate 0.01, then falling), 3000 steps",152,8.3592,28.9635
+"Transformer S (rate 0.01, then falling), 3000 steps",166,8.7057,31.4463
+"Transformer S (rate 0.01, then falling), 3000 steps",181,9.0775,34.1328
+"Transformer S (rate 0.01, then falling), 3000 steps",197,9.4562,36.9623
+"Transformer S (rate 0.01, then falling), 3000 steps",215,9.8609,40.1475
+"Transformer S (rate 0.01, then falling), 3000 steps",235,10.3134,43.6960
+"Transformer S (rate 0.01, then falling), 3000 steps",256,10.7724,47.4263
+"Transformer S (rate 0.01, then falling), 6000 steps",1,0.4425,0.5050
+"Transformer S (rate 0.01, then falling), 6000 steps",2,0.7678,0.8253
+"Transformer S (rate 0.01, then falling), 6000 steps",3,1.0278,1.1003
+"Transformer S (rate 0.01, then falling), 6000 steps",4,1.2511,1.3602
+"Transformer S (rate 0.01, then falling), 6000 steps",5,1.4410,1.5952
+"Transformer S (rate 0.01, then falling), 6000 steps",6,1.6163,1.8372
+"Transformer S (rate 0.01, then falling), 6000 steps",7,1.7714,2.0613
+"Transformer S (rate 0.01, then falling), 6000 steps",8,1.9149,2.2887
+"Transformer S (rate 0.01, then falling), 6000 steps",9,2.0439,2.5098
+"Transformer S (rate 0.01, then falling), 6000 steps",10,2.1667,2.7328
+"Transformer S (rate 0.01, then falling), 6000 steps",11,2.2891,2.9437
+"Transformer S (rate 0.01, then falling), 6000 steps",12,2.4048,3.1650
+"Transformer S (rate 0.01, then falling), 6000 steps",13,2.5131,3.3825
+"Transformer S (rate 0.01, then falling), 6000 steps",14,2.6149,3.5840
+"Transformer S (rate 0.01, then falling), 6000 steps",15,2.7134,3.7848
+"Transformer S (rate 0.01, then falling), 6000 steps",16,2.8092,3.9810
+"Transformer S (rate 0.01, then falling), 6000 steps",17,2.8991,4.1828
+"Transformer S (rate 0.01, then falling), 6000 steps",18,2.9866,4.3827
+"Transformer S (rate 0.01, then falling), 6000 steps",19,3.0725,4.5845
+"Transformer S (rate 0.01, then falling), 6000 steps",20,3.1552,4.7813
+"Transformer S (rate 0.01, then falling), 6000 steps",21,3.2371,4.9793
+"Transformer S (rate 0.01, then falling), 6000 steps",22,3.3141,5.1833
+"Transformer S (rate 0.01, then falling), 6000 steps",23,3.3893,5.3807
+"Transformer S (rate 0.01, then falling), 6000 steps",24,3.4623,5.5722
+"Transformer S (rate 0.01, then falling), 6000 steps",25,3.5356,5.7690
+"Transformer S (rate 0.01, then falling), 6000 steps",26,3.6069,5.9677
+"Transformer S (rate 0.01, then falling), 6000 steps",27,3.6752,6.1533
+"Transformer S (rate 0.01, then falling), 6000 steps",28,3.7417,6.3418
+"Transformer S (rate 0.01, then falling), 6000 steps",29,3.8076,6.5342
+"Transformer S (rate 0.01, then falling), 6000 steps",30,3.8718,6.7202
+"Transformer S (rate 0.01, then falling), 6000 steps",31,3.9346,6.9135
+"Transformer S (rate 0.01, then falling), 6000 steps",32,3.9967,7.1110
+"Transformer S (rate 0.01, then falling), 6000 steps",35,4.1744,7.6835
+"Transformer S (rate 0.01, then falling), 6000 steps",38,4.3381,8.2475
+"Transformer S (rate 0.01, then falling), 6000 steps",41,4.4902,8.8080
+"Transformer S (rate 0.01, then falling), 6000 steps",45,4.6909,9.5607
+"Transformer S (rate 0.01, then falling), 6000 steps",49,4.8747,10.3077
+"Transformer S (rate 0.01, then falling), 6000 steps",54,5.0917,11.2278
+"Transformer S (rate 0.01, then falling), 6000 steps",59,5.2975,12.1540
+"Transformer S (rate 0.01, then falling), 6000 steps",64,5.4937,13.0667
+"Transformer S (rate 0.01, then falling), 6000 steps",70,5.7241,14.1628
+"Transformer S (rate 0.01, then falling), 6000 steps",76,5.9358,15.2443
+"Transformer S (rate 0.01, then falling), 6000 steps",83,6.1674,16.5205
+"Transformer S (rate 0.01, then falling), 6000 steps",91,6.4155,17.9350
+"Transformer S (rate 0.01, then falling), 6000 steps",99,6.6540,19.3935
+"Transformer S (rate 0.01, then falling), 6000 steps",108,6.9047,21.0068
+"Transformer S (rate 0.01, then falling), 6000 steps",117,7.1562,22.6295
+"Transformer S (rate 0.01, then falling), 6000 steps",128,7.4303,24.5940
+"Transformer S (rate 0.01, then falling), 6000 steps",140,7.7223,26.7393
+"Transformer S (rate 0.01, then falling), 6000 steps",152,8.0053,28.8672
+"Transformer S (rate 0.01, then falling), 6000 steps",166,8.3111,31.3337
+"Transformer S (rate 0.01, then falling), 6000 steps",181,8.6363,33.9980
+"Transformer S (rate 0.01, then falling), 6000 steps",197,8.9636,36.7917
+"Transformer S (rate 0.01, then falling), 6000 steps",215,9.3132,39.9627
+"Transformer S (rate 0.01, then falling), 6000 steps",235,9.6998,43.4923
+"Transformer S (rate 0.01, then falling), 6000 steps",256,10.0918,47.1985
+"Transformer S (rate 0.01, then falling), 8000 steps",1,0.4425,0.5050
+"Transformer S (rate 0.01, then falling), 8000 steps",2,0.7673,0.8253
+"Transformer S (rate 0.01, then falling), 8000 steps",3,1.0261,1.1028
+"Transformer S (rate 0.01, then falling), 8000 steps",4,1.2491,1.3627
+"Transformer S (rate 0.01, then falling), 8000 steps",5,1.4386,1.5977
+"Transformer S (rate 0.01, then falling), 8000 steps",6,1.6127,1.8397
+"Transformer S (rate 0.01, then falling), 8000 steps",7,1.7668,2.0625
+"Transformer S (rate 0.01, then falling), 8000 steps",8,1.9091,2.2898
+"Transformer S (rate 0.01, then falling), 8000 steps",9,2.0372,2.5095
+"Transformer S (rate 0.01, then falling), 8000 steps",10,2.1581,2.7318
+"Transformer S (rate 0.01, then falling), 8000 steps",11,2.2800,2.9428
+"Transformer S (rate 0.01, then falling), 8000 steps",12,2.3938,3.1593
+"Transformer S (rate 0.01, then falling), 8000 steps",13,2.5006,3.3765
+"Transformer S (rate 0.01, then falling), 8000 steps",14,2.6005,3.5735
+"Transformer S (rate 0.01, then falling), 8000 steps",15,2.6976,3.7723
+"Transformer S (rate 0.01, then falling), 8000 steps",16,2.7916,3.9678
+"Transformer S (rate 0.01, then falling), 8000 steps",17,2.8802,4.1718
+"Transformer S (rate 0.01, then falling), 8000 steps",18,2.9658,4.3712
+"Transformer S (rate 0.01, then falling), 8000 steps",19,3.0504,4.5722
+"Transformer S (rate 0.01, then falling), 8000 steps",20,3.1314,4.7712
+"Transformer S (rate 0.01, then falling), 8000 steps",21,3.2120,4.9677
+"Transformer S (rate 0.01, then falling), 8000 steps",22,3.2879,5.1688
+"Transformer S (rate 0.01, then falling), 8000 steps",23,3.3622,5.3665
+"Transformer S (rate 0.01, then falling), 8000 steps",24,3.4342,5.5560
+"Transformer S (rate 0.01, then falling), 8000 steps",25,3.5059,5.7500
+"Transformer S (rate 0.01, then falling), 8000 steps",26,3.5755,5.9470
+"Transformer S (rate 0.01, then falling), 8000 steps",27,3.6424,6.1352
+"Transformer S (rate 0.01, then falling), 8000 steps",28,3.7071,6.3230
+"Transformer S (rate 0.01, then falling), 8000 steps",29,3.7715,6.5138
+"Transformer S (rate 0.01, then falling), 8000 steps",30,3.8343,6.7000
+"Transformer S (rate 0.01, then falling), 8000 steps",31,3.8953,6.8920
+"Transformer S (rate 0.01, then falling), 8000 steps",32,3.9555,7.0888
+"Transformer S (rate 0.01, then falling), 8000 steps",35,4.1283,7.6603
+"Transformer S (rate 0.01, then falling), 8000 steps",38,4.2868,8.2253
+"Transformer S (rate 0.01, then falling), 8000 steps",41,4.4334,8.7880
+"Transformer S (rate 0.01, then falling), 8000 steps",45,4.6289,9.5425
+"Transformer S (rate 0.01, then falling), 8000 steps",49,4.8071,10.2885
+"Transformer S (rate 0.01, then falling), 8000 steps",54,5.0169,11.2052
+"Transformer S (rate 0.01, then falling), 8000 steps",59,5.2147,12.1318
+"Transformer S (rate 0.01, then falling), 8000 steps",64,5.4025,13.0433
+"Transformer S (rate 0.01, then falling), 8000 steps",70,5.6218,14.1327
+"Transformer S (rate 0.01, then falling), 8000 steps",76,5.8232,15.2125
+"Transformer S (rate 0.01, then falling), 8000 steps",83,6.0419,16.4752
+"Transformer S (rate 0.01, then falling), 8000 steps",91,6.2763,17.8805
+"Transformer S (rate 0.01, then falling), 8000 steps",99,6.5026,19.3300
+"Transformer S (rate 0.01, then falling), 8000 steps",108,6.7406,20.9412
+"Transformer S (rate 0.01, then falling), 8000 steps",117,6.9769,22.5595
+"Transformer S (rate 0.01, then falling), 8000 steps",128,7.2326,24.5162
+"Transformer S (rate 0.01, then falling), 8000 steps",140,7.5041,26.6527
+"Transformer S (rate 0.01, then falling), 8000 steps",152,7.7683,28.7742
+"Transformer S (rate 0.01, then falling), 8000 steps",166,8.0508,31.2320
+"Transformer S (rate 0.01, then falling), 8000 steps",181,8.3520,33.8878
+"Transformer S (rate 0.01, then falling), 8000 steps",197,8.6530,36.6863
+"Transformer S (rate 0.01, then falling), 8000 steps",215,8.9733,39.8557
+"Transformer S (rate 0.01, then falling), 8000 steps",235,9.3250,43.3728
+"Transformer S (rate 0.01, then falling), 8000 steps",256,9.6791,47.0763
+"Transformer S trained on the classes",1,0.4563,0.5050
+"Transformer S trained on the classes",2,0.8564,0.8253
+"Transformer S trained on the classes",3,1.2093,1.1028
+"Transformer S trained on the classes",4,1.4811,1.3902
+"Transformer S trained on the classes",5,1.7013,1.6252
+"Transformer S trained on the classes",6,1.9052,1.8748
+"Transformer S trained on the classes",7,2.0921,2.1105
+"Transformer S trained on the classes",8,2.2652,2.3492
+"Transformer S trained on the classes",9,2.4194,2.5870
+"Transformer S trained on the classes",10,2.5716,2.8318
+"Transformer S trained on the classes",11,2.7260,3.0652
+"Transformer S trained on the classes",12,2.8837,3.3078
+"Transformer S trained on the classes",13,3.0312,3.5427
+"Transformer S trained on the classes",14,3.1750,3.7657
+"Transformer S trained on the classes",15,3.3153,3.9903
+"Transformer S trained on the classes",16,3.4572,4.2135
+"Transformer S trained on the classes",17,3.5959,4.4353
+"Transformer S trained on the classes",18,3.7328,4.6577
+"Transformer S trained on the classes",19,3.8679,4.8822
+"Transformer S trained on the classes",20,4.0029,5.1062
+"Transformer S trained on the classes",21,4.1385,5.3263
+"Transformer S trained on the classes",22,4.2701,5.5452
+"Transformer S trained on the classes",23,4.4002,5.7708
+"Transformer S trained on the classes",24,4.5341,5.9942
+"Transformer S trained on the classes",25,4.6591,6.2123
+"Transformer S trained on the classes",26,4.7867,6.4322
+"Transformer S trained on the classes",27,4.9128,6.6512
+"Transformer S trained on the classes",28,5.0422,6.8680
+"Transformer S trained on the classes",29,5.1668,7.0857
+"Transformer S trained on the classes",30,5.2906,7.2990
+"Transformer S trained on the classes",31,5.4184,7.5145
+"Transformer S trained on the classes",32,5.5451,7.7420
+"Transformer S trained on the classes",35,5.9228,8.3967
+"Transformer S trained on the classes",38,6.3011,9.0648
+"Transformer S trained on the classes",41,6.6806,9.7228
+"Transformer S trained on the classes",45,7.1889,10.5853
+"Transformer S trained on the classes",49,7.6957,11.4480
+"Transformer S trained on the classes",54,8.3354,12.5347
+"Transformer S trained on the classes",59,8.9759,13.6238
+"Transformer S trained on the classes",64,9.6332,14.6830
+"Transformer S trained on the classes",70,10.4270,15.9772
+"Transformer S trained on the classes",76,11.2104,17.2308
+"Transformer S trained on the classes",83,12.1144,18.7003
+"Transformer S trained on the classes",91,13.1329,20.3475
+"Transformer S trained on the classes",99,14.1521,22.0332
+"Transformer S trained on the classes",108,15.2741,23.9082
+"Transformer S trained on the classes",117,16.3901,25.7715
+"Transformer S trained on the classes",128,17.7062,28.0092
+"Transformer S trained on the classes",140,19.1096,30.4740
+"Transformer S trained on the classes",152,20.4906,32.9303
+"Transformer S trained on the classes",166,22.0377,35.7348
+"Transformer S trained on the classes",181,23.7087,38.7645
+"Transformer S trained on the classes",197,25.4357,41.9543
+"Transformer S trained on the classes",215,27.3592,45.5485
+"Transformer S trained on the classes",235,29.5219,49.5280
+"Transformer S trained on the classes",256,31.7524,53.7185
+"Transformer S trained on outputs of programs",1,0.5538,0.5050
+"Transformer S trained on outputs of programs",2,0.9030,0.8253
+"Transformer S trained on outputs of programs",3,1.2552,1.1378
+"Transformer S trained on outputs of programs",4,1.5631,1.4272
+"Transformer S trained on outputs of programs",5,1.8386,1.7347
+"Transformer S trained on outputs of programs",6,2.0763,2.0195
+"Transformer S trained on outputs of programs",7,2.2963,2.2842
+"Transformer S trained on outputs of programs",8,2.5060,2.5465
+"Transformer S trained on outputs of programs",9,2.7046,2.8045
+"Transformer S trained on outputs of programs",10,2.8964,3.0595
+"Transformer S trained on outputs of programs",11,3.0930,3.3050
+"Transformer S trained on outputs of programs",12,3.2914,3.5707
+"Transformer S trained on outputs of programs",13,3.4938,3.8298
+"Transformer S trained on outputs of programs",14,3.6975,4.0713
+"Transformer S trained on outputs of programs",15,3.9045,4.3057
+"Transformer S trained on outputs of programs",16,4.1193,4.5438
+"Transformer S trained on outputs of programs",17,4.3277,4.7802
+"Transformer S trained on outputs of programs",18,4.5464,5.0168
+"Transformer S trained on outputs of programs",19,4.7669,5.2488
+"Transformer S trained on outputs of programs",20,4.9903,5.4780
+"Transformer S trained on outputs of programs",21,5.2188,5.7062
+"Transformer S trained on outputs of programs",22,5.4440,5.9350
+"Transformer S trained on outputs of programs",23,5.6657,6.1685
+"Transformer S trained on outputs of programs",24,5.8846,6.3903
+"Transformer S trained on outputs of programs",25,6.1168,6.6197
+"Transformer S trained on outputs of programs",26,6.3489,6.8495
+"Transformer S trained on outputs of programs",27,6.5831,7.0733
+"Transformer S trained on outputs of programs",28,6.8129,7.2965
+"Transformer S trained on outputs of programs",29,7.0457,7.5250
+"Transformer S trained on outputs of programs",30,7.2754,7.7423
+"Transformer S trained on outputs of programs",31,7.5060,7.9688
+"Transformer S trained on outputs of programs",32,7.7341,8.2002
+"Transformer S trained on outputs of programs",35,8.4324,8.8747
+"Transformer S trained on outputs of programs",38,9.1379,9.5343
+"Transformer S trained on outputs of programs",41,9.8532,10.1998
+"Transformer S trained on outputs of programs",45,10.8594,11.0807
+"Transformer S trained on outputs of programs",49,11.8737,11.9523
+"Transformer S trained on outputs of programs",54,13.1857,13.0513
+"Transformer S trained on outputs of programs",59,14.4821,14.1547
+"Transformer S trained on outputs of programs",64,15.8269,15.2555
+"Transformer S trained on outputs of programs",70,17.4162,16.5883
+"Transformer S trained on outputs of programs",76,18.9155,17.8720
+"Transformer S trained on outputs of programs",83,20.5545,19.3912
+"Transformer S trained on outputs of programs",91,22.3577,21.0888
+"Transformer S trained on outputs of programs",99,24.0646,22.8152
+"Transformer S trained on outputs of programs",108,25.8920,24.7038
+"Transformer S trained on outputs of programs",117,27.7215,26.5968
+"Transformer S trained on outputs of programs",128,29.8136,28.8693
+"Transformer S trained on outputs of programs",140,31.9806,31.3535
+"Transformer S trained on outputs of programs",152,33.9759,33.7998
+"Transformer S trained on outputs of programs",166,36.2300,36.6830
+"Transformer S trained on outputs of programs",181,38.6951,39.7870
+"Transformer S trained on outputs of programs",197,41.2642,43.0508
+"Transformer S trained on outputs of programs",215,43.9537,46.6835
+"Transformer S trained on outputs of programs",235,46.9074,50.6955
+"Transformer S trained on outputs of programs",256,50.2017,54.9975

@@ -18,7 +18,11 @@ guarantees show up in practice on noiseless deterministic sequences?**
 
 They do ([Results](#results)). The next question is what is left of them
 when a few symbols are wrong: [NOISE.md](NOISE.md) measures it, and adds a
-predictor that is made for that case.
+predictor that is made for that case. And the one after: what a network
+that is *trained* buys over predictors that are not, and what it costs.
+[NEURAL.md](NEURAL.md) puts them next to the Transformer of *Learning
+Universal Predictors* (Grau-Moya et al., ICML 2024), in the design of that
+paper.
 
 ## Status
 
@@ -526,6 +530,45 @@ In short:
   vote at 1.5%. Read from their beginning, the sequences cost the vote 0.3%,
   at about a ten-thousandth of the computing time.
 
+### Against a trained Transformer
+
+[NEURAL.md](NEURAL.md) sets the predictors against a network that is
+*trained first*, in the design of *Learning Universal Predictors* (Grau-Moya
+et al., ICML 2024): that paper's Transformer, trained by its released code
+on sequences drawn from a source, then tested on fresh sequences of the
+source by the number of bits it loses per sequence. The runs are
+preliminary: the smallest of the paper's three networks, one or two hours of
+one processor core for a training run, no GPU. In short, on sequences of 256
+symbols:
+
+* **On the classes of this README** (a random periodic, Sturmian, morphic,
+  automatic or zipline sequence, or the output of a random shift register):
+  LZP, TP(2), TP(3), P³ and Berlekamp-Massey, mixed, lose 91.3 bits per
+  sequence with no training. The network loses 110.5 after an hour (four
+  seeds: 107.4 to 113.9) and 106.3 after two. By then it is ahead of every
+  predictor of the crate on four of the six classes, and behind on the whole
+  because of the shift registers (154 bits against 41 for Berlekamp-Massey)
+  and the zipline sequences.
+* **On the paper's own sources the network is ahead**: 11.3 bits against
+  15.5 on the outputs of random programs with two symbols, 23.8 against 37.8
+  with seventeen, and 9.7 against 27.8 on variable-order Markov sources,
+  which are random, and for which the predictors of this crate are not made.
+  It passes them after 4 to 15 minutes of training. LZP, which is not
+  trained, is level with the smallest LSTM that the paper trained on the
+  outputs of programs.
+* **Away from the source it was trained on**, a network is worse than the
+  mixture in five cases of six.
+* **Beyond the length of training** the predictors go on learning a sequence
+  and the network does not: after 8 192 symbols of the classes the mixture
+  has lost 389 bits, and the network, read through a window of the length it
+  was trained on, 2 360.
+* **The time of a symbol**: 0.8 µs for LZP and Berlekamp-Massey together,
+  which lose 96.2 bits on the classes; 4.5 µs for the network; 104 µs for
+  the five.
+
+What the paper's larger networks do on the classes after its 500 000 steps
+of training is open, and takes a GPU to find out.
+
 ## How it is checked
 
 No predictor is trusted on its own. The Lempel-Ziv predictors have a
@@ -823,8 +866,10 @@ src/bin/digits_report.rs   the experiments on TP, P³, BM and the vote
 src/bin/noise_report.rs    the experiments with noise (NOISE.md)
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
-bench/                 a separate crate: the harness of BENCHMARKS.md
+bench/                 a separate crate: the harness of BENCHMARKS.md and NEURAL.md
 bench/drivers/         thin drivers for other people's predictors (not part of any crate here)
+bench/neural/          the runs of NEURAL.md, their logs, tables and trained parameters
+figures/               the figures of NEURAL.md
 ```
 
 `unsafe` is forbidden crate-wide (`#![forbid(unsafe_code)]` and
@@ -874,3 +919,12 @@ bench/drivers/         thin drivers for other people's predictors (not part of a
    level with it on everything but shift registers. So the distance is in
    noise at higher rates and in real values on this side, and in memory,
    cost and guarantees on theirs.
+7. **Against trained networks, at scale** ([NEURAL.md](NEURAL.md) §7): the
+   paper's three sizes of Transformer for its 500 000 steps on the classes,
+   from several seeds, which takes a GPU; the same networks on longer
+   sequences, and an LSTM; then the paper's tasks of the Chomsky hierarchy,
+   and the OEIS. The comparison also shows what is missing on this side: a
+   prior for the start of a sequence, which a trained network has and the
+   predictors do not (about two thirds of what they lose on the outputs of
+   programs is lost on the first 16 symbols), and TP and P³ at a bounded
+   cost on long sequences outside their class (item 1).

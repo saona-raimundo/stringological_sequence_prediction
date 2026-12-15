@@ -1,0 +1,9 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,6000,74.9785,1.2134,,74.9785,1.2134,0.000000,
+"uniform distribution",utm,256,6000,74.9785,1.2134,,74.9785,1.2134,0.000000,
+"LZP",all,256,6000,16.1904,0.1981,18.6058,4.7142,0.0573,0.937126,0.338
+"LZP",utm,256,6000,16.1904,0.1981,,4.7142,0.0573,0.937126,0.338
+"Berlekamp-Massey",all,256,6000,19.2823,0.2700,23.6036,5.5343,0.0959,0.926188,0.028
+"Berlekamp-Massey",utm,256,6000,19.2823,0.2700,,5.5343,0.0959,0.926188,0.028
+"Bayes mixture of the above",all,256,6000,16.4126,0.2019,,4.7562,0.0635,0.936566,0.366
+"Bayes mixture of the above",utm,256,6000,16.4126,0.2019,,4.7562,0.0635,0.936566,0.366

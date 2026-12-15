@@ -1,0 +1,19 @@
+predictor,group,length,sequences,regret,regret_error,regret_plain,mistakes,mistakes_error,accuracy,micros_per_symbol
+"uniform distribution",all,256,2000,410.8595,10.7921,,100.5170,2.6403,0.000000,
+"uniform distribution",all,512,2000,729.7511,20.6902,,178.5340,5.0619,0.000000,
+"uniform distribution",all,1024,2000,1123.3881,35.2899,,274.8375,8.6337,0.000000,
+"uniform distribution",utm,256,2000,410.8595,10.7921,,100.5170,2.6403,0.000000,
+"uniform distribution",utm,512,2000,729.7511,20.6902,,178.5340,5.0619,0.000000,
+"uniform distribution",utm,1024,2000,1123.3881,35.2899,,274.8375,8.6337,0.000000,
+"Transformer S, seed 0, a window of 256",all,256,2000,31.1754,1.2832,,6.6135,0.2706,0.934205,9.315
+"Transformer S, seed 0, a window of 256",all,512,2000,45.5979,2.3380,,9.1175,0.4900,0.948931,9.315
+"Transformer S, seed 0, a window of 256",all,1024,2000,59.1548,3.4967,,11.5215,0.7221,0.958079,9.315
+"Transformer S, seed 0, a window of 256",utm,256,2000,31.1754,1.2832,,6.6135,0.2706,0.934205,9.315
+"Transformer S, seed 0, a window of 256",utm,512,2000,45.5979,2.3380,,9.1175,0.4900,0.948931,9.315
+"Transformer S, seed 0, a window of 256",utm,1024,2000,59.1548,3.4967,,11.5215,0.7221,0.958079,9.315
+"Transformer S, seed 1, a window of 256",all,256,2000,28.7428,1.1111,,6.0525,0.2255,0.939786,8.460
+"Transformer S, seed 1, a window of 256",all,512,2000,39.9547,1.9049,,7.9220,0.3865,0.955627,8.460
+"Transformer S, seed 1, a window of 256",all,1024,2000,51.0328,2.8872,,9.9465,0.5952,0.963810,8.460
+"Transformer S, seed 1, a window of 256",utm,256,2000,28.7428,1.1111,,6.0525,0.2255,0.939786,8.460
+"Transformer S, seed 1, a window of 256",utm,512,2000,39.9547,1.9049,,7.9220,0.3865,0.955627,8.460
+"Transformer S, seed 1, a window of 256",utm,1024,2000,51.0328,2.8872,,9.9465,0.5952,0.963810,8.460
