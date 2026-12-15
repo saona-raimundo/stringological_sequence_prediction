@@ -7,7 +7,8 @@ is hard for one is hard for the other, so the mean of the differences is known m
 the two means are. This prints those means of differences, with their standard errors, as
 markdown: every network of the stage `more` of `neural/run.sh` (the seeds, the run of two hours,
 the networks off their source, the networks through a window) against the predictors that are not
-trained, on the test set and at the lengths of each table.
+trained, and the run of two hours against each run of one, on the test set and at the lengths of
+each table.
 
 It reads the per-sequence files, `NAME.sequences.csv`, that the stages `score` and `more` leave in
 the work directory, and it uses nothing but the standard library.
@@ -73,8 +74,9 @@ def main():
     print("other predictor loses on the same sequence, with the standard error of that mean: below")
     print("zero, the network is ahead. Bits of regret, then mistakes, at the lengths of each table.")
     print("The networks are Transformer S after an hour of training (8 000 steps), by the seed of")
-    print("their initial parameters, unless the row says otherwise. A mistake is what NEURAL.md, §3,")
-    print("says: for LZP and for the vote an abstention is one, and the others always guess.")
+    print("their initial parameters, unless the row says otherwise; the run of two hours (\"twice as")
+    print("long\") is also set against each run of one hour. A mistake is what NEURAL.md, §3, says:")
+    print("for LZP and for the vote an abstention is one, and the others always guess.")
     for name, title in SETS:
         base_path = directory / f"{name}.sequences.csv"
         more_path = directory / f"{name}.more.sequences.csv"
@@ -85,7 +87,10 @@ def main():
         more_columns, more = read(more_path)
         assert columns == more_columns, f"{name}: two tables at different lengths"
         networks = [p for p in more if p.startswith("Transformer")]
-        opponents = [(p, label) for p, label in OPPONENTS if p in base]
+        opponents = [(base[p], label) for p, label in OPPONENTS if p in base]
+        # The run of two hours is also set against each run of one hour on its source.
+        hours = [(more[p], p.replace("Transformer S", "the network of an hour").split(", 8000")[0])
+                 for p in networks if p.startswith("Transformer S, seed ")]
         some = next(iter(base.values()))
         present = {family for family, _ in some.values()}
         groups = [("all", lambda family: True)]
@@ -104,10 +109,11 @@ def main():
             print("| network | less | " + " | ".join(label for label, _ in groups) + " |")
             print("|---|---|" + "--:|" * len(groups))
             for network in networks:
-                for opponent, label in opponents:
+                longer = "twice as long" in network and "after" not in network
+                for opponent, label in opponents + (hours if longer else []):
                     cells = []
                     for _, keep in groups:
-                        result = difference(more[network], base[opponent], index, keep)
+                        result = difference(more[network], opponent, index, keep)
                         cells.append("" if result is None else f"{result[0]:+.2f} ± {result[1]:.2f}")
                     print(f"| {network} | {label} | " + " | ".join(cells) + " |")
             counts = [sum(1 for family, _ in some.values() if keep(family)) for _, keep in groups]

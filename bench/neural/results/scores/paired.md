@@ -4,8 +4,9 @@ Every cell is the mean, over the test sequences, of what the network loses less 
 other predictor loses on the same sequence, with the standard error of that mean: below
 zero, the network is ahead. Bits of regret, then mistakes, at the lengths of each table.
 The networks are Transformer S after an hour of training (8 000 steps), by the seed of
-their initial parameters, unless the row says otherwise. A mistake is what NEURAL.md, §3,
-says: for LZP and for the vote an abstention is one, and the others always guess.
+their initial parameters, unless the row says otherwise; the run of two hours ("twice as
+long") is also set against each run of one hour. A mistake is what NEURAL.md, §3, says:
+for LZP and for the vote an abstention is one, and the others always guess.
 
 ### The classes, 256 symbols
 
@@ -37,6 +38,10 @@ Regret, bits, after 256 symbols:
 | Transformer S, twice as long, 16000 steps | LZP | -6.52 ± 0.28 | -9.79 ± 0.27 | -7.03 ± 0.31 | -18.67 ± 0.57 | -14.48 ± 0.73 | -8.23 ± 0.74 | +9.83 ± 0.79 | -0.69 ± 0.42 |
 | Transformer S, twice as long, 16000 steps | the vote of the five | +10.68 ± 0.87 | -8.67 ± 0.36 | -15.28 ± 0.36 | -24.90 ± 0.58 | -17.38 ± 0.73 | -6.21 ± 0.60 | +107.50 ± 3.60 | +20.92 ± 0.84 |
 | Transformer S, twice as long, 16000 steps | Context Tree Weighting | -10.77 ± 0.32 | -11.45 ± 0.29 | -40.26 ± 0.66 | -10.97 ± 0.28 | -3.19 ± 0.31 | -2.21 ± 0.38 | -7.38 ± 1.26 | +1.11 ± 0.40 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 0 | -7.60 ± 0.13 | -6.62 ± 0.13 | -17.53 ± 0.31 | -3.75 ± 0.13 | -3.31 ± 0.20 | -4.91 ± 0.27 | -12.51 ± 0.36 | -2.95 ± 0.25 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 1 | -1.09 ± 0.08 | -1.24 ± 0.08 | -2.39 ± 0.16 | -1.85 ± 0.12 | -1.31 ± 0.17 | -1.33 ± 0.24 | -0.31 ± 0.27 | +0.76 ± 0.20 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 2 | -6.00 ± 0.13 | -5.39 ± 0.14 | -13.48 ± 0.30 | -3.15 ± 0.16 | -3.38 ± 0.26 | -5.41 ± 0.33 | -9.08 ± 0.38 | -0.99 ± 0.28 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 3 | -2.10 ± 0.10 | -1.90 ± 0.11 | -5.30 ± 0.22 | -2.53 ± 0.14 | -1.48 ± 0.23 | -2.07 ± 0.26 | -3.14 ± 0.29 | +2.14 ± 0.23 |
 | Transformer S trained on Markov sources, seed 0 | the five, mixed | +63.33 ± 0.95 | +45.24 ± 0.78 | +129.43 ± 1.51 | +21.14 ± 0.83 | +13.67 ± 0.93 | +23.22 ± 0.95 | +153.88 ± 2.71 | +33.72 ± 0.86 |
 | Transformer S trained on Markov sources, seed 0 | LZP | +41.82 ± 0.77 | +39.69 ± 0.81 | +131.45 ± 1.52 | +23.09 ± 0.84 | +13.64 ± 0.92 | +17.22 ± 0.85 | +52.46 ± 2.17 | +7.51 ± 0.69 |
 | Transformer S trained on Markov sources, seed 0 | the vote of the five | +59.02 ± 0.94 | +40.81 ± 0.77 | +123.20 ± 1.46 | +16.85 ± 0.83 | +10.74 ± 0.94 | +19.25 ± 0.93 | +150.14 ± 2.70 | +29.12 ± 0.88 |
@@ -83,6 +88,10 @@ Mistakes, after 256 symbols:
 | Transformer S, twice as long, 16000 steps | LZP | +0.67 ± 0.09 | +1.19 ± 0.09 | +0.97 ± 0.14 | +0.72 ± 0.14 | +0.80 ± 0.21 | +2.00 ± 0.25 | -1.93 ± 0.26 | +1.49 ± 0.23 |
 | Transformer S, twice as long, 16000 steps | the vote of the five | +11.98 ± 0.41 | +2.91 ± 0.15 | -1.98 ± 0.15 | -0.71 ± 0.15 | -0.08 ± 0.22 | +2.17 ± 0.26 | +57.39 ± 1.71 | +15.48 ± 0.46 |
 | Transformer S, twice as long, 16000 steps | Context Tree Weighting | -3.13 ± 0.13 | -2.47 ± 0.10 | -9.04 ± 0.23 | -0.51 ± 0.10 | -0.72 ± 0.14 | -1.78 ± 0.20 | -6.42 ± 0.60 | +0.14 ± 0.25 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 0 | -1.32 ± 0.06 | -1.35 ± 0.06 | -2.38 ± 0.13 | -0.86 ± 0.08 | -1.46 ± 0.11 | -1.59 ± 0.15 | -1.16 ± 0.18 | -0.41 ± 0.17 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 1 | -0.32 ± 0.05 | -0.32 ± 0.05 | -0.86 ± 0.12 | -0.57 ± 0.08 | -0.44 ± 0.10 | -0.16 ± 0.13 | -0.32 ± 0.18 | +0.45 ± 0.15 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 2 | -1.14 ± 0.06 | -1.16 ± 0.06 | -2.00 ± 0.14 | -0.97 ± 0.10 | -1.19 ± 0.12 | -1.23 ± 0.16 | -1.03 ± 0.21 | -0.34 ± 0.18 |
+| Transformer S, twice as long, 16000 steps | the network of an hour, seed 3 | -0.73 ± 0.06 | -0.72 ± 0.06 | -1.44 ± 0.13 | -0.80 ± 0.09 | -1.05 ± 0.12 | -0.84 ± 0.15 | -0.74 ± 0.19 | +0.55 ± 0.17 |
 | Transformer S trained on Markov sources, seed 0 | the five, mixed | +31.71 ± 0.49 | +21.85 ± 0.35 | +55.39 ± 0.79 | +8.69 ± 0.30 | +10.69 ± 0.50 | +14.40 ± 0.54 | +81.07 ± 1.65 | +18.08 ± 0.54 |
 | Transformer S trained on Markov sources, seed 0 | LZP | +20.98 ± 0.37 | +20.76 ± 0.36 | +57.64 ± 0.79 | +10.49 ± 0.30 | +12.44 ± 0.52 | +15.80 ± 0.50 | +22.08 ± 1.24 | +5.15 ± 0.36 |
 | Transformer S trained on Markov sources, seed 0 | the vote of the five | +32.28 ± 0.49 | +22.47 ± 0.34 | +54.69 ± 0.76 | +9.06 ± 0.30 | +11.56 ± 0.50 | +15.98 ± 0.54 | +81.41 ± 1.64 | +19.15 ± 0.53 |
@@ -309,6 +318,10 @@ Regret, bits, after 256 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | -7.08 ± 0.48 | -10.34 ± 0.47 | -7.16 ± 0.56 | -18.42 ± 0.94 | -15.88 ± 1.24 | -9.11 ± 1.28 | +8.46 ± 1.30 | -0.13 ± 0.71 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +10.60 ± 1.51 | -9.07 ± 0.63 | -14.88 ± 0.65 | -24.52 ± 0.94 | -18.30 ± 1.25 | -6.31 ± 1.08 | +104.33 ± 6.01 | +20.70 ± 1.46 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | -10.66 ± 0.55 | -10.87 ± 0.49 | -39.89 ± 1.15 | -10.65 ± 0.46 | -3.59 ± 0.54 | -1.48 ± 0.67 | -9.66 ± 2.14 | +1.35 ± 0.67 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -7.52 ± 0.22 | -6.42 ± 0.23 | -17.57 ± 0.55 | -3.99 ± 0.21 | -3.50 ± 0.35 | -4.65 ± 0.45 | -12.76 ± 0.62 | -2.57 ± 0.40 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -1.23 ± 0.14 | -1.29 ± 0.14 | -2.67 ± 0.28 | -1.91 ± 0.19 | -1.44 ± 0.32 | -1.17 ± 0.41 | -0.94 ± 0.47 | +0.86 ± 0.32 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -5.90 ± 0.23 | -5.12 ± 0.24 | -13.92 ± 0.54 | -3.28 ± 0.25 | -3.39 ± 0.46 | -4.83 ± 0.57 | -9.58 ± 0.67 | -0.30 ± 0.48 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -2.18 ± 0.18 | -1.92 ± 0.19 | -5.66 ± 0.42 | -2.72 ± 0.24 | -1.57 ± 0.46 | -2.01 ± 0.45 | -3.41 ± 0.52 | +2.47 ± 0.38 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 Mistakes, after 256 symbols:
@@ -335,6 +348,10 @@ Mistakes, after 256 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +0.61 ± 0.15 | +1.18 ± 0.15 | +0.81 ± 0.25 | +0.94 ± 0.24 | +0.95 ± 0.36 | +1.91 ± 0.41 | -2.12 ± 0.43 | +1.35 ± 0.38 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +12.13 ± 0.71 | +2.88 ± 0.26 | -2.15 ± 0.27 | -0.48 ± 0.25 | +0.06 ± 0.39 | +2.45 ± 0.46 | +56.21 ± 2.88 | +15.06 ± 0.79 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | -3.06 ± 0.23 | -2.27 ± 0.16 | -8.95 ± 0.40 | -0.36 ± 0.17 | -0.28 ± 0.22 | -1.85 ± 0.33 | -6.79 ± 1.03 | -0.10 ± 0.41 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -1.34 ± 0.10 | -1.44 ± 0.10 | -2.45 ± 0.24 | -0.79 ± 0.13 | -1.51 ± 0.20 | -1.86 ± 0.28 | -0.84 ± 0.28 | -0.63 ± 0.28 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -0.40 ± 0.09 | -0.43 ± 0.09 | -0.83 ± 0.21 | -0.64 ± 0.13 | -0.37 ± 0.16 | -0.47 ± 0.23 | -0.23 ± 0.29 | +0.18 ± 0.26 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -1.10 ± 0.11 | -1.15 ± 0.11 | -2.38 ± 0.23 | -0.97 ± 0.17 | -0.99 ± 0.20 | -1.05 ± 0.28 | -0.88 ± 0.34 | -0.34 ± 0.32 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -0.64 ± 0.10 | -0.71 ± 0.10 | -1.46 ± 0.24 | -0.75 ± 0.14 | -0.83 ± 0.18 | -0.84 ± 0.26 | -0.31 ± 0.32 | +0.34 ± 0.30 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 Regret, bits, after 512 symbols:
@@ -361,6 +378,10 @@ Regret, bits, after 512 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +11.93 ± 1.12 | +4.77 ± 0.91 | -1.31 ± 1.17 | -9.12 ± 1.48 | -3.76 ± 2.10 | +18.89 ± 2.69 | +46.03 ± 4.36 | +20.90 ± 1.87 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +49.61 ± 3.14 | +12.04 ± 1.25 | -9.42 ± 1.20 | -15.88 ± 1.46 | -5.51 ± 2.10 | +23.73 ± 2.41 | +228.57 ± 13.46 | +71.12 ± 3.21 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +3.15 ± 0.88 | +2.73 ± 0.80 | -40.06 ± 1.38 | -1.27 ± 0.85 | +12.78 ± 1.23 | +24.81 ± 1.54 | +5.17 ± 3.35 | +17.94 ± 1.26 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -15.65 ± 0.42 | -13.66 ± 0.43 | -32.80 ± 1.16 | -8.26 ± 0.41 | -9.32 ± 0.71 | -12.42 ± 0.84 | -25.14 ± 1.26 | -5.96 ± 0.69 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -3.13 ± 0.24 | -3.69 ± 0.24 | -5.42 ± 0.54 | -4.71 ± 0.38 | -4.27 ± 0.58 | -4.25 ± 0.64 | -0.49 ± 0.77 | +0.39 ± 0.53 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -12.23 ± 0.43 | -10.87 ± 0.44 | -25.25 ± 1.11 | -7.35 ± 0.51 | -7.88 ± 0.88 | -12.22 ± 1.05 | -18.72 ± 1.27 | -1.88 ± 0.80 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -5.22 ± 0.32 | -4.64 ± 0.34 | -12.09 ± 0.85 | -6.05 ± 0.47 | -3.71 ± 0.72 | -5.29 ± 0.79 | -7.98 ± 0.92 | +4.21 ± 0.61 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 Mistakes, after 512 symbols:
@@ -387,6 +408,10 @@ Mistakes, after 512 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +8.96 ± 0.41 | +9.74 ± 0.33 | +2.86 ± 0.40 | +7.15 ± 0.45 | +9.70 ± 0.78 | +17.13 ± 0.92 | +5.26 ± 1.74 | +12.15 ± 0.79 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +31.06 ± 1.45 | +14.03 ± 0.53 | -0.11 ± 0.41 | +5.69 ± 0.46 | +9.02 ± 0.76 | +17.67 ± 0.89 | +112.19 ± 6.36 | +39.12 ± 1.66 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +1.85 ± 0.31 | +3.06 ± 0.26 | -6.90 ± 0.44 | +3.74 ± 0.40 | +5.75 ± 0.46 | +6.59 ± 0.59 | -3.92 ± 1.24 | +6.07 ± 0.63 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -3.19 ± 0.16 | -3.33 ± 0.17 | -5.01 ± 0.42 | -1.64 ± 0.25 | -3.52 ± 0.36 | -5.27 ± 0.44 | -2.53 ± 0.47 | -1.32 ± 0.41 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -1.07 ± 0.14 | -1.13 ± 0.14 | -1.83 ± 0.31 | -1.43 ± 0.26 | -1.07 ± 0.27 | -1.78 ± 0.33 | -0.77 ± 0.46 | +0.47 ± 0.36 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -2.55 ± 0.17 | -2.58 ± 0.18 | -4.54 ± 0.41 | -2.25 ± 0.33 | -2.30 ± 0.37 | -3.15 ± 0.41 | -2.42 ± 0.52 | -0.65 ± 0.46 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -1.59 ± 0.16 | -1.64 ± 0.16 | -3.14 ± 0.41 | -1.71 ± 0.27 | -1.75 ± 0.29 | -2.31 ± 0.39 | -1.35 ± 0.52 | +0.77 ± 0.40 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 Regret, bits, after 1024 symbols:
@@ -413,6 +438,10 @@ Regret, bits, after 1024 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +79.63 ± 3.29 | +59.29 ± 2.21 | +13.00 ± 2.40 | +26.63 ± 2.51 | +46.51 ± 4.91 | +126.22 ± 6.74 | +176.54 ± 14.73 | +88.15 ± 4.21 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +150.66 ± 6.46 | +81.18 ± 2.96 | +4.09 ± 2.42 | +18.61 ± 2.50 | +45.46 ± 4.91 | +135.03 ± 6.28 | +481.63 ± 28.40 | +211.37 ± 7.49 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +55.44 ± 2.09 | +52.27 ± 1.97 | -26.63 ± 2.00 | +25.08 ± 2.08 | +65.47 ± 4.04 | +127.45 ± 5.07 | +70.51 ± 7.55 | +73.08 ± 2.88 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -31.79 ± 0.83 | -28.13 ± 0.82 | -63.21 ± 2.40 | -16.90 ± 0.82 | -20.58 ± 1.43 | -27.87 ± 1.56 | -49.24 ± 2.62 | -12.99 ± 1.08 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -6.75 ± 0.47 | -8.37 ± 0.46 | -10.83 ± 1.09 | -10.19 ± 0.78 | -10.10 ± 1.16 | -9.38 ± 1.10 | +0.95 ± 1.53 | -1.05 ± 0.86 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -24.57 ± 0.82 | -22.23 ± 0.83 | -47.97 ± 2.28 | -15.45 ± 1.01 | -16.97 ± 1.70 | -25.56 ± 1.92 | -35.69 ± 2.53 | -5.69 ± 1.24 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -11.19 ± 0.61 | -10.36 ± 0.63 | -24.91 ± 1.74 | -12.71 ± 0.93 | -8.82 ± 1.27 | -11.52 ± 1.42 | -15.16 ± 1.82 | +6.62 ± 0.94 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 Mistakes, after 1024 symbols:
@@ -439,6 +468,10 @@ Mistakes, after 1024 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +36.20 ± 1.35 | +33.07 ± 0.89 | +6.78 ± 0.75 | +21.70 ± 0.94 | +32.04 ± 1.93 | +62.62 ± 2.59 | +51.09 ± 6.47 | +43.66 ± 1.78 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +74.16 ± 2.98 | +42.63 ± 1.27 | +3.78 ± 0.75 | +20.20 ± 0.94 | +31.55 ± 1.89 | +63.68 ± 2.48 | +224.35 ± 13.40 | +97.16 ± 3.67 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +19.94 ± 0.85 | +20.08 ± 0.68 | -2.99 ± 0.70 | +12.67 ± 0.93 | +22.42 ± 1.37 | +41.36 ± 1.87 | +19.25 ± 3.72 | +27.85 ± 1.29 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -6.73 ± 0.31 | -6.93 ± 0.32 | -10.32 ± 0.83 | -3.10 ± 0.50 | -7.74 ± 0.69 | -11.42 ± 0.75 | -5.80 ± 0.92 | -2.37 ± 0.59 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -2.53 ± 0.25 | -2.72 ± 0.24 | -3.96 ± 0.57 | -3.01 ± 0.55 | -2.88 ± 0.49 | -4.17 ± 0.57 | -1.60 ± 0.84 | +0.48 ± 0.50 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -5.44 ± 0.31 | -5.56 ± 0.32 | -9.03 ± 0.83 | -4.72 ± 0.67 | -5.31 ± 0.69 | -7.01 ± 0.70 | -4.84 ± 0.97 | -1.77 ± 0.63 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -3.55 ± 0.29 | -3.67 ± 0.29 | -6.56 ± 0.80 | -3.73 ± 0.56 | -3.93 ± 0.52 | -5.25 ± 0.65 | -2.94 ± 0.97 | +1.19 ± 0.58 |
 | *sequences* | | *2000* | *1653* | *325* | *355* | *330* | *323* | *347* | *320* |
 
 ### Markov sources, up to 1 024 symbols
@@ -713,6 +746,10 @@ Regret, bits, after 256 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | -6.19 ± 1.19 | -8.85 ± 1.15 | -6.50 ± 1.45 | -17.91 ± 1.99 | -12.05 ± 2.75 | -7.21 ± 3.20 | +7.45 ± 3.75 | +1.27 ± 2.31 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +9.09 ± 3.68 | -8.26 ± 1.36 | -13.75 ± 1.49 | -23.76 ± 1.98 | -11.08 ± 2.37 | -6.30 ± 2.61 | +97.97 ± 16.48 | +16.50 ± 3.28 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | -10.20 ± 1.37 | -10.45 ± 1.23 | -40.70 ± 2.80 | -10.20 ± 1.08 | -3.60 ± 1.20 | -1.45 ± 1.56 | -8.90 ± 5.64 | +2.40 ± 1.86 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -7.10 ± 0.58 | -5.90 ± 0.60 | -18.37 ± 1.55 | -3.91 ± 0.51 | -2.25 ± 0.83 | -3.45 ± 1.27 | -13.23 ± 1.52 | -2.44 ± 0.98 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -1.47 ± 0.36 | -1.47 ± 0.34 | -2.56 ± 0.72 | -2.20 ± 0.49 | -1.50 ± 0.70 | -1.98 ± 1.00 | -1.49 ± 1.34 | +1.04 ± 0.83 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -5.52 ± 0.58 | -4.41 ± 0.59 | -14.30 ± 1.47 | -3.47 ± 0.60 | -1.84 ± 0.77 | -4.04 ± 1.47 | -11.19 ± 1.62 | +1.08 ± 1.17 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -2.04 ± 0.44 | -1.65 ± 0.45 | -5.84 ± 1.22 | -2.92 ± 0.50 | -0.74 ± 0.71 | -1.69 ± 1.20 | -4.00 ± 1.36 | +3.03 ± 0.92 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Mistakes, after 256 symbols:
@@ -739,6 +776,10 @@ Mistakes, after 256 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +0.61 ± 0.41 | +1.59 ± 0.40 | +1.40 ± 0.58 | +1.31 ± 0.57 | +1.58 ± 0.85 | +1.98 ± 1.20 | -4.41 ± 1.19 | +1.68 ± 1.20 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +11.06 ± 1.72 | +3.04 ± 0.62 | -1.68 ± 0.69 | -0.07 ± 0.60 | +2.09 ± 0.90 | +1.90 ± 1.31 | +52.10 ± 7.78 | +13.68 ± 2.05 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | -2.88 ± 0.58 | -2.14 ± 0.42 | -8.68 ± 1.00 | -0.09 ± 0.45 | -0.43 ± 0.52 | -3.16 ± 0.94 | -6.65 ± 2.79 | +1.15 ± 1.10 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -1.32 ± 0.25 | -1.36 ± 0.26 | -2.38 ± 0.66 | -0.93 ± 0.39 | -0.91 ± 0.39 | -2.12 ± 0.79 | -1.10 ± 0.70 | -0.55 ± 0.65 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -0.54 ± 0.22 | -0.39 ± 0.21 | -0.43 ± 0.52 | -0.73 ± 0.42 | -0.58 ± 0.26 | -0.27 ± 0.45 | -1.35 ± 0.79 | +0.15 ± 0.70 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -1.23 ± 0.26 | -0.96 ± 0.27 | -2.36 ± 0.60 | -1.31 ± 0.52 | -0.77 ± 0.36 | -0.22 ± 0.65 | -2.59 ± 0.78 | -0.15 ± 0.85 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -1.04 ± 0.24 | -0.66 ± 0.24 | -0.83 ± 0.65 | -1.04 ± 0.43 | -0.79 ± 0.37 | -0.61 ± 0.59 | -3.02 ± 0.79 | +0.06 ± 0.66 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Regret, bits, after 1024 symbols:
@@ -765,6 +806,10 @@ Regret, bits, after 1024 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +82.72 ± 8.69 | +62.22 ± 5.79 | +16.86 ± 6.48 | +23.03 ± 5.55 | +52.11 ± 12.25 | +132.95 ± 17.38 | +187.72 ± 41.32 | +91.13 ± 12.34 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +141.95 ± 15.88 | +81.05 ± 7.28 | +8.06 ± 6.48 | +15.69 ± 5.51 | +58.44 ± 12.01 | +139.66 ± 16.68 | +453.92 ± 76.03 | +194.90 ± 19.27 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +54.83 ± 5.35 | +52.40 ± 5.09 | -24.52 ± 5.47 | +21.33 ± 4.76 | +57.76 ± 9.77 | +132.89 ± 13.67 | +67.29 ± 19.91 | +75.72 ± 7.22 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -30.33 ± 2.25 | -26.29 ± 2.20 | -65.14 ± 6.92 | -17.03 ± 2.18 | -14.77 ± 3.21 | -24.74 ± 4.29 | -51.00 ± 7.31 | -12.87 ± 3.20 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -7.07 ± 1.24 | -7.79 ± 1.19 | -10.55 ± 3.19 | -11.05 ± 2.13 | -8.42 ± 2.34 | -9.75 ± 2.84 | -3.37 ± 4.55 | +1.53 ± 2.57 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -23.34 ± 2.19 | -20.27 ± 2.16 | -49.18 ± 6.59 | -15.81 ± 2.39 | -10.55 ± 3.37 | -24.55 ± 5.15 | -39.06 ± 7.15 | -3.09 ± 3.69 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -10.68 ± 1.62 | -9.58 ± 1.63 | -24.70 ± 5.12 | -13.37 ± 2.09 | -4.83 ± 2.55 | -11.55 ± 3.86 | -16.28 ± 5.38 | +6.64 ± 2.92 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Mistakes, after 1024 symbols:
@@ -791,6 +836,10 @@ Mistakes, after 1024 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +36.30 ± 3.40 | +33.19 ± 2.37 | +7.79 ± 1.92 | +21.76 ± 2.30 | +31.98 ± 5.24 | +63.39 ± 7.17 | +52.27 ± 16.84 | +41.83 ± 4.71 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +68.59 ± 7.23 | +41.37 ± 3.18 | +4.64 ± 1.89 | +20.38 ± 2.29 | +33.55 ± 5.28 | +63.94 ± 6.91 | +208.02 ± 35.18 | +87.96 ± 9.70 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +19.23 ± 2.03 | +19.96 ± 1.75 | -2.30 ± 1.89 | +12.80 ± 2.34 | +19.98 ± 3.43 | +41.51 ± 5.03 | +15.49 ± 8.68 | +28.13 ± 3.37 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -6.35 ± 0.79 | -6.17 ± 0.82 | -11.36 ± 2.36 | -3.44 ± 1.46 | -4.36 ± 1.35 | -9.98 ± 2.14 | -7.29 ± 2.35 | -2.26 ± 1.50 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -2.78 ± 0.67 | -2.36 ± 0.64 | -4.09 ± 1.56 | -3.38 ± 1.65 | -1.98 ± 0.83 | -2.98 ± 1.43 | -4.96 ± 2.50 | +0.79 ± 1.48 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -5.55 ± 0.82 | -5.29 ± 0.83 | -9.43 ± 2.17 | -6.02 ± 2.00 | -4.04 ± 1.34 | -5.78 ± 1.67 | -6.88 ± 2.72 | -1.19 ± 1.93 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -3.89 ± 0.81 | -3.39 ± 0.80 | -5.91 ± 2.43 | -4.36 ± 1.64 | -3.00 ± 1.27 | -4.47 ± 1.86 | -6.43 ± 2.83 | +0.94 ± 1.59 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Regret, bits, after 4096 symbols:
@@ -817,6 +866,10 @@ Regret, bits, after 4096 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +678.96 ± 54.57 | +547.21 ± 37.28 | +160.79 ± 28.15 | +310.87 ± 20.13 | +469.40 ± 76.27 | +1159.87 ± 114.72 | +1353.86 ± 255.24 | +659.21 ± 60.44 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +844.09 ± 68.39 | +634.78 ± 42.91 | +149.19 ± 27.92 | +302.99 ± 20.05 | +483.41 ± 76.67 | +1176.08 ± 112.68 | +1916.28 ± 317.27 | +1114.98 ± 103.21 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +556.59 ± 44.24 | +475.47 ± 35.48 | +121.34 ± 25.08 | +194.67 ± 23.35 | +422.30 ± 67.32 | +1113.12 ± 107.48 | +972.15 ± 191.74 | +553.35 ± 51.59 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -119.68 ± 8.92 | -104.30 ± 8.64 | -250.43 ± 28.54 | -69.04 ± 9.01 | -68.11 ± 13.48 | -109.86 ± 16.62 | -198.51 ± 29.82 | -34.42 ± 8.56 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -28.89 ± 4.78 | -32.54 ± 4.40 | -40.93 ± 13.24 | -45.32 ± 8.61 | -36.91 ± 8.72 | -36.60 ± 10.44 | -10.20 ± 18.67 | -0.05 ± 6.27 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -92.61 ± 8.64 | -81.23 ± 8.35 | -186.74 ± 27.33 | -64.23 ± 9.52 | -47.64 ± 14.95 | -99.62 ± 18.61 | -150.92 ± 30.01 | -14.30 ± 10.44 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -44.10 ± 6.28 | -41.04 ± 6.27 | -99.61 ± 20.97 | -54.97 ± 8.51 | -23.47 ± 10.68 | -47.90 ± 14.21 | -59.74 ± 21.23 | +21.16 ± 7.93 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Mistakes, after 4096 symbols:
@@ -843,6 +896,10 @@ Mistakes, after 4096 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +253.39 ± 23.37 | +200.65 ± 14.19 | +33.04 ± 7.92 | +118.13 ± 9.77 | +178.70 ± 27.41 | +420.92 ± 42.91 | +523.55 ± 116.76 | +259.91 ± 26.86 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +326.26 ± 30.27 | +227.35 ± 16.38 | +29.87 ± 7.86 | +116.75 ± 9.75 | +181.42 ± 27.55 | +422.35 ± 42.36 | +832.92 ± 146.23 | +402.77 ± 44.00 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +194.90 ± 19.84 | +150.39 ± 12.26 | +22.96 ± 7.73 | +65.87 ± 10.52 | +124.57 ± 21.09 | +349.73 ± 38.17 | +422.90 ± 98.57 | +198.04 ± 22.28 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -26.45 ± 3.06 | -25.33 ± 3.08 | -45.09 ± 9.30 | -14.22 ± 6.05 | -19.13 ± 5.77 | -43.92 ± 7.42 | -32.18 ± 10.15 | -6.21 ± 2.78 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -11.41 ± 2.57 | -10.68 ± 2.40 | -18.21 ± 6.41 | -14.91 ± 6.89 | -8.98 ± 3.81 | -11.92 ± 5.20 | -15.16 ± 9.88 | +1.17 ± 2.93 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -24.66 ± 3.27 | -23.59 ± 3.16 | -37.43 ± 8.61 | -25.98 ± 8.29 | -16.19 ± 5.69 | -31.67 ± 6.87 | -30.12 ± 11.83 | -6.89 ± 3.86 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -17.22 ± 3.20 | -15.65 ± 3.00 | -25.43 ± 9.97 | -18.11 ± 6.67 | -13.30 ± 5.34 | -21.96 ± 6.37 | -25.31 ± 12.13 | +0.96 ± 3.43 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Regret, bits, after 8192 symbols:
@@ -869,6 +926,10 @@ Regret, bits, after 8192 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +1561.09 ± 120.78 | +1261.30 ± 84.54 | +362.31 ± 57.22 | +731.68 ± 40.55 | +1092.82 ± 172.48 | +2699.03 ± 260.29 | +3096.78 ± 554.02 | +1471.11 ± 130.54 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +1819.44 ± 139.90 | +1418.53 ± 93.57 | +349.13 ± 57.19 | +721.92 ± 40.46 | +1112.92 ± 173.19 | +2720.29 ± 257.37 | +3873.09 ± 638.62 | +2290.58 ± 209.45 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +1323.91 ± 105.91 | +1095.18 ± 80.87 | +337.52 ± 53.81 | +438.76 ± 47.89 | +946.76 ± 150.74 | +2552.78 ± 249.68 | +2495.60 ± 468.09 | +1268.73 ± 119.14 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -239.04 ± 17.75 | -208.40 ± 17.17 | -497.56 ± 57.47 | -138.30 ± 18.03 | -138.95 ± 27.50 | -216.52 ± 32.71 | -396.00 ± 59.48 | -71.12 ± 14.32 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -55.83 ± 9.37 | -66.12 ± 8.68 | -81.95 ± 26.66 | -91.71 ± 17.25 | -75.21 ± 17.45 | -68.63 ± 20.82 | -3.11 ± 35.59 | -7.46 ± 10.34 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -184.78 ± 17.04 | -162.57 ± 16.40 | -370.99 ± 55.07 | -129.86 ± 19.15 | -94.90 ± 30.12 | -191.53 ± 35.38 | -298.58 ± 59.84 | -38.52 ± 17.72 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -91.47 ± 12.45 | -84.62 ± 12.32 | -200.50 ± 42.12 | -111.10 ± 17.19 | -48.36 ± 21.27 | -90.72 ± 28.10 | -126.53 ± 42.81 | +27.71 ± 13.25 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |
 
 Mistakes, after 8192 symbols:
@@ -895,4 +956,8 @@ Mistakes, after 8192 symbols:
 | Transformer S, twice as long, a window of 256 | LZP | +564.72 ± 51.72 | +434.08 ± 30.80 | +66.85 ± 15.97 | +252.07 ± 20.06 | +385.17 ± 58.71 | +924.29 ± 93.31 | +1233.88 ± 256.01 | +558.40 ± 56.99 |
 | Transformer S, twice as long, a window of 256 | the vote of the five | +671.46 ± 61.22 | +476.26 ± 33.98 | +63.68 ± 15.90 | +250.67 ± 20.04 | +388.74 ± 58.92 | +926.16 ± 92.63 | +1671.35 ± 295.34 | +782.47 ± 84.44 |
 | Transformer S, twice as long, a window of 256 | Context Tree Weighting | +457.76 ± 47.27 | +334.78 ± 27.42 | +56.77 ± 15.76 | +137.80 ± 21.63 | +271.47 ± 46.04 | +782.49 ± 86.11 | +1087.71 ± 235.14 | +447.91 ± 50.71 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 0, a window of 256 | -52.11 ± 6.02 | -50.25 ± 6.12 | -91.04 ± 18.80 | -27.27 ± 12.00 | -39.23 ± 11.70 | -86.22 ± 14.31 | -61.61 ± 19.56 | -11.30 ± 4.86 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 1, a window of 256 | -22.16 ± 5.17 | -22.14 ± 4.75 | -37.43 ± 12.81 | -28.84 ± 13.82 | -19.75 ± 7.15 | -22.29 ± 10.51 | -22.27 ± 20.46 | -1.57 ± 5.24 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 2, a window of 256 | -49.44 ± 6.39 | -47.47 ± 6.20 | -74.94 ± 17.22 | -51.78 ± 16.63 | -35.62 ± 11.49 | -60.73 ± 12.53 | -59.49 ± 23.07 | -14.51 ± 7.08 |
+| Transformer S, twice as long, a window of 256 | the network of an hour, seed 3, a window of 256 | -35.25 ± 6.25 | -32.00 ± 5.92 | -52.34 ± 20.07 | -35.82 ± 13.42 | -30.17 ± 10.56 | -42.76 ± 11.96 | -51.90 ± 23.47 | +1.94 ± 5.56 |
 | *sequences* | | *300* | *251* | *47* | *55* | *53* | *49* | *49* | *47* |

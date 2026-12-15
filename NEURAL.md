@@ -339,13 +339,15 @@ network that has learnt to predict from the contexts it has seen: neither
 has anything for a shift register of order 16, whose output does not repeat
 within 256 symbols.
 
-**A second hour improves what the network already had, and nothing else.**
-After 16 000 steps it loses 57.9 bits on periodic sequences, 43.6 on
-Sturmian ones, 70.2 on morphic ones and 136.9 on automatic ones: less than
-every predictor of the crate on four classes of six. The margin is small on
-the automatic sequences, and it is there: 2.2 ± 0.6 bits less than the
-mixture, sequence by sequence. On shift registers (154.0) and on zipline
-sequences (177.2) the network is where the networks of one hour are.
+**A second hour improves what the network already had.** After 16 000 steps
+it loses 57.9 bits on periodic sequences, 43.6 on Sturmian ones, 70.2 on
+morphic ones and 136.9 on automatic ones: less than every network of one
+hour, and less than every predictor of the crate, on four classes of six.
+The margin is small on the automatic sequences, and it is there: 2.2 ± 0.6
+bits less than the mixture, sequence by sequence. On shift registers (154.0)
+it is level with the best network of one hour (154.3), on zipline sequences
+(177.2) behind the best (175.1), and on both as far as they are from
+Berlekamp-Massey (41.0) and from the mixture (151.7).
 
 **The mixture is ahead because of two classes.** Without the shift registers
 the network loses 100.5 bits after its hour (98.0 to 103.4 from seed to
@@ -583,10 +585,13 @@ registers, on which the seeds lose from 60.3 to 75.4 bits and from 154.3 to
 166.5 (§5.2). No seed comes near the mixture: the best of the four is 16
 bits behind it.
 
-The second hour gains 7.6 bits on the hour from the same parameters, and 4.2
-on the mean of the four seeds; all of it on the four classes that the
-network already predicted well (§5.2). So the hour is not where the small
-network stops, and these runs do not say where it does.
+The second hour gains 7.6 bits on the hour from the same initial parameters,
+4.2 on the mean of the four seeds, and 1.1 ± 0.1 on the best of them,
+sequence by sequence: the luck of a seed is worth about as much as an hour.
+Against the best seed, all of the gain is on the four classes that the
+network already predicted well (§5.2): 1.3 to 2.4 bits on each of them, and
+nothing on the shift registers and on the zipline sequences. So the hour is
+not where the small network stops, and these runs do not say where it does.
 
 ### 5.5 Off its source
 
@@ -892,16 +897,15 @@ network, for an hour of one core.
   the outputs of programs. On the classes nothing is known, and there is
   room: where the entropy can be bounded, the best predictor of §5.2 loses
   about twice the entropy.
-* *Time.* A second hour gains 4 to 8 bits on the classes, all of them on
-  the classes that the network already predicted (§5.4). The paper trains
-  sixty times longer than the hour, and where the small network stops is
-  not known.
+* *Time.* A second hour gains 1 to 8 bits on the classes, according to the
+  seed it is compared with (§5.4). The paper trains sixty times longer than
+  the hour, and where the small network stops is not known.
 * *What a network can learn.* On shift registers and on zipline sequences
   the small network is where a predictor is that looks for repetitions, and
-  a second hour does not move it. Whether a larger one learns to solve a
-  linear system over two elements in the last 32 symbols, or to follow a
-  zipline program, is not known. Nor is how close to its floor a network
-  comes behind a window (§5.6).
+  a second hour does not take it past the best network of one hour. Whether
+  a larger one learns to solve a linear system over two elements in the last
+  32 symbols, or to follow a zipline program, is not known. Nor is how close
+  to its floor a network comes behind a window (§5.6).
 * *Other networks.* The paper finds its LSTMs better than its Transformers
   beyond the length of training. None was run here.
 * *Other sources.* The paper's tasks of the Chomsky hierarchy were left out,
