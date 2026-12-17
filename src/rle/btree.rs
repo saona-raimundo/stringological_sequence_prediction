@@ -34,6 +34,23 @@
 //! words of space. Two things are amortized rather than worst-case, unlike in
 //! the paper: relabelling (`O(log r)` amortized per new run) and the growth
 //! of the arenas.
+//!
+//! # Undo
+//!
+//! A drafter guesses several symbols ahead by inserting its own guesses and
+//! then takes back those that turned out wrong. With
+//! [`set_undo_depth`](IncrementalRle::set_undo_depth) the structure keeps a
+//! journal of what the last insertions changed: the old contents of every
+//! tree node they touched, the old links and labels of the runs, and the
+//! sizes of the arenas. [`undo_insert`](IncrementalRle::undo_insert) writes
+//! them back and cuts the arenas to their old sizes, so the structure
+//! becomes exactly what it was, down to the shape of the trees. The shape
+//! matters: the majority query answers arbitrarily when there is no
+//! majority, and it must answer the same way before and after a draft.
+//! Undoing costs what the insertion cost, `O(log r)` amortized, and the
+//! journal holds `O(log r)` node copies per insertion it keeps.
+
+use std::collections::VecDeque;
 
 use super::{AugmentedRle, IncrementalRle};
 use crate::Symbol;
@@ -143,11 +160,43 @@ struct Runs {
     head: u32,
     /// Total number of label assignments made by relabelling.
     relabelled: u64,
+    /// What the insertion in progress changed, when it is being recorded.
+    recording: Option<RunsStep>,
+}
+
+/// What one insertion changed in the list of runs. The runs it created are
+/// the last ones of the arena, so only the runs that existed before need
+/// their old links and labels kept.
+#[derive(Debug, Clone)]
+struct RunsStep {
+    /// The number of runs before the insertion.
+    len: usize,
+    head: u32,
+    relabelled: u64,
+    /// `(run, prev, next)` before a change of the run's links.
+    links: Vec<(u32, u32, u32)>,
+    /// `(run, label)` before a change of the run's label.
+    labels: Vec<(u32, u64)>,
+}
+
+impl RunsStep {
+    fn heap_bytes(&self) -> usize {
+        self.links.capacity() * std::mem::size_of::<(u32, u32, u32)>()
+            + self.labels.capacity() * std::mem::size_of::<(u32, u64)>()
+    }
 }
 
 impl Runs {
     fn new() -> Self {
-        Runs { sym: Vec::new(), label: Vec::new(), prev: Vec::new(), next: Vec::new(), head: NIL, relabelled: 0 }
+        Runs {
+            sym: Vec::new(),
+            label: Vec::new(),
+            prev: Vec::new(),
+            next: Vec::new(),
+            head: NIL,
+            relabelled: 0,
+            recording: None,
+        }
     }
 
     fn len(&self) -> usize {
@@ -158,12 +207,72 @@ impl Runs {
         (self.sym[run as usize], self.label[run as usize])
     }
 
+    /// Whether two lists hold the same runs, links and labels.
+    fn same(&self, other: &Runs) -> bool {
+        (&self.sym, &self.label, &self.prev, &self.next, self.head, self.relabelled)
+            == (&other.sym, &other.label, &other.prev, &other.next, other.head, other.relabelled)
+    }
+
+    /// Starts recording an insertion.
+    fn begin(&mut self) {
+        self.recording = Some(RunsStep {
+            len: self.len(),
+            head: self.head,
+            relabelled: self.relabelled,
+            links: vec![],
+            labels: vec![],
+        });
+    }
+
+    /// Stops recording, and returns what was recorded.
+    fn finish(&mut self) -> RunsStep {
+        self.recording.take().expect("no insertion is being recorded")
+    }
+
+    /// Puts back what a recorded insertion changed, the last change first.
+    fn undo(&mut self, step: RunsStep) {
+        for &(run, label) in step.labels.iter().rev() {
+            self.label[run as usize] = label;
+        }
+        for &(run, prev, next) in step.links.iter().rev() {
+            self.prev[run as usize] = prev;
+            self.next[run as usize] = next;
+        }
+        self.head = step.head;
+        self.relabelled = step.relabelled;
+        self.sym.truncate(step.len);
+        self.label.truncate(step.len);
+        self.prev.truncate(step.len);
+        self.next.truncate(step.len);
+    }
+
+    /// Records the links of `run` before they change.
+    fn keep_links(&mut self, run: u32) {
+        if let Some(step) = &mut self.recording
+            && run != NIL
+            && (run as usize) < step.len
+        {
+            step.links.push((run, self.prev[run as usize], self.next[run as usize]));
+        }
+    }
+
+    /// Records the label of `run` before it changes.
+    fn keep_label(&mut self, run: u32) {
+        if let Some(step) = &mut self.recording
+            && (run as usize) < step.len
+        {
+            step.labels.push((run, self.label[run as usize]));
+        }
+    }
+
     /// Creates a run of `sym` right after the run `after`, or as the first
     /// run when `after == NIL`, and gives it a label.
     fn insert_after(&mut self, after: u32, sym: Symbol) -> u32 {
         assert!(self.len() < NIL as usize, "too many runs");
         let id = self.len() as u32;
         let next = if after == NIL { self.head } else { self.next[after as usize] };
+        self.keep_links(after);
+        self.keep_links(next);
         self.sym.push(sym);
         self.label.push(0);
         self.prev.push(after);
@@ -224,6 +333,7 @@ impl Runs {
                 let mut cur = left;
                 let mut label = base;
                 loop {
+                    self.keep_label(cur);
                     self.label[cur as usize] = label;
                     if cur == right {
                         break;
@@ -244,7 +354,7 @@ impl Runs {
 // ---------------------------------------------------------------------------
 
 /// An entry of a tree node: a run (in a leaf) or a child (in an inner node).
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 struct Entry<A> {
     /// The run, or the child node.
     id: u32,
@@ -256,7 +366,7 @@ struct Entry<A> {
     aug: A,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, PartialEq)]
 struct Node<A> {
     leaf: bool,
     e: Vec<Entry<A>>,
@@ -297,12 +407,78 @@ struct Tree<A> {
     fanout: usize,
     /// Total weight: the sum of `w` over the leaves.
     total: u64,
+    /// What the insertion in progress changed, when it is being recorded.
+    recording: Option<TreeStep<A>>,
+}
+
+/// What one insertion changed in a tree. The nodes it created are the last
+/// ones of the arena; of the others, the old contents are kept the first
+/// time they change.
+#[derive(Debug, Clone)]
+struct TreeStep<A> {
+    /// The number of nodes before the insertion.
+    nodes: usize,
+    root: u32,
+    total: u64,
+    saved: Vec<(u32, Node<A>)>,
+}
+
+impl<A> TreeStep<A> {
+    fn heap_bytes(&self) -> usize {
+        use std::mem::size_of;
+        self.saved.capacity() * size_of::<(u32, Node<A>)>()
+            + self.saved.iter().map(|(_, n)| n.e.capacity() * size_of::<Entry<A>>()).sum::<usize>()
+    }
 }
 
 impl<A: Augment> Tree<A> {
     fn new(fanout: usize) -> Self {
         assert!(fanout >= 4, "the fan-out must be at least 4");
-        Tree { nodes: vec![Node { leaf: true, e: Vec::with_capacity(fanout + 1) }], root: 0, fanout, total: 0 }
+        Tree {
+            nodes: vec![Node { leaf: true, e: Vec::with_capacity(fanout + 1) }],
+            root: 0,
+            fanout,
+            total: 0,
+            recording: None,
+        }
+    }
+
+    /// Whether two trees have the same nodes, root and weight.
+    fn same(&self, other: &Tree<A>) -> bool {
+        (self.fanout, self.root, self.total, &self.nodes) == (other.fanout, other.root, other.total, &other.nodes)
+    }
+
+    /// Starts recording an insertion.
+    fn begin(&mut self) {
+        self.recording = Some(TreeStep { nodes: self.nodes.len(), root: self.root, total: self.total, saved: vec![] });
+    }
+
+    /// Stops recording, and returns what was recorded.
+    fn finish(&mut self) -> TreeStep<A> {
+        self.recording.take().expect("no insertion is being recorded")
+    }
+
+    /// Puts back what a recorded insertion changed.
+    fn undo(&mut self, step: TreeStep<A>) {
+        for (x, node) in step.saved.into_iter().rev() {
+            self.nodes[x as usize] = node;
+        }
+        self.nodes.truncate(step.nodes);
+        self.root = step.root;
+        self.total = step.total;
+    }
+
+    /// Records the nodes of `path` before they change. Every change that an
+    /// operation makes to the nodes that existed before falls on the path it
+    /// is given.
+    fn keep(&mut self, path: &Path) {
+        if let Some(step) = &mut self.recording {
+            for &x in &path.node[..path.len] {
+                if (x as usize) < step.nodes && !step.saved.iter().any(|&(y, _)| y == x) {
+                    step.saved.push((x, self.nodes[x as usize].clone()));
+                }
+            }
+        }
     }
 
     fn alloc(&mut self, leaf: bool, e: Vec<Entry<A>>) -> u32 {
@@ -424,6 +600,7 @@ impl<A: Augment> Tree<A> {
 
     /// Changes the weight (and augmentation) of the leaf entry of `path`.
     fn set_leaf(&mut self, path: &Path, w: u64, aug: A) {
+        self.keep(path);
         let d = path.len - 1;
         let entry = &mut self.nodes[path.node[d] as usize].e[path.slot[d] as usize];
         self.total = self.total - entry.w + w;
@@ -435,6 +612,7 @@ impl<A: Augment> Tree<A> {
     /// Inserts a leaf entry at the leaf slot of `path`, splitting nodes that
     /// overflow.
     fn insert_leaf(&mut self, path: &Path, entry: Entry<A>) {
+        self.keep(path);
         let mut d = path.len - 1;
         self.nodes[path.node[d] as usize].e.insert(path.slot[d] as usize, entry);
         self.total += entry.w;
@@ -575,6 +753,29 @@ pub struct BTreeRle<A: Augment = NoAug> {
     l_tree: Tree<A>,
     /// The runs sorted by (symbol, order in `L`).
     f_tree: Tree<NoAug>,
+    /// How many of the last insertions can be undone.
+    undo_depth: usize,
+    /// What those insertions changed, the most recent last.
+    steps: VecDeque<Step<A>>,
+}
+
+/// What one insertion changed, so that it can be undone.
+#[derive(Debug, Clone)]
+struct Step<A> {
+    /// The position the symbol was inserted at.
+    position: u64,
+    runs: RunsStep,
+    l: TreeStep<A>,
+    f: TreeStep<NoAug>,
+}
+
+/// Two structures are equal when they hold the same runs, with the same
+/// identifiers and labels, in trees of the same shape. The undo journal is
+/// not compared.
+impl<A: Augment> PartialEq for BTreeRle<A> {
+    fn eq(&self, other: &Self) -> bool {
+        self.runs.same(&other.runs) && self.l_tree.same(&other.l_tree) && self.f_tree.same(&other.f_tree)
+    }
 }
 
 impl<A: Augment> Default for BTreeRle<A> {
@@ -592,7 +793,18 @@ impl<A: Augment> BTreeRle<A> {
     /// The empty string, stored in trees with at most `fanout >= 4` entries
     /// per node. Small fan-outs make deep trees: useful for testing.
     pub fn with_fanout(fanout: usize) -> Self {
-        BTreeRle { runs: Runs::new(), l_tree: Tree::new(fanout), f_tree: Tree::new(fanout) }
+        BTreeRle {
+            runs: Runs::new(),
+            l_tree: Tree::new(fanout),
+            f_tree: Tree::new(fanout),
+            undo_depth: 0,
+            steps: VecDeque::new(),
+        }
+    }
+
+    /// The number of insertions that can be undone now.
+    pub fn undoable(&self) -> usize {
+        self.steps.len()
     }
 
     /// Size statistics.
@@ -659,6 +871,36 @@ impl<A: Augment> BTreeRle<A> {
         self.f_set(e.id, tau);
         self.f_insert(tail, e.w - tau);
         self.f_insert(middle, 1);
+    }
+
+    /// Inserts `c` at position `i`: the three cases of Avnery 2026, Lemma 8.
+    fn insert_now(&mut self, i: u64, c: Symbol) {
+        let len = self.l_tree.total;
+        assert!(i <= len, "position out of range");
+        // The run that contains L[i - 1], if any.
+        let mut left: Option<Path> = None;
+        if i > 0 {
+            let (path, offset) = self.l_tree.find_pos(i - 1);
+            let e = self.l_tree.leaf_entry(&path);
+            if self.runs.sym[e.id as usize] == c {
+                return self.grow(&path);
+            }
+            if offset + 1 < e.w {
+                // L[i] belongs to the same run, of another symbol.
+                return self.split(&path, offset + 1, i, c);
+            }
+            left = Some(path);
+        }
+        // The run that starts at L[i], if any.
+        if i < len {
+            let (path, offset) = self.l_tree.find_pos(i);
+            debug_assert_eq!(offset, 0);
+            let e = self.l_tree.leaf_entry(&path);
+            if self.runs.sym[e.id as usize] == c {
+                return self.grow(&path);
+            }
+        }
+        self.new_run(left.as_ref(), c);
     }
 
     /// Lemma 8, third case: a new run `c^1` right after the run at the leaf
@@ -750,34 +992,36 @@ impl<A: Augment> IncrementalRle for BTreeRle<A> {
         if self.runs.sym[run as usize] == c { before + offset + 1 } else { before }
     }
 
-    /// The three cases are those of Avnery 2026, Lemma 8.
+    /// The three cases are those of Avnery 2026, Lemma 8. When insertions
+    /// are being kept for undoing, what this one changes is recorded.
     fn insert(&mut self, i: u64, c: Symbol) {
-        let len = self.l_tree.total;
-        assert!(i <= len, "position out of range");
-        // The run that contains L[i - 1], if any.
-        let mut left: Option<Path> = None;
-        if i > 0 {
-            let (path, offset) = self.l_tree.find_pos(i - 1);
-            let e = self.l_tree.leaf_entry(&path);
-            if self.runs.sym[e.id as usize] == c {
-                return self.grow(&path);
-            }
-            if offset + 1 < e.w {
-                // L[i] belongs to the same run, of another symbol.
-                return self.split(&path, offset + 1, i, c);
-            }
-            left = Some(path);
+        if self.undo_depth == 0 {
+            return self.insert_now(i, c);
         }
-        // The run that starts at L[i], if any.
-        if i < len {
-            let (path, offset) = self.l_tree.find_pos(i);
-            debug_assert_eq!(offset, 0);
-            let e = self.l_tree.leaf_entry(&path);
-            if self.runs.sym[e.id as usize] == c {
-                return self.grow(&path);
-            }
+        self.runs.begin();
+        self.l_tree.begin();
+        self.f_tree.begin();
+        self.insert_now(i, c);
+        let step = Step { position: i, runs: self.runs.finish(), l: self.l_tree.finish(), f: self.f_tree.finish() };
+        if self.steps.len() == self.undo_depth {
+            self.steps.pop_front();
         }
-        self.new_run(left.as_ref(), c);
+        self.steps.push_back(step);
+    }
+
+    fn set_undo_depth(&mut self, depth: usize) {
+        self.undo_depth = depth;
+        while self.steps.len() > depth {
+            self.steps.pop_front();
+        }
+    }
+
+    fn undo_insert(&mut self, i: u64) {
+        let step = self.steps.pop_back().expect("no insertion left to undo");
+        assert_eq!(step.position, i, "the last insertion was at another position");
+        self.f_tree.undo(step.f);
+        self.l_tree.undo(step.l);
+        self.runs.undo(step.runs);
     }
 
     fn runs(&self) -> u64 {
@@ -786,11 +1030,17 @@ impl<A: Augment> IncrementalRle for BTreeRle<A> {
 
     fn heap_bytes(&self) -> usize {
         use std::mem::size_of;
+        let journal: usize = self
+            .steps
+            .iter()
+            .map(|s| size_of::<Step<A>>() + s.runs.heap_bytes() + s.l.heap_bytes() + s.f.heap_bytes())
+            .sum();
         self.runs.sym.capacity() * size_of::<Symbol>()
             + self.runs.label.capacity() * size_of::<u64>()
             + (self.runs.prev.capacity() + self.runs.next.capacity()) * size_of::<u32>()
             + self.l_tree.heap_bytes()
             + self.f_tree.heap_bytes()
+            + journal
     }
 
     fn for_each_run(&self, f: &mut dyn FnMut(Symbol, u64)) {

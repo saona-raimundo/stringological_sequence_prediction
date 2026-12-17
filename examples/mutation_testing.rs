@@ -39,7 +39,8 @@ const TIMEOUT_QUICK: u64 = 240;
 const TIMEOUT_FULL: u64 = 900;
 
 /// The fast subset for the Lempel-Ziv code: all unit tests, the structure
-/// tests, and the exhaustive short-word tests of both predictors.
+/// tests, the exhaustive short-word tests of both predictors, and the tests
+/// of taking symbols back.
 const QUICK_LZ: &[&str] = &[
     "--lib",
     "--test",
@@ -48,6 +49,8 @@ const QUICK_LZ: &[&str] = &[
     "lzp_equivalence",
     "--test",
     "lzm",
+    "--test",
+    "undo",
     "--",
     "tests::",
     "uniformly",
@@ -58,6 +61,11 @@ const QUICK_LZ: &[&str] = &[
     "every_ternary",
     "every_short_word",
     "majority_respecting_on_every",
+    "undo",
+    "pops_",
+    "drafting_on",
+    "exhaustive_on_short",
+    "the_share",
 ];
 
 /// The fast subset for TP: all unit tests and the TP tests.
@@ -234,6 +242,30 @@ fn mutants() -> Vec<Mutant> {
             "let overlap = end.min(hi) - start.max(lo);",
             "let overlap = e.w;",
         ),
+        // --- undoing insertions in the run-length structure ---
+        m("undo: the old root is not restored", BTREE, "self.root = step.root;", ""),
+        m("undo: a stale total length", BTREE, "self.total = step.total;", ""),
+        m(
+            "undo: links restored in the wrong order",
+            BTREE,
+            "for &(run, prev, next) in step.links.iter().rev() {",
+            "for &(run, prev, next) in step.links.iter() {",
+        ),
+        m("undo: relabelled runs keep their new labels", BTREE, "self.keep_label(cur);", ""),
+        m(
+            "undo: the old contents of the root are not kept",
+            BTREE,
+            "for &x in &path.node[..path.len] {",
+            "for &x in &path.node[1..path.len] {",
+        ),
+        m("undo: nodes made by the insertion stay", BTREE, "self.nodes.truncate(step.nodes);", ""),
+        m("undo: runs made by the insertion stay", BTREE, "self.sym.truncate(step.len);", ""),
+        m(
+            "undo: one insertion too many kept",
+            BTREE,
+            "if self.steps.len() == self.undo_depth {",
+            "if self.steps.len() > self.undo_depth {",
+        ),
         // --- the predictors ---
         m("sentinel shift off by one", RLBWT, "i - u64::from(i > self.p_end)", "i - u64::from(i >= self.p_end)"),
         m("extended interval misses the new suffix", RLBWT, "self.b = b1 + 1;", "self.b = b1;"),
@@ -268,6 +300,49 @@ fn mutants() -> Vec<Mutant> {
             RLBWT,
             "self.state.rle().candidate(a, b - 1).or(self.last)",
             "self.state.rle().candidate(0, b - 1).or(self.last)",
+        ),
+        // --- taking symbols back ---
+        m(
+            "pop: the phrase count is not restored",
+            RLBWT,
+            "(self.p_end, self.a, self.b, self.phrases, self.phrase_len) = (u.p_end, u.a, u.b, u.phrases, u.phrase_len);",
+            "(self.p_end, self.a, self.b, self.phrase_len) = (u.p_end, u.a, u.b, u.phrase_len);",
+        ),
+        m(
+            "pop: the interval keeps its new end",
+            RLBWT,
+            "(self.p_end, self.a, self.b, self.phrases, self.phrase_len) = (u.p_end, u.a, u.b, u.phrases, u.phrase_len);",
+            "(self.p_end, self.a, self.phrases, self.phrase_len) = (u.p_end, u.a, u.phrases, u.phrase_len);",
+        ),
+        m(
+            "pop: the symbol is removed at the new row of the sentinel",
+            RLBWT,
+            "self.rle.undo_insert(u.p_end);",
+            "self.rle.undo_insert(self.p_end);",
+        ),
+        m(
+            "LZP pop: a vanished symbol stays a candidate",
+            RLBWT,
+            "let last = self.candidates.pop();",
+            "let last = self.candidates.last().copied();",
+        ),
+        m(
+            "LZM pop: the fallback symbol is not restored",
+            RLBWT,
+            "self.last = self.lasts.pop_back().expect(\"one fallback kept per update\");",
+            "self.lasts.pop_back().expect(\"one fallback kept per update\");",
+        ),
+        m(
+            "undo stack: one push too many kept",
+            RLBWT,
+            "if self.undo.len() == self.undo_depth {",
+            "if self.undo.len() > self.undo_depth {",
+        ),
+        m(
+            "share: the sentinel row counted as a vote",
+            RLBWT,
+            "Some((guess, self.state.votes_for(guess), self.state.total_votes()))",
+            "Some((guess, self.state.votes_for(guess), self.state.total_votes() + 1))",
         ),
         // --- Tabular Plurality ---
         m(

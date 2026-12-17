@@ -214,3 +214,174 @@ fn the_majority_augmentation_does_not_change_the_string() {
     assert_eq!(plain.to_vec(), augmented.to_vec());
     assert_eq!(plain.shape(), augmented.shape());
 }
+
+/// Which symbols the undo tests insert.
+#[derive(Clone, Copy)]
+enum Symbols {
+    /// Half the time a copy of the left neighbour, so that runs grow as
+    /// well as split.
+    Mixed,
+    /// Never a neighbour: every insertion makes new runs, at the place the
+    /// positions choose. Inserted at one place, they use up the labels.
+    NewRuns,
+}
+
+/// Insertions and undos as a drafter makes them: each step inserts a draft
+/// of up to `depth` symbols, undoes the last ones of it, and inserts one
+/// symbol that stays. After every undo the tree structure must equal, node
+/// for node, a copy taken before the insertion it undoes; the naive
+/// structure mirrors the string, and every query is compared against it.
+fn drive_with_undo<A: Augment + PartialEq>(
+    fanout: usize,
+    sigma: u32,
+    depth: usize,
+    steps: usize,
+    seed: u64,
+    symbols: Symbols,
+    mut position: impl FnMut(&mut SplitMix64, &NaiveRle) -> u64,
+) {
+    let mut rng = SplitMix64::new(seed);
+    let mut fast = BTreeRle::<A>::with_fanout(fanout);
+    fast.set_undo_depth(depth);
+    let mut slow = NaiveRle::new();
+    let probes = probes(&(0..sigma).collect::<Vec<_>>());
+    let symbol = |rng: &mut SplitMix64, l: &NaiveRle, i: u64| -> Symbol {
+        let left = (i > 0).then(|| l.as_slice()[i as usize - 1]);
+        let right = (i < l.len()).then(|| l.as_slice()[i as usize]);
+        match symbols {
+            Symbols::Mixed if left.is_some() && rng.chance(1, 2) => left.unwrap(),
+            Symbols::Mixed => rng.below(u64::from(sigma)) as Symbol,
+            Symbols::NewRuns => loop {
+                let c = rng.below(u64::from(sigma)) as Symbol;
+                if Some(c) != left && Some(c) != right {
+                    break c;
+                }
+            },
+        }
+    };
+    // The number of insertions that can be undone, and how many were.
+    let (mut undoable, mut undone) = (0, 0);
+    for step in 0..steps {
+        let k = rng.below(depth as u64 + 1) as usize;
+        let j = rng.below(k as u64 + 1) as usize;
+        // Copies taken before the insertions that will be undone.
+        let mut before: Vec<(BTreeRle<A>, u64)> = Vec::with_capacity(j);
+        for d in 0..=k {
+            if d == k {
+                // Undo the last j insertions of the draft, the last first.
+                while let Some((copy, i)) = before.pop() {
+                    fast.undo_insert(i);
+                    slow.undo_insert(i);
+                    assert!(fast == copy, "undo did not restore the structure (step {step})");
+                    undoable -= 1;
+                    undone += 1;
+                    assert_eq!(fast.undoable(), undoable);
+                }
+            }
+            // A symbol of the draft, or (for d == k) the one that stays.
+            let i = position(&mut rng, &slow);
+            let c = symbol(&mut rng, &slow, i);
+            if d < k && d >= k - j {
+                before.push((fast.clone(), i));
+            }
+            fast.insert(i, c);
+            slow.insert(i, c);
+            undoable = (undoable + 1).min(depth);
+            assert_eq!(fast.undoable(), undoable);
+        }
+        fast.check_invariants();
+        compare(&fast, &slow, &probes, &mut rng, step % 61 == 0);
+    }
+    assert!(undone > steps / 8, "too few undos to test anything: {undone}");
+}
+
+#[test]
+fn undoing_insertions_restores_the_exact_structure() {
+    for (k, &fanout) in FANOUTS.iter().enumerate() {
+        for (j, &(sigma, depth)) in [(1u32, 4usize), (2, 1), (3, 8), (8, 33), (40, 5)].iter().enumerate() {
+            let seed = (k * 10 + j) as u64;
+            drive_with_undo::<NoAug>(fanout, sigma, depth, 300, seed, Symbols::Mixed, uniform);
+            drive_with_undo::<Majority>(fanout, sigma, depth, 300, 1000 + seed, Symbols::Mixed, uniform);
+        }
+    }
+}
+
+#[test]
+fn undoing_insertions_at_one_place() {
+    // The worst case for the labels: the relabellings of the undone
+    // insertions must be undone too.
+    for &fanout in &[4usize, 6, 32] {
+        drive_with_undo::<Majority>(fanout, 6, 24, 400, 9, Symbols::NewRuns, |_, l| l.len() / 3);
+        drive_with_undo::<NoAug>(fanout, 3, 24, 400, 10, Symbols::NewRuns, |_, _| 0);
+        drive_with_undo::<NoAug>(fanout, 3, 24, 400, 11, Symbols::NewRuns, |_, l| l.len());
+    }
+}
+
+#[test]
+fn candidate_answers_as_before_an_undone_insertion() {
+    // Without a strict majority the answer of `candidate` depends on the
+    // shape of the trees; after an undo it must be the old answer.
+    let mut rng = SplitMix64::new(4);
+    for &fanout in &FANOUTS {
+        let mut rle = BTreeRle::<Majority>::with_fanout(fanout);
+        rle.set_undo_depth(16);
+        for _ in 0..400 {
+            let i = rng.below(rle.len() + 1);
+            rle.insert(i, rng.below(4) as Symbol);
+        }
+        let n = rle.len();
+        let answers = |rle: &BTreeRle<Majority>| -> Vec<Option<Symbol>> {
+            (0..=n)
+                .step_by(7)
+                .flat_map(|a| (a..=n).step_by(5).map(move |b| (a, b)))
+                .map(|(a, b)| rle.candidate(a, b))
+                .collect()
+        };
+        let old = answers(&rle);
+        let mut positions = Vec::new();
+        for _ in 0..16 {
+            let i = rng.below(rle.len() + 1);
+            rle.insert(i, rng.below(4) as Symbol);
+            positions.push(i);
+        }
+        for &i in positions.iter().rev() {
+            rle.undo_insert(i);
+        }
+        assert_eq!(answers(&rle), old);
+    }
+}
+
+#[test]
+fn the_undo_depth_bounds_what_is_kept() {
+    let mut rle = BTreeRle::<NoAug>::with_fanout(4);
+    for i in 0..50 {
+        rle.insert(i, (i % 3) as Symbol);
+    }
+    assert_eq!(rle.undoable(), 0, "nothing is kept by default");
+    rle.set_undo_depth(5);
+    for i in 0..9 {
+        rle.insert(i, 7);
+    }
+    assert_eq!(rle.undoable(), 5);
+    rle.set_undo_depth(2);
+    assert_eq!(rle.undoable(), 2, "lowering the depth drops the oldest insertions");
+    let mut expected = rle.to_vec();
+    rle.undo_insert(8);
+    expected.remove(8);
+    assert_eq!(rle.to_vec(), expected);
+    rle.undo_insert(7);
+    expected.remove(7);
+    assert_eq!(rle.to_vec(), expected);
+    assert_eq!(rle.undoable(), 0);
+    rle.check_invariants();
+}
+
+#[test]
+#[should_panic(expected = "another position")]
+fn undoing_at_the_wrong_position_is_refused() {
+    let mut rle = BTreeRle::<NoAug>::new();
+    rle.set_undo_depth(1);
+    rle.insert(0, 1);
+    rle.insert(1, 2);
+    rle.undo_insert(0);
+}

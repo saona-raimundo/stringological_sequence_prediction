@@ -5,7 +5,8 @@
 //! and only ever touch it through the small interface of
 //! [`IncrementalRle`] (Avnery 2026, Definition 6): `rank`, `C_L` and
 //! `insert`. The majority variant needs one more query, `candidate`
-//! ([`AugmentedRle`], Definition 7).
+//! ([`AugmentedRle`], Definition 7). Drafting adds one operation the paper
+//! does not have: undoing the last insertions.
 //!
 //! Two implementations are provided:
 //!
@@ -42,6 +43,16 @@ pub trait IncrementalRle {
 
     /// Replaces `L` by `L[..i] c L[i..]`, for `0 <= i <= N`.
     fn insert(&mut self, i: u64, c: Symbol);
+
+    /// Keeps what the last `depth` insertions changed, so that they can be
+    /// undone (0, the default, keeps nothing). Not in the paper: drafters use
+    /// it to take back the guesses they inserted.
+    fn set_undo_depth(&mut self, depth: usize);
+
+    /// Undoes the most recent insertion that is kept and not yet undone,
+    /// which put a symbol at position `i`. The structure becomes exactly what
+    /// it was before that insertion, so every query answers as it did then.
+    fn undo_insert(&mut self, i: u64);
 
     /// `C_L(c) + rank_c(L, i)`: the quantity every backward-search step needs
     /// (Avnery 2026, Equation (1)). Implementations may answer it faster than
@@ -115,6 +126,13 @@ impl IncrementalRle for NaiveRle {
 
     fn insert(&mut self, i: u64, c: Symbol) {
         self.data.insert(i as usize, c);
+    }
+
+    /// Nothing to keep: the string is the whole structure.
+    fn set_undo_depth(&mut self, _depth: usize) {}
+
+    fn undo_insert(&mut self, i: u64) {
+        self.data.remove(i as usize);
     }
 
     fn runs(&self) -> u64 {

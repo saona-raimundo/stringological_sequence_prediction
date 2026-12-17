@@ -590,6 +590,9 @@ reference in which a hypothesis is nothing but the sequence that it believes.
 | Votes and prediction on long inputs | `VoterListLzp` (explicit voter list) | all structured families to n = 150 000, seven of them to n = 4 000 000 (`--ignored`) |
 | `BTreeRle` queries (`rank`, `C_L`, `lf`, `get`, runs) | `NaiveRle` (a plain `Vec`) | random, run-extending, end-only and single-position insertion patterns, fan-outs 4–32, alphabets up to `u32::MAX`; tree invariants after every insertion |
 | `candidate` (range majority) | exact majority by counting | every range `[a, b)` of strings built by 500 insertions, fan-outs 4–32 |
+| `BTreeRle` undoing its last insertions | a copy taken before the insertion, equal node for node and label for label; `NaiveRle` for every query | drafts of up to 1–33 insertions with their last ones undone, fan-outs 4–32, both augmentations, alphabets of 1–40 letters; new runs at one place, which use up the labels |
+| `pop` of `RlbwtState`, `RlbwtLzp` and `RlbwtLzm` | the same predictor built from scratch on the history that remains: every field, the BWT, the trees node for node, predictions and votes | every binary word to length 9 and ternary to 7, cut at every point, popped one symbol at a time and pushed again; drafting loops of 1–16 guesses (its own or random) on the 19 structured and 9 unstructured families at n = 1 500 and 700 |
+| `RlbwtLzm::guess_with_share` | the votes of `VoterListLzp` | the same 28 families at n = 2 000 and 1 000, every round |
 | LZM is majority-respecting (Avnery Def. 4) | exact votes | every binary word of length 14, ternary 9, 4 letters 7; all families to n = 100 000 |
 | **Mistake bound** `z (log₂ n + 1)`, asserted after every symbol | — | every binary word up to length 20, ternary to 12, 4/5/6 letters to 9/8/7, for LZP and LZM; and every run above |
 
@@ -674,11 +677,14 @@ The whole table is in [NOISE.md](NOISE.md), §5.
 
 ### Do the tests have teeth?
 
-`examples/mutation_testing.rs` injects 157 deliberate one-line bugs, one at a
-time, and re-runs a fast subset of the tests: 32 in the Lempel-Ziv code
+`examples/mutation_testing.rs` injects 172 deliberate one-line bugs, one at a
+time, and re-runs a fast subset of the tests: 47 in the Lempel-Ziv code
 (off-by-one errors in `rank`, in the sentinel shift and in the interval
 update, stale tree summaries, a wrong split order, broken labels, wrong
-cancellation, three bugs in the test oracles themselves), 15 in TP and 23 in
+cancellation, three bugs in the test oracles themselves; and in taking
+symbols back, an undo that leaves the old root or a stale length, links put
+back in the wrong order, labels not put back, a pop that keeps a vanished
+candidate or forgets the fallback symbol), 15 in TP and 23 in
 P³ (a dropped digit, a walk that stops one level early, votes that count the
 wrong residues, stale tables, wrong tie-breaks, a capacity that is not
 doubled, votes that are not discounted along a chain), 10 in the arithmetic
@@ -693,7 +699,7 @@ that forgets the symbol that caused it), and 38 in the noise-tolerant vote
 and in the generator of the noise (a hypothesis that follows without
 paying, choices that cost nothing, a split one round early or late, a raw
 hypothesis that is dropped, a width that is off by one, bits rounded down,
-the three bound formulas, a changed symbol that may stay the same). All 157
+the three bound formulas, a changed symbol that may stay the same). All 172
 are caught.
 
 Two of the arithmetic bugs survived at first: dropping the bound on the
@@ -784,6 +790,20 @@ with `cargo test -- --ignored`, and the mutants with
   rule on what the run has done so far, instead of being equal; and all but
   16 runs are dropped, which their analysis does not cover. The first bound
   of the theorem survives the third change, the second does not.
+* **Taking symbols back is in neither paper.** A drafter guesses several
+  symbols ahead by feeding a predictor its own guesses, and then takes back
+  the wrong ones. `with_undo(depth)` makes `RlbwtState`, `RlbwtLzp` and
+  `RlbwtLzm` keep what their last `depth` updates overwrote, and `pop`
+  writes it back. The run-length structure keeps a journal for this: the
+  old contents of the tree nodes that an insertion touched, the old links
+  and labels of its runs, and the sizes of its arenas. Writing them back
+  makes the structure exactly what it was, down to the shape of the trees.
+  That matters for LZM: without a strict majority its range query answers
+  arbitrarily, and after a pop it must answer as before the push. A pop
+  costs what the push did; the journal holds `O(log r)` node copies per
+  kept update, and nothing at the default depth 0.
+  `RlbwtLzm::guess_with_share` returns the votes for the guess and in all
+  (Lemma 17), so that a drafter can stop when its guess has no majority.
 * **Not implemented:** the alphabet-indexed structure for small fixed
   alphabets (Avnery §3.2, Lemma 13); prediction caching (Avnery §2.2); and a
   bit-level encoding of P³'s state, so the compression bound (6) of
@@ -794,7 +814,7 @@ with `cargo test -- --ignored`, and the mutants with
 
 ```rust
 use strpred::bm::BerlekampMassey;
-use strpred::lzp::RlbwtLzp;
+use strpred::lzp::{RlbwtLzm, RlbwtLzp};
 use strpred::noise::Tolerant;
 use strpred::p3::P3;
 use strpred::tp::Tp;
@@ -837,6 +857,32 @@ let clean = seq::take(seq::thue_morse, 20_000);
 let noisy = seq::with_noise(&clean, 2, 0.01, 1);
 let stats = strpred::run(&mut Tolerant::new(RlbwtLzp::new()), noisy.iter().copied());
 assert_eq!(stats.mistakes, 411);               // LZP alone 1 351; without the noise 117
+
+// Drafting, as in speculative decoding: guess 8 symbols ahead by feeding
+// LZM its own guesses, keep those that a pass of the verifier confirms,
+// take back the rest, and add the symbol that the pass computes after them.
+let word = seq::take(seq::thue_morse, 100_000);
+let mut lzm = RlbwtLzm::new().with_undo(8);
+let (mut t, mut passes) = (0, 0);
+while t < word.len() {
+    passes += 1;
+    let mut draft = Vec::new();
+    for _ in 0..8 {
+        let guess = lzm.predict().unwrap_or(0);
+        lzm.update(guess);
+        draft.push(guess);
+    }
+    let right = draft.iter().zip(&word[t..]).take_while(|(g, s)| g == s).count();
+    for _ in right..8 {
+        lzm.pop();
+    }
+    t += right;
+    if t < word.len() {
+        lzm.update(word[t]);
+        t += 1;
+    }
+}
+assert_eq!(passes, 11_203);                    // at most ⌈100 000 / 9⌉ + LZM's 166 mistakes
 ```
 
 Symbols are `u32`; the alphabet does not have to be declared. TP takes its

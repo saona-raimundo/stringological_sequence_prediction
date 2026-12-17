@@ -18,8 +18,18 @@
 //! When a symbol `c` arrives, one backward-search step maps `I` to the rows
 //! that start with `c P^R`. If there are any, `P c` occurs in the history and
 //! the phrase is extended; otherwise `c` starts a new phrase (Lemma 2).
+//!
+//! # Taking symbols back
+//!
+//! A drafter guesses `k` symbols ahead by feeding the predictor its own
+//! guesses, then takes back those that were wrong. With
+//! [`with_undo(depth)`](RlbwtLzp::with_undo) the predictors keep what their
+//! last `depth` updates overwrote, and `pop` restores it: the state becomes
+//! exactly the one an update never happened to, down to the shape of the
+//! trees, so the next predictions are those of a predictor that only ever
+//! saw the remaining history. The papers have no such operation.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 
 use crate::rle::{AugmentedRle, BTreeRle, IncrementalRle, Majority};
 use crate::{Predictor, Symbol};
@@ -45,6 +55,22 @@ pub struct RlbwtState<R> {
     phrases: u64,
     /// `|P|`.
     phrase_len: u64,
+    /// How many of the last pushes can be taken back.
+    undo_depth: usize,
+    /// What those pushes overwrote, the most recent last.
+    undo: VecDeque<Undo>,
+}
+
+/// What one push overwrote: the fields it changes, and the symbol it read.
+/// The interval before a push cannot be computed from the state after it.
+#[derive(Debug, Clone, Copy)]
+struct Undo {
+    symbol: Symbol,
+    p_end: u64,
+    a: u64,
+    b: u64,
+    phrases: u64,
+    phrase_len: u64,
 }
 
 impl<R: IncrementalRle> RlbwtState<R> {
@@ -52,7 +78,30 @@ impl<R: IncrementalRle> RlbwtState<R> {
     /// `Y = $`, `L = $`, and `I` is the interval of the empty pattern.
     pub fn new(rle: R) -> Self {
         assert!(rle.is_empty(), "the run-length structure must start empty");
-        RlbwtState { rle, p_end: 0, a: 0, b: 1, n: 0, phrases: 0, phrase_len: 0 }
+        RlbwtState { rle, p_end: 0, a: 0, b: 1, n: 0, phrases: 0, phrase_len: 0, undo_depth: 0, undo: VecDeque::new() }
+    }
+
+    /// Keeps what the last `depth` pushes overwrote, so that
+    /// [`pop`](Self::pop) can take them back (0, the default, keeps
+    /// nothing).
+    pub fn with_undo(mut self, depth: usize) -> Self {
+        self.set_undo_depth(depth);
+        self
+    }
+
+    /// As [`with_undo`](Self::with_undo), on a state in use: the pushes
+    /// already kept stay undoable, up to the new depth.
+    pub fn set_undo_depth(&mut self, depth: usize) {
+        self.undo_depth = depth;
+        while self.undo.len() > depth {
+            self.undo.pop_front();
+        }
+        self.rle.set_undo_depth(depth);
+    }
+
+    /// The number of pushes that can be taken back now.
+    pub fn undoable(&self) -> usize {
+        self.undo.len()
     }
 
     /// The length of the history.
@@ -125,6 +174,13 @@ impl<R: IncrementalRle> RlbwtState<R> {
     /// Reads the symbol `c`: Algorithm 1, lines 2 and 4-9. Returns whether
     /// `c` occurs in the history for the first time (line 3).
     pub fn push(&mut self, c: Symbol) -> bool {
+        if self.undo_depth > 0 {
+            if self.undo.len() == self.undo_depth {
+                self.undo.pop_front();
+            }
+            let (p_end, a, b, phrases, phrase_len) = (self.p_end, self.a, self.b, self.phrases, self.phrase_len);
+            self.undo.push_back(Undo { symbol: c, p_end, a, b, phrases, phrase_len });
+        }
         // Line 2: J = [a', b') = I_Y(c P^R), by a backward step from I.
         let a1 = self.lf(c, self.a);
         let b1 = self.lf(c, self.b);
@@ -155,6 +211,18 @@ impl<R: IncrementalRle> RlbwtState<R> {
         debug_assert!(self.a <= self.p_end && self.p_end < self.b);
         debug_assert_eq!(self.rle.len(), self.n);
         is_new
+    }
+
+    /// Takes back the last symbol pushed, and returns it; `None` if no push
+    /// is kept (see [`with_undo`](Self::with_undo)). `push` inserted it into
+    /// `L⁻` at the old row of the sentinel, which is where it is removed.
+    pub fn pop(&mut self) -> Option<Symbol> {
+        let u = self.undo.pop_back()?;
+        self.rle.undo_insert(u.p_end);
+        (self.p_end, self.a, self.b, self.phrases, self.phrase_len) = (u.p_end, u.a, u.b, u.phrases, u.phrase_len);
+        self.n -= 1;
+        debug_assert_eq!(self.rle.len(), self.n);
+        Some(u.symbol)
     }
 }
 
@@ -225,6 +293,33 @@ impl<R: IncrementalRle> RlbwtLzp<R> {
     pub fn votes(&self) -> BTreeMap<Symbol, u64> {
         self.candidates.iter().map(|&c| (c, self.state.votes_for(c))).filter(|&(_, v)| v > 0).collect()
     }
+
+    /// Keeps what the last `depth` updates overwrote, so that
+    /// [`pop`](Self::pop) can take them back.
+    pub fn with_undo(mut self, depth: usize) -> Self {
+        self.set_undo_depth(depth);
+        self
+    }
+
+    /// As [`with_undo`](Self::with_undo), on a predictor in use. A drafter
+    /// sets the depth to 0 while it reads symbols that are certain, so that
+    /// nothing is kept for them, and back before it guesses.
+    pub fn set_undo_depth(&mut self, depth: usize) {
+        self.state.set_undo_depth(depth);
+    }
+
+    /// Takes back the last symbol read, and returns it; `None` if no update
+    /// is kept. A symbol that joined the candidates when it first appeared
+    /// leaves them with its only occurrence; pops come in the reverse order
+    /// of pushes, so it is the last candidate.
+    pub fn pop(&mut self) -> Option<Symbol> {
+        let c = self.state.pop()?;
+        if c >= self.sigma && self.state.rle().rank(c, self.state.len()) == 0 {
+            let last = self.candidates.pop();
+            debug_assert_eq!(last, Some(c));
+        }
+        Some(c)
+    }
 }
 
 impl<R: IncrementalRle> Predictor for RlbwtLzp<R> {
@@ -266,6 +361,8 @@ pub struct RlbwtLzm<R = BTreeRle<Majority>> {
     state: RlbwtState<R>,
     /// The most recent symbol: the fallback prediction.
     last: Option<Symbol>,
+    /// The values of `last` that the kept updates overwrote.
+    lasts: VecDeque<Option<Symbol>>,
 }
 
 impl RlbwtLzm<BTreeRle<Majority>> {
@@ -284,12 +381,91 @@ impl Default for RlbwtLzm<BTreeRle<Majority>> {
 impl<R: AugmentedRle> RlbwtLzm<R> {
     /// A predictor that stores its BWT in the given (empty) structure.
     pub fn over(rle: R) -> Self {
-        RlbwtLzm { state: RlbwtState::new(rle), last: None }
+        RlbwtLzm { state: RlbwtState::new(rle), last: None, lasts: VecDeque::new() }
     }
 
     /// The BWT state: history length, phrases, interval, structure.
     pub fn state(&self) -> &RlbwtState<R> {
         &self.state
+    }
+
+    /// The prediction with the votes behind it: `(guess, votes for it, all
+    /// votes)`, where the votes are those of Lemma 17 (the earlier
+    /// occurrences of the current phrase, by the symbol that follows them).
+    /// The guess holds a strict majority exactly when
+    /// `2 * votes > all`; otherwise it is the arbitrary choice of the
+    /// majority query, or the most recent symbol. `None` before the first
+    /// symbol. One rank query more than [`predict`](Predictor::predict).
+    pub fn guess_with_share(&self) -> Option<(Symbol, u64, u64)> {
+        let guess = self.predict()?;
+        Some((guess, self.state.votes_for(guess), self.state.total_votes()))
+    }
+
+    /// Keeps what the last `depth` updates overwrote, so that
+    /// [`pop`](Self::pop) can take them back.
+    ///
+    /// # Example: drafting
+    ///
+    /// As in speculative decoding: guess 8 symbols ahead by feeding LZM its
+    /// own guesses, keep those that a pass of the verifier confirms, take
+    /// back the rest, and add the symbol that the pass computes after them.
+    ///
+    /// ```
+    /// use strpred::lzp::RlbwtLzm;
+    /// use strpred::{Predictor, seq};
+    ///
+    /// let word = seq::take(seq::thue_morse, 100_000);
+    /// let mut lzm = RlbwtLzm::new().with_undo(8);
+    /// let (mut t, mut passes) = (0, 0);
+    /// while t < word.len() {
+    ///     passes += 1;
+    ///     let mut draft = Vec::new();
+    ///     for _ in 0..8 {
+    ///         let guess = lzm.predict().unwrap_or(0);
+    ///         lzm.update(guess);
+    ///         draft.push(guess);
+    ///     }
+    ///     let right = draft.iter().zip(&word[t..]).take_while(|(g, s)| g == s).count();
+    ///     for _ in right..8 {
+    ///         lzm.pop();
+    ///     }
+    ///     t += right;
+    ///     if t < word.len() {
+    ///         lzm.update(word[t]);
+    ///         t += 1;
+    ///     }
+    /// }
+    /// assert_eq!(lzm.state().len(), 100_000);
+    ///
+    /// // A wrong guess is a mistake that LZM makes when it only predicts the
+    /// // next symbol, and every other pass writes 9 symbols: so at most
+    /// // ⌈100 000 / 9⌉ = 11 112 passes plus LZM's 166 mistakes. It takes
+    /// // 11 203.
+    /// let alone = strpred::run(&mut RlbwtLzm::new(), word.iter().copied());
+    /// assert_eq!((alone.mistakes, passes), (166, 11_203));
+    /// assert!(passes <= 11_112 + alone.mistakes);
+    /// ```
+    pub fn with_undo(mut self, depth: usize) -> Self {
+        self.set_undo_depth(depth);
+        self
+    }
+
+    /// As [`with_undo`](Self::with_undo), on a predictor in use. A drafter
+    /// sets the depth to 0 while it reads symbols that are certain, so that
+    /// nothing is kept for them, and back before it guesses.
+    pub fn set_undo_depth(&mut self, depth: usize) {
+        self.state.set_undo_depth(depth);
+        while self.lasts.len() > depth {
+            self.lasts.pop_front();
+        }
+    }
+
+    /// Takes back the last symbol read, and returns it; `None` if no update
+    /// is kept.
+    pub fn pop(&mut self) -> Option<Symbol> {
+        let c = self.state.pop()?;
+        self.last = self.lasts.pop_back().expect("one fallback kept per update");
+        Some(c)
     }
 }
 
@@ -302,6 +478,13 @@ impl<R: AugmentedRle> Predictor for RlbwtLzm<R> {
     }
 
     fn update(&mut self, symbol: Symbol) {
+        let depth = self.state.undo_depth;
+        if depth > 0 {
+            if self.lasts.len() == depth {
+                self.lasts.pop_front();
+            }
+            self.lasts.push_back(self.last);
+        }
         self.state.push(symbol);
         self.last = Some(symbol);
     }
