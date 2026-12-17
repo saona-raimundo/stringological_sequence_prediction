@@ -8,6 +8,7 @@ the predictor that is made for them, is in [NOISE.md](NOISE.md).
 1. [Lempel-Ziv prediction: LZP and LZM](#lempel-ziv-prediction-lzp-and-lzm)
 2. [Prediction from the digits of the position, and the vote: TP, P³ and WM](#prediction-from-the-digits-of-the-position-and-the-vote-tp-p-and-wm)
    (with [linear recurrences and Berlekamp-Massey](#linear-recurrences-and-the-vote-with-berlekamp-massey) at the end)
+3. [Copies along arithmetic progressions: ACP](#copies-along-arithmetic-progressions-acp) (made on another machine, as said there)
 
 ## Lempel-Ziv prediction: LZP and LZM
 
@@ -404,3 +405,246 @@ predicts. On the last three it does not, its register grows to the cap, and
 a symbol costs 1.2 µs; without the cap the register would hold half of the
 sequence (the column `L`), at 40 µs per symbol over the 65 536 symbols of
 Thue-Morse.
+
+## Copies along arithmetic progressions: ACP
+
+Output of
+
+```text
+cargo run --release --bin acp_report -- --max-exp 8
+```
+
+table by table, with rustc 1.98 on a machine with an AMD Ryzen 7 7840HS
+processor (8 cores), and no other experiment beside it. Mistakes do not depend
+on the machine; the times are of one run at a time, except in the table on
+LZ-ACP at scale, where four ran side by side. Table 3 goes to 10⁶ symbols. The tables
+with noise are in [NOISE.md](NOISE.md) §3.8.
+
+### The kinds of sequences
+
+Mistakes on the first 2^16 symbols (fewer for the random bits). P³ has the arities of the third column: 2 and 3 for the first twelve and the last two, and for the others the prime factors of the number of columns, and 2. The time is that of ACP alone, one run at a time, and the last column the pairs that it did not drop.
+
+| sequence | n | arities of P³ | z | LZP | P³ | LZ-ACP | LZ-ACP, doubling starts | **ACP** | vote of LZP and P³ | vote of ACP and P³ | ACP, µs/symbol | pairs left |
+|---|--:|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | 65536 | 2, 3 | 7 | 8 | 86 | 8 | 8 | 9 | 9 | 9 | 1.5 | 323 |
+| Fibonacci | 65536 | 2, 3 | 23 | 113 | 1688 | 40 | 39 | 59 | 113 | 59 | 4.6 | 323 |
+| Thue-Morse | 65536 | 2, 3 | 32 | 149 | 70 | 71 | 71 | 7 | 72 | 9 | 1.2 | 323 |
+| Rudin-Shapiro | 65536 | 2, 3 | 54 | 255 | 164 | 223 | 141 | 16 | 167 | 16 | 1.3 | 323 |
+| Cantor | 65536 | 2, 3 | 21 | 21 | 41 | 23 | 33 | 7 | 23 | 8 | 1.2 | 323 |
+| digit sum base 6, mod 2 | 65536 | 2, 3 | 19 | 50 | 50 | 41 | 40 | 14 | 51 | 14 | 1.1 | 323 |
+| Example D.1, v_8 | 65536 | 2, 3 | 484 | 2079 | 348 | 1835 | 1754 | 27 | 348 | 27 | 3.4 | 323 |
+| Example D.1, u_8 | 65536 | 2, 3 | 17 | 25 | 230 | 26 | 36 | 11 | 25 | 11 | 1.6 | 323 |
+| random automaton, base 2, 8 states | 65536 | 2, 3 | 214 | 888 | 291 | 844 | 809 | 142 | 297 | 146 | 2.2 | 323 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | 65536 | 2, 3 | 329 | 1464 | 239 | 1395 | 1349 | 259 | 245 | 247 | 7.7 | 323 |
+| mixed radix, irregular 2s and 3s, width 6 | 65536 | 2, 3 | 340 | 1493 | 242 | 1383 | 1329 | 243 | 243 | 244 | 6.5 | 323 |
+| random bits | 4096 | 2, 3 | 385 | 2008 | 2082 | 2011 | 2026 | 2041 | 2013 | 2048 | 241.1 | 211 |
+| Thue-Morse and Fibonacci, interleaved | 65536 | 2 | 460 | 2733 | 2087 | 1830 | 1414 | 65 | 2090 | 67 | 2.9 | 323 |
+| Thue-Morse, Rudin-Shapiro and paperfolding, interleaved | 65536 | 2, 3 | 121 | 630 | 340 | 479 | 428 | 61 | 345 | 66 | 1.6 | 323 |
+| periods 3, 5, 7, 11, 13, interleaved | 65536 | 2, 5 | 2865 | 18197 | 1085 | 14645 | 14237 | 52 | 1091 | 53 | 1.3 | 323 |
+| 100 random bits, then Thue-Morse | 65536 | 2 | 48 | 199 | 142 | 116 | 118 | 67 | 147 | 67 | 2.3 | 323 |
+| 100 random bits, then Rudin-Shapiro | 65536 | 2 | 71 | 329 | 193 | 280 | 190 | 80 | 195 | 80 | 2.3 | 323 |
+| Thue-Morse with 8 insertions | 65536 | 2 | 39 | 199 | 577 | 124 | 123 | 76 | 203 | 78 | 9.2 | 323 |
+| Rudin-Shapiro with 8 insertions | 65536 | 2 | 60 | 279 | 1029 | 239 | 180 | 74 | 286 | 76 | 6.4 | 323 |
+| Thue-Morse, Rudin-Shapiro, Fibonacci, paperfolding, a quarter each | 65536 | 2 | 112 | 604 | 1584 | 484 | 330 | 122 | 608 | 124 | 8.7 | 323 |
+| a counter in records of 12 bits | 65536 | 2, 3 | 3625 | 24820 | 505 | 17477 | 13508 | 89 | 506 | 90 | 3.2 | 323 |
+| a counter in records of 16 bits | 65536 | 2 | 4447 | 30325 | 275 | 28785 | 27625 | 104 | 276 | 106 | 6.8 | 323 |
+| a counter in records of 40 bits | 65536 | 2, 5 | 1967 | 11441 | 539 | 12165 | 12205 | 82 | 544 | 83 | 4.6 | 323 |
+| binary Champernowne | 65536 | 2 | 4329 | 30905 | 17457 | 26625 | 25200 | 807 | 17458 | 812 | 26.4 | 188 |
+| Tribonacci | 65536 | 2, 3 | 20 | 53 | 8138 | 54 | 29 | 81 | 53 | 81 | 2.7 | 323 |
+| quadratic growth, a b bc bcc ... | 65536 | 2, 3 | 364 | 1080 | 399 | 1080 | 723 | 163 | 403 | 165 | 21.1 | 323 |
+
+Most of these sequences were on the list on which the step pairs of ACP were
+chosen. The table shows what each kind of step is for; how far the choice
+reaches is in the next one.
+
+* **On the first twelve ACP makes fewer mistakes than both LZP and P³ on eight
+  of the eleven that are not random**: 7 on Thue-Morse and 16 on
+  Rudin-Shapiro, where the better of the two makes 70 and 164, and 27 on `v_8`,
+  where it makes 348. On the period of 7 and the irregular mixed-radix sequence
+  it makes one more, and 20 more on the alternating one.
+* **On records it is far ahead**: 89, 104 and 82 mistakes on counters in
+  records of 12, 16 and 40 bits, where P³, told arities that fit each width,
+  makes 505, 275 and 539, and LZP 24 820, 30 325 and 11 441. The pair `(d, d)`
+  for the width `d` of the records would be enough: alone it makes 63, 57 and
+  53 (`records` in `experiments/arithmetic-copying/` of the workspace). A
+  width of 40 is not among the steps: there `(8, 8)` alone makes 118, and all
+  the pairs together 82.
+* **So it is on interleaved sequences and the Champernowne word**, whose
+  records grow: 65, 61 and 52 mistakes on the three interleavings, where P³
+  makes 2 087, 340 and 1 085, and 807 on the Champernowne word, where P³ makes
+  17 457 and LZP 30 905.
+* **Sequences that start late or are broken and joined**: 100 random bits
+  and then Thue-Morse or Rudin-Shapiro cost it 67 and 80 mistakes, about 50 of
+  them on the bits themselves, where P³, told base 2, makes 142 and 193. Eight
+  inserted symbols cost 76 and 74, where LZP makes 199 and 279 and P³ 577 and
+  1 029. A quarter each of Thue-Morse, Rudin-Shapiro, the Fibonacci word and the
+  paperfolding sequence cost 122, where LZP makes 604 and P³ 1 584.
+* **It is behind where its extra steps have nothing to say**: 81 mistakes on
+  the Tribonacci word, where LZP makes 53. On the Fibonacci word it is ahead of
+  LZP, 59 against 113, but LZ-ACP alone makes 40.
+* **The vote of ACP and P³ is within 8 mistakes of the better of the two on every
+  row.** LZP is better than both on two rows only: by one mistake on the period
+  of 7, and by 28 on the Tribonacci word.
+* **Time**: 1.1 to 9.2 µs for a symbol, but 21 µs on the quadratic-growth word,
+  26 µs on the Champernowne word, where it drops 135 of its pairs, and 241 µs on
+  the 4 096 random bits, where it drops 112.
+
+### Random members of classes
+
+Least, mean and largest number of mistakes on the first 2^16 symbols over eight random members of each class. None of them was looked at before the step pairs of ACP were chosen. TP is told the base and P³ the arities, for interleaved automata those of their number and 2; a dash where it does not apply. ACP is told nothing. Its steps above 32 are powers of the bases up to 16 and products of 2 and 3: base 17 and the radices 3, 5 and 7 would need others.
+
+| class | LZP | TP, told the base | P³, told the arities | LZ-ACP | **ACP** |
+|---|--:|--:|--:|--:|--:|
+| automaton, base 2, 6 states | 44, 382, 795 | 16, 66, 113 | - | 45, 374, 737 | 9, 45, 95 |
+| automaton, base 2, 12 states | 475, 1581, 3255 | 75, 135, 195 | - | 456, 1455, 2907 | 50, 143, 371 |
+| automaton, base 3, 6 states | 498, 704, 1401 | 73, 91, 119 | - | 465, 663, 1229 | 30, 97, 197 |
+| automaton, base 5, 6 states | 586, 1410, 2010 | 98, 120, 156 | - | 583, 1296, 1794 | 158, 217, 296 |
+| automaton, base 6, 6 states | 818, 1456, 2469 | 90, 129, 169 | - | 800, 1325, 2105 | 97, 187, 256 |
+| automaton, base 7, 6 states | 941, 1784, 2343 | 102, 154, 168 | - | 840, 1639, 2223 | 126, 262, 371 |
+| automaton, base 10, 6 states | 798, 2079, 2701 | 110, 170, 202 | - | 757, 1859, 2507 | 179, 337, 437 |
+| automaton, base 12, 6 states | 1652, 2605, 3147 | 150, 205, 238 | - | 1479, 2321, 2859 | 195, 321, 436 |
+| automaton, base 16, 6 states | 2168, 3200, 4224 | 171, 231, 284 | - | 1903, 2765, 3675 | 272, 447, 661 |
+| automaton, base 17, 6 states | 2229, 3126, 3637 | 218, 241, 268 | - | 1946, 2742, 3274 | 1653, 2131, 2552 |
+| 3 automata, base 2, 4 states, interleaved | 575, 1151, 1956 | - | 261, 377, 657 | 565, 1067, 1798 | 62, 98, 134 |
+| 6 automata, base 2, 4 states, interleaved | 2298, 5343, 11253 | - | 499, 768, 1387 | 2004, 4462, 9659 | 108, 244, 402 |
+| 12 automata, base 2, 4 states, interleaved | 7488, 12479, 18283 | - | 1197, 1309, 1449 | 5809, 10099, 14677 | 486, 591, 679 |
+| 24 automata, base 2, 4 states, interleaved | 15082, 20193, 23443 | - | 2468, 2731, 3089 | 11994, 17118, 20579 | 1084, 1342, 1486 |
+| 40 automata, base 2, 4 states, interleaved | 18311, 22153, 24257 | - | 5398, 5755, 6175 | 14626, 18861, 21021 | 4549, 5530, 6431 |
+| mixed radix 2 and 3, alternating, width 6 | 765, 1227, 1756 | - | 196, 231, 257 | 735, 1141, 1725 | 193, 237, 261 |
+| mixed radix 2 and 3, irregular, width 6 | 1095, 1284, 1561 | - | 203, 257, 289 | 1040, 1187, 1407 | 218, 243, 258 |
+| mixed radix 3 and 5, alternating, width 6 | 1352, 1582, 1840 | - | 277, 297, 328 | 1214, 1464, 1686 | 505, 560, 612 |
+| mixed radix 5 and 7, irregular, width 6 | 1655, 2131, 2452 | - | 329, 375, 405 | 1549, 1965, 2227 | 374, 1778, 2668 |
+| Sturmian, random slope | 29, 38, 41 | - | - | 27, 32, 35 | 35, 40, 43 |
+
+* **In bases 2 and 3, and on programs of twos and threes, ACP is level with the
+  predictor that is made for the class and told its parameter**: on average it
+  makes 0.7 to 1.1 times the mistakes of TP or P³.
+* **In bases 5 to 16 it makes 1.4 to 2.0 times the mistakes of TP**, and 6 to 8
+  times fewer than LZP.
+* **Interleaved automata are where it gains most.** For 3 to 24 automata it makes
+  2.0 to 3.8 times fewer mistakes than P³, told 2 and 3, and 12 to 22 times
+  fewer than LZP. For 40, whose steps, multiples of 40, are not among its pairs,
+  it is level with P³ told 2 and 5, and makes 4 times fewer than LZP.
+* **Outside its steps it falls back towards LZ-ACP**: base 17, and the radices 5
+  and 7.
+
+### ACP on automatic sequences
+
+`s` is the number of elements of the `k`-kernel. The bounds are those of Theorem 1 of `src/acp/mod.rs` at the last length: from the kernel (Proposition 2) and from the LZ77 phrases. `sets` is the number of sets of sources, over the 323 pairs, at the end.
+
+| sequence | k | s | mistakes at 10³ | mistakes at 10⁴ | mistakes at 10⁵ | mistakes at 10⁶ | bound from the kernel | from LZ77 | sets | memory | µs/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 2 | 2 | 7 | 7 | 7 | 7 | 111 | 1515 | 27 | 10.8 MB | 1.3 |
+| Rudin-Shapiro | 2 | 4 | 16 | 16 | 16 | 16 | 189 | 2769 | 25 | 10.8 MB | 1.3 |
+| period-doubling | 2 | 4 | 8 | 8 | 8 | 8 | 189 | 1474 | 23 | 12.9 MB | 1.4 |
+| paperfolding | 2 | 4 | 7 | 7 | 7 | 7 | 189 | 2139 | 26 | 10.8 MB | 1.4 |
+| Cantor | 3 | 2 | 7 | 7 | 7 | 7 | 189 | 941 | 13 | 10.7 MB | 1.2 |
+| digit sum base 3, mod 5 | 3 | 5 | 26 | 26 | 26 | 26 | 429 | 2604 | 11 | 12.2 MB | 1.1 |
+| digit sum base 6, mod 2 | 6 | 2 | 14 | 14 | 14 | 14 | 429 | 860 | 6 | 10.8 MB | 1.1 |
+| digit sum base 10, mod 7 | 10 | 7 | 27 | 32 | 37 | 42 | 2665 | 2690 | 14 | 16.5 MB | 1.4 |
+
+The last columns are for 10⁶ symbols.
+
+* **Seven of the eight are learned for good within the first 10³ symbols**:
+  7 to 26 mistakes there and none after them, up to 10⁶ symbols. On the digit
+  sum in base 10 modulo 7 every further decade costs five more.
+* **ACP is not told the base.** TP, which is, makes 40 mistakes on 10⁶ symbols
+  of Thue-Morse where ACP makes 7, 87 on Rudin-Shapiro where ACP makes 16, and
+  319 on the last sequence where ACP makes 42. These sequences have small
+  kernels. On random automata in bases 5 to 16 TP is ahead, as the table
+  before this one shows.
+* **The bounds hold with room**, as asserted: the mistakes are between 1.6% and
+  8.5% of the bound from the kernel, which is up to 15 times smaller than the
+  one from the phrases.
+* **The state is the history**: 10.7 to 16.5 MB for 10⁶ symbols, where TP
+  keeps a few kilobits. The sets of sources are few, 6 to 27.
+
+### LZ-ACP at scale
+
+LZ-ACP is ACP for the pair (1, 1) alone, on the run-length BWT; its bound is that of Theorem 1 for the LZ77 phrases. `contexts` is the length of its chain of intervals at the end.
+
+| sequence | n | z | LZP | LZ-ACP | its bound | doubling starts | contexts | BWT runs | ns/symbol: LZP | LZ-ACP | doubling starts |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | 10⁴ | 7 | 8 | 8 | 128 | 8 | 1 | 7 | 263 | 257 | 1293 |
+| period 7 | 10⁶ | 7 | 8 | 8 | 171 | 8 | 1 | 7 | 293 | 276 | 2179 |
+| period 7 | 10⁸ | 7 | 8 | 8 | 212 | 8 | 1 | 7 | 289 | 279 | 3012 |
+| Thue-Morse | 10⁴ | 26 | 102 | 57 | 588 | 57 | 2 | 35 | 396 | 507 | 830 |
+| Thue-Morse | 10⁶ | 40 | 227 | 91 | 1217 | 91 | 2 | 57 | 427 | 580 | 927 |
+| Thue-Morse | 10⁸ | 53 | 388 | 123 | 2005 | 123 | 2 | 75 | 426 | 588 | 927 |
+| period-doubling | 10⁴ | 26 | 135 | 60 | 588 | 25 | 2 | 23 | 348 | 416 | 561 |
+| period-doubling | 10⁶ | 39 | 317 | 118 | 1184 | 38 | 1 | 37 | 399 | 503 | 694 |
+| period-doubling | 10⁸ | 52 | 561 | 206 | 1965 | 51 | 2 | 51 | 419 | 556 | 737 |
+| Rudin-Shapiro | 10⁴ | 43 | 161 | 147 | 1020 | 100 | 2 | 59 | 433 | 466 | 815 |
+| Rudin-Shapiro | 10⁶ | 70 | 427 | 355 | 2211 | 211 | 3 | 99 | 452 | 509 | 831 |
+| Rudin-Shapiro | 10⁸ | 95 | 778 | 616 | 3707 | 347 | 1 | 137 | 460 | 512 | 844 |
+| paperfolding | 10⁴ | 34 | 129 | 107 | 790 | 76 | 1 | 48 | 434 | 498 | 754 |
+| paperfolding | 10⁶ | 55 | 283 | 240 | 1711 | 181 | 1 | 76 | 443 | 529 | 781 |
+| paperfolding | 10⁸ | 74 | 458 | 398 | 2851 | 311 | 2 | 100 | 454 | 535 | 784 |
+| Cantor | 10⁴ | 18 | 18 | 20 | 366 | 27 | 1 | 32 | 369 | 345 | 1181 |
+| Cantor | 10⁶ | 26 | 26 | 28 | 763 | 40 | 1 | 48 | 467 | 415 | 2163 |
+| Cantor | 10⁸ | 35 | 35 | 37 | 1289 | 57 | 1 | 65 | 484 | 431 | 2585 |
+| Fibonacci | 10⁴ | 19 | 75 | 32 | 414 | 31 | 2 | 19 | 333 | 457 | 894 |
+| Fibonacci | 10⁶ | 29 | 184 | 51 | 860 | 50 | 2 | 29 | 341 | 470 | 880 |
+| Fibonacci | 10⁸ | 38 | 327 | 70 | 1408 | 69 | 2 | 37 | 405 | 558 | 1017 |
+| Sturmian √2-1 | 10⁴ | 12 | 35 | 33 | 245 | 19 | 2 | 11 | 315 | 397 | 651 |
+| Sturmian √2-1 | 10⁶ | 17 | 72 | 67 | 478 | 29 | 2 | 17 | 325 | 419 | 672 |
+| Sturmian √2-1 | 10⁸ | 22 | 121 | 113 | 781 | 37 | 1 | 21 | 336 | 411 | 657 |
+
+* **At 10⁸ symbols LZ-ACP makes fewer mistakes than LZP on six of the eight
+  sequences**: 123 against 388 on Thue-Morse, 70 against 327 on the Fibonacci
+  word, 206 against 561 on the period-doubling word. On the period they are
+  equal, and on the Cantor word it makes two more.
+* **On some sequences the mistakes grow like `log n`.** From 10⁴ to 10⁶ symbols
+  and from there to 10⁸ LZ-ACP adds 19 and 19 mistakes on the Fibonacci word,
+  and 34 and 32 on Thue-Morse. LZP adds 109 and 143, and 125 and 161. With
+  doubling starts it is so on the period-doubling word (13 and 13) and on the
+  Sturmian word (10 and 8) too. On Rudin-Shapiro and the paperfolding sequence
+  a factor of 100 still costs more each time.
+* **Doubling starts** make 51 mistakes instead of 206 on the period-doubling
+  word, 37 instead of 113 on the Sturmian word and 347 instead of 616 on
+  Rudin-Shapiro, but 20 more on the Cantor word. They take 0.6 to 3.0 µs for a
+  symbol.
+* **There are one to three intervals to follow**, and a symbol takes 0.26 to
+  0.59 µs, 0.9 to 1.4 times the time of LZP.
+* **The bound holds with room**, as asserted: the mistakes are at 3% to 17% of
+  it.
+
+### The worst case: random symbols
+
+ACP drops its longest steps when its sources take more than 32 MiB and 1 KiB for every symbol.
+
+| symbols | n | ACP, µs/symbol | memory | pairs left | LZ-ACP, µs/symbol | memory | LZP, µs/symbol |
+|---|--:|--:|--:|--:|--:|--:|--:|
+| 2 | 1024 | 79.1 | 35.8 MB | 323 | 2.4 | 0.0 MB | 0.9 |
+| 2 | 4096 | 239.2 | 48.4 MB | 212 | 3.9 | 0.2 MB | 1.2 |
+| 2 | 16384 | 535.7 | 72.0 MB | 165 | 5.1 | 0.8 MB | 1.3 |
+| 2 | 65536 | 1226.0 | 153.9 MB | 137 | 6.7 | 2.4 MB | 1.7 |
+| 256 | 1024 | 21.7 | 16.5 MB | 323 | 0.9 | 0.1 MB | 1.0 |
+| 256 | 4096 | 42.5 | 40.6 MB | 323 | 1.2 | 0.3 MB | 1.3 |
+| 256 | 16384 | 101.5 | 65.2 MB | 297 | 1.9 | 1.2 MB | 1.9 |
+| 256 | 65536 | 210.0 | 159.1 MB | 268 | 4.2 | 4.9 MB | 4.4 |
+
+* **ACP is slow on what it does not understand**: 1.2 ms for a symbol on
+  65 536 random bits, against 1.1 to 1.4 µs on the automatic sequences above.
+  By then it has dropped 186 of its 323 pairs.
+* **The budget counts the sources only.** The memory in the table has the
+  history and the spare room of the vectors too: 154 MB where the budget is
+  101 MB.
+* **LZ-ACP stays cheap**: 6.7 µs for a symbol, four times LZP, and as fast as
+  LZP on random bytes.
+
+### Files
+
+The share of the bytes that was not predicted, and µs/byte. The files are made from the history of this repository up to commit `193cf4a`, by `experiments/arithmetic-copying/texts.sh` of the workspace: its documents, its Rust code, and all versions of four of its files one after the other.
+
+| file | bytes | LZP | µs | LZM | µs | LZ-ACP | µs | LZ-ACP, doubling starts | µs | LZ-ACP, every start | µs |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| documents.txt | 301261 | 38.19% | 7.1 | 40.85% | 1.6 | 35.32% | 10.5 | 34.64% | 19.2 | 34.31% | 36.6 |
+| code.txt | 598117 | 29.85% | 6.6 | 31.90% | 1.5 | 26.89% | 11.9 | 25.97% | 29.9 | 25.51% | 64.2 |
+| versions.txt | 1716134 | 4.11% | 1.6 | 4.36% | 1.3 | 3.80% | 1.6 | 3.69% | 2.8 | 3.64% | 41.2 |
+
+* **LZ-ACP makes 7% to 10% fewer mistakes than LZP** on the three files, and
+  with more starts 9% to 15% fewer.
+* **The same guarantee costs a little more time**: 1.0 to 1.8 times that of
+  LZP. Doubling starts take 1.8 to 4.5 times as long as LZP, and a start after
+  every symbol 5 to 26 times.

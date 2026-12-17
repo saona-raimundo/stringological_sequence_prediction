@@ -1,12 +1,14 @@
 //! Predicting sequences online: LZP and LZM on a Sturmian word, TP and P³
 //! on sequences defined through the digits of the position, the vote that
-//! combines them, and LZP on a sequence in which a few symbols are wrong.
+//! combines them, ACP on records and on interleaved sequences, and LZP on a
+//! sequence in which a few symbols are wrong.
 //!
 //! ```text
 //! cargo run --release --example quickstart
 //! ```
 #![forbid(unsafe_code)]
 
+use strpred::acp::Acp;
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
 use strpred::noise::Tolerant;
 use strpred::p3::P3;
@@ -90,6 +92,20 @@ fn main() {
     let stats = strpred::run(&mut vote, word[..short].iter().copied());
     println!("Fibonacci word again, the first {short} symbols");
     println!("  LZP, P³, their vote     : {}, {}, {}", vote.mistakes(0), vote.mistakes(1), stats.mistakes);
+
+    // Copies along arithmetic progressions. A counter in records of 12 bits:
+    // every column repeats itself, at its own pace. And three sequences of
+    // different kinds, one symbol of each in turn. ACP is told neither the
+    // length of the records nor how many sequences there are.
+    let counter: Vec<u32> = (0..short).map(|t| ((1000 + t / 12) >> (11 - t % 12) & 1) as u32).collect();
+    let words = [seq::take(seq::thue_morse, short), seq::take(seq::rudin_shapiro, short), word[..short].to_vec()];
+    let interleaved: Vec<u32> = (0..short).map(|t| words[t % 3][t / 3]).collect();
+    for (name, x) in [("A counter in records of 12 bits", counter), ("Three interleaved sequences", interleaved)] {
+        let acp = strpred::run(&mut Acp::new(), x.iter().copied());
+        let lzp = strpred::run(&mut RlbwtLzp::new(), x.iter().copied());
+        println!("{name}, {short} symbols");
+        println!("  ACP, LZP mistakes       : {}, {}", acp.mistakes, lzp.mistakes);
+    }
 
     // A few wrong symbols. The guarantees are about the sequence as it is,
     // and a changed symbol costs LZP several mistakes. `Tolerant` runs

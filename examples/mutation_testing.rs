@@ -32,6 +32,9 @@ const WM: &str = "src/wm.rs";
 const BM: &str = "src/bm.rs";
 const NOISE: &str = "src/noise.rs";
 const SEQ: &str = "src/seq.rs";
+const ACP: &str = "src/acp/mod.rs";
+const ACP_SETS: &str = "src/acp/sets.rs";
+const ACP_RLBWT: &str = "src/acp/rlbwt.rs";
 
 /// Seconds after which a test run is abandoned (the fast subset takes about
 /// 20 seconds on the unmodified crate, the full suite about two minutes).
@@ -127,6 +130,10 @@ const QUICK_NOISE: &[&str] = &[
     "a_copy_goes",
 ];
 
+/// The fast subset for ACP: all unit tests, and its own tests except the
+/// slowest ones.
+const QUICK_ACP: &[&str] = &["--lib", "--test", "acp", "--", "--skip", "longer_words", "--skip", "on_lz77_phrases"];
+
 fn quick_suite(file: &str) -> &'static [&'static str] {
     match file {
         TP => QUICK_TP,
@@ -134,6 +141,7 @@ fn quick_suite(file: &str) -> &'static [&'static str] {
         WM => QUICK_WM,
         BM => QUICK_BM,
         NOISE | SEQ => QUICK_NOISE,
+        ACP | ACP_SETS | ACP_RLBWT => QUICK_ACP,
         _ => QUICK_LZ,
     }
 }
@@ -233,14 +241,36 @@ fn mutants() -> Vec<Mutant> {
         m(
             "majority: wrong offset in the recursion",
             BTREE,
-            "lo.saturating_sub(start), hi.min(end) - start",
-            "lo, hi.min(end) - start",
+            "self.fold_range(runs, e.id, lo.saturating_sub(start), hi.min(end) - start)",
+            "self.fold_range(runs, e.id, lo, hi.min(end) - start)",
         ),
         m(
             "majority: partial run counted in full",
             BTREE,
             "let overlap = end.min(hi) - start.max(lo);",
             "let overlap = e.w;",
+        ),
+        // --- visiting the runs of a range ---
+        m(
+            "runs of a range: wrong offset in the recursion",
+            BTREE,
+            "self.scan_range(e.id, lo.saturating_sub(start), hi.min(end) - start, most, f)",
+            "self.scan_range(e.id, lo, hi.min(end) - start, most, f)",
+        ),
+        m("runs of a range: the ends are not cut", BTREE, "f(e.id, end.min(hi) - start.max(lo));", "f(e.id, e.w);"),
+        m("runs of a range: one too few", BTREE, "} else if *most == 0 {", "} else if *most <= 1 {"),
+        m(
+            "LZP: only the last run of a symbol votes",
+            RLBWT,
+            "kept.1 += if same { next.1 } else { 0 };",
+            "kept.1 = if same { next.1 } else { kept.1 };",
+        ),
+        m("LZP: runs cut short pass for all", RLBWT, "all.then_some(votes)", "Some(votes)"),
+        m(
+            "LZP: no guess without votes",
+            RLBWT,
+            "Some(_) => self.candidates.iter().for_each(|&c| count(c, 0)),",
+            "Some(_) => {}",
         ),
         // --- undoing insertions in the run-length structure ---
         m("undo: the old root is not restored", BTREE, "self.root = step.root;", ""),
@@ -770,6 +800,232 @@ fn mutants() -> Vec<Mutant> {
         ),
         m("restart: not counted", BM, "        self.next = 0;\n        self.restarts += 1;", "        self.next = 0;"),
         m("the bound: L instead of 2 L", BM, "    2 * linear_complexity\n", "    linear_complexity\n"),
+        // --- Arithmetic-Copy Plurality ---
+        m(
+            "ACP: sources that start do not share the weight",
+            ACP,
+            "let share = MASS / u128::from(count);",
+            "let share = MASS;",
+        ),
+        m("ACP: a start replaces the weight there is", ACP, "level.weight += share;", "level.weight = share;"),
+        m("ACP: equal sets stay apart", ACP, "let stays = count > inner;", "let stays = count > 0;"),
+        m(
+            "ACP: only the first start adds sources",
+            ACP,
+            "if self.levels.last().is_none_or(|outer| outer.count < count) {",
+            "if self.levels.is_empty() {",
+        ),
+        m(
+            "ACP: the votes of the losers are lost",
+            ACP,
+            "(total << FRACTION).checked_div(right).unwrap_or(0)",
+            "if right == 0 { 0 } else { 1 << FRACTION }",
+        ),
+        m(
+            "ACP: the gain is rounded to an integer",
+            ACP,
+            "(level.weight * gain) >> FRACTION",
+            "level.weight * (gain >> FRACTION)",
+        ),
+        m("ACP: the part of a level skips the next one", ACP, "self.levels.get(k + 1)", "self.levels.get(k + 2)"),
+        m(
+            "ACP: doubling starts one target too early",
+            ACP,
+            "since >= 2 && since.is_power_of_two()",
+            "since.is_power_of_two()",
+        ),
+        m(
+            "ACP: a tie goes to the symbol that voted last",
+            ACP,
+            "            .max()\n            .map(|(_, std::cmp::Reverse(symbol))| symbol)",
+            "            .max_by_key(|&(votes, _)| votes)\n            .map(|(_, std::cmp::Reverse(symbol))| symbol)",
+        ),
+        m(
+            "ACP: without votes, the newest symbol",
+            ACP,
+            "            .or(self.smallest)",
+            "            .or(self.names.last().copied())",
+        ),
+        m("ACP: a symbol is listed at every vote", ACP, "if *sum == 0 {", "if *sum < u128::MAX {"),
+        m(
+            "ACP pop: a vanished symbol may stay the smallest",
+            ACP,
+            "        self.smallest = self.names.iter().copied().min();\n",
+            "",
+        ),
+        m("ACP: no equal powers among the steps", ACP, "powers[..=j].iter()", "powers[..j].iter()"),
+        m("ACP: the largest product is missing", ACP, ".filter(|&d| d <= max);", ".filter(|&d| d < max);"),
+        m(
+            "ACP: the bound forgets the last mistake of an equation",
+            ACP,
+            "(1.0 + (pairs * rounds * (n + 1.0)).log2())",
+            "(pairs * rounds * (n + 1.0)).log2()",
+        ),
+        m(
+            "ACP: the bound for more starts is that for few",
+            ACP,
+            "if starts == Starts::Mistakes {",
+            "if starts != Starts::Doubling {",
+        ),
+        m(
+            "ACP sets: a source may catch up with its target",
+            ACP_SETS,
+            "right && (*i as usize) < limit",
+            "right && (*i as usize) <= limit",
+        ),
+        m(
+            "ACP sets: a source starts where its target is",
+            ACP_SETS,
+            "i as usize + step < limit",
+            "i as usize + step <= limit",
+        ),
+        m("ACP sets: bits are lost between words", ACP_SETS, "*word |= both >> (64 - up);", "*word |= both >> up;"),
+        m("ACP sets: shifted beyond the limit", ACP_SETS, "*last &= (1 << (limit % 64)) - 1;", "*last &= u64::MAX;"),
+        m(
+            "ACP sets: rare sources beyond the limit",
+            ACP_SETS,
+            "                        .take_while(|&i| (i as usize) < limit)\n",
+            "",
+        ),
+        m("ACP sets: rare symbols get no votes", ACP_SETS, "if self.rare > 0 {", "if self.rare > usize::MAX - 1 {"),
+        m(
+            "ACP sets: the last symbol gets the votes of the others too",
+            ACP_SETS,
+            "                    left -= common;\n",
+            "",
+        ),
+        m(
+            "ACP sets: the last symbol gets the votes of the rare ones too",
+            ACP_SETS,
+            "                                left -= 1;\n",
+            "",
+        ),
+        m(
+            "ACP sets: votes of a frequent symbol count once",
+            ACP_SETS,
+            "tally.add(number, part * u128::from(common));",
+            "tally.add(number, part * u128::from(common.min(1)));",
+        ),
+        m(
+            "ACP sets: the votes of the last round stay in the total",
+            ACP_SETS,
+            "        self.alive -= self.tally.total;\n",
+            "",
+        ),
+        m(
+            "ACP sets: a class does not notice its mistakes",
+            ACP_SETS,
+            "*since = if mistake { 0 } else { *since + 1 };",
+            "*since += 1;",
+        ),
+        m(
+            "ACP sets: the next round asks the class of this one",
+            ACP_SETS,
+            "        self.forward();\n        self.tally.clear();\n",
+            "        self.tally.clear();\n",
+        ),
+        m(
+            "ACP sets pop: the bit of the last position stays",
+            ACP_SETS,
+            "            self.bits[c][j / 64] &= !(1 << (j % 64));\n",
+            "            let _ = j;\n",
+        ),
+        m("ACP sets pop: a class put back in the wrong place", ACP_SETS, "        self.back();\n", ""),
+        m(
+            "ACP sets: a set of bits counts for an eighth of its bytes",
+            ACP_SETS,
+            "        Set::Bits(bits) => 8 * bits.len(),\n    };\n    sources",
+            "        Set::Bits(bits) => bits.len(),\n    };\n    sources",
+        ),
+        m(
+            "ACP sets: one pair too many is dropped",
+            ACP_SETS,
+            "while self.budget().0 > self.budget().1 && self.steps.len() > 1 {",
+            "while self.budget().0 > self.budget().1 && !self.steps.is_empty() {",
+        ),
+        m(
+            "ACP sets: one pair is dropped where more should be",
+            ACP_SETS,
+            "while self.budget().0 > self.budget().1 && self.steps.len() > 1 {",
+            "if self.budget().0 > self.budget().1 && self.steps.len() > 1 {",
+        ),
+        m(
+            "ACP sets: the budget does not grow with the history",
+            ACP_SETS,
+            "self.budget.1.saturating_mul(self.len()).saturating_add(self.budget.0)",
+            "self.budget.1.saturating_add(self.budget.0)",
+        ),
+        m(
+            "ACP sets: the weight of a dropped pair still counts",
+            ACP_SETS,
+            "            self.alive -= sources.weight();\n",
+            "",
+        ),
+        m(
+            "ACP sets: the bytes of a dropped pair still count",
+            ACP_SETS,
+            "            self.stored -= size(sources);\n            self.alive",
+            "            self.alive",
+        ),
+        m(
+            "ACP sets: the classes of a dropped pair stay",
+            ACP_SETS,
+            "let classes = self.classes.split_off(first);",
+            "let classes = self.classes[first..].to_vec();",
+        ),
+        m(
+            "ACP sets pop: a dropped pair is not brought back",
+            ACP_SETS,
+            "            undo.dropped.push(Dropped { steps, classes, since });\n",
+            "            let _ = (undo, Dropped { steps, classes, since });\n",
+        ),
+        m(
+            "ACP sets pop: dropped pairs are brought back in the wrong order",
+            ACP_SETS,
+            "in undo.dropped.into_iter().rev() {",
+            "in undo.dropped.into_iter() {",
+        ),
+        m(
+            "ACP sets pop: a pair brought back asks the wrong class",
+            ACP_SETS,
+            "self.next.push(self.classes.len() + (self.len() + 1) % steps.target);",
+            "self.next.push(self.classes.len() + self.len() % steps.target);",
+        ),
+        m("ACP sets pop: the bytes there were are not put back", ACP_SETS, "        self.stored = undo.stored;\n", ""),
+        m("ACP sets pop: the weight there was is not put back", ACP_SETS, "        self.alive = undo.alive;\n", ""),
+        m("ACP BWT: an interval misses the new suffix", ACP_RLBWT, "*rows = (a, b + 1);", "*rows = (a, b);"),
+        m(
+            "ACP BWT: row of the new suffix off by one",
+            ACP_RLBWT,
+            "let row = self.rle.lf(symbol, self.p_end) + 1;",
+            "let row = self.rle.lf(symbol, self.p_end);",
+        ),
+        m(
+            "ACP BWT: the whole text is a source",
+            ACP_RLBWT,
+            "contexts.start(rows, rows.1 - rows.0 - 1)",
+            "contexts.start(rows, rows.1 - rows.0)",
+        ),
+        m(
+            "ACP BWT: the shared weight is counted twice",
+            ACP_RLBWT,
+            "let common = levels.get(complete).map_or(0, |level| level.weight);",
+            "let common = levels.get(complete).map_or(0, |level| level.weight / 2);",
+        ),
+        m(
+            "ACP BWT: the runs after the inner interval are not visited",
+            ACP_RLBWT,
+            "visit(k, a, inner_a) && visit(k, inner_b, b)",
+            "visit(k, a, inner_a) && visit(k, b, b)",
+        ),
+        m("ACP BWT pop: the row of the sentinel is not put back", ACP_RLBWT, "        self.p_end = undo.p_end;\n", ""),
+        m(
+            "ACP BWT pop: a vanished symbol stays",
+            ACP_RLBWT,
+            "if self.rle.rank(undo.symbol, self.rle.len()) == 0 {",
+            "if self.rle.rank(undo.symbol, self.rle.len()) == u64::MAX {",
+        ),
+        m("ACP BWT pop: the intervals are not put back", ACP_RLBWT, "        self.contexts = undo.contexts;\n", ""),
         // --- noise ---
         m(
             "a hypothesis that follows does not pay",

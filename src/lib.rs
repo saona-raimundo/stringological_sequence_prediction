@@ -8,6 +8,10 @@
 //! * O. Avnery, *Efficient Lempel-Ziv Prediction with the Run-Length BWT*
 //!   (arXiv:2611.01874).
 //!
+//! One more predictor, [`acp`], is made from ideas of Kosoy's second paper
+//! and of M. G. Mayer, *Copying along Arithmetic Progressions Cannot Simulate
+//! Interleaving with Polylogarithmic Loss* (arXiv:2611.20980).
+//!
 //! The setting is deterministic online prediction: at every round the
 //! predictor outputs a guess for the next symbol, then sees the true symbol.
 //! Nothing is assumed about the sequence; the guarantees bound the number of
@@ -16,7 +20,7 @@
 //!
 //! # What is here
 //!
-//! Four kinds of predictors, each with a proved guarantee, a vote that
+//! Five kinds of predictors, each with a proved guarantee, a vote that
 //! combines them, and a second vote that makes one of them tolerate noise:
 //!
 //! * [`lzp`] — the Lempel-Ziv Plurality predictor (Kosoy 2026a, §4.3) and the
@@ -33,8 +37,16 @@
 //!   mixed radices: every digit may have its own radix from a set `R` of
 //!   arities, and P³ is not told which (layered zipline programs). Its vote
 //!   is evaluated in certified fixed-point arithmetic.
-//! * [`bm`] — Berlekamp-Massey (Massey 1969), the one predictor that is not
-//!   from the papers. It keeps the shortest linear recurrence over a prime
+//! * [`acp`] — Arithmetic-Copy Plurality, a vote over copies along arithmetic
+//!   progressions, `x[σ + a t] = x[σ' + b t]`, for a finite set of step pairs
+//!   `(a, b)`. If `e` such equations and `l` literals determine the sequence,
+//!   it makes at most `l + e (1 + log2(p M (n + 1)))` mistakes `M` with `p`
+//!   pairs. That covers few LZ77 phrases, automatic sequences in many bases
+//!   at once, interleaved sequences and records, and sequences made of pieces
+//!   of these. The predictor is new: the papers have the equations, and a
+//!   vote over all of them that is not meant to be run.
+//! * [`bm`] — Berlekamp-Massey (Massey 1969), the one predictor that has
+//!   nothing to do with the papers. It keeps the shortest linear recurrence over a prime
 //!   field that produces what it has seen, and makes at most `2 L` mistakes
 //!   on a sequence that obeys a recurrence of length `L`, such as the output
 //!   of a shift register: a class on which the predictors above are at
@@ -109,6 +121,31 @@
 //! let stats = strpred::run(&mut predictor, (0..10_000).map(seq::thue_morse));
 //! assert_eq!(stats.mistakes, 60);
 //! assert_eq!(predictor.predict(), Some(seq::thue_morse(10_000)));
+//! ```
+//!
+//! Both look at the position. ACP looks for copies along arithmetic
+//! progressions instead, so it needs neither the base nor the place where the
+//! sequence starts:
+//!
+//! ```
+//! use strpred::acp::Acp;
+//! use strpred::lzp::RlbwtLzp;
+//! use strpred::p3::P3;
+//! use strpred::{Predictor, seq};
+//!
+//! let mistakes = |predictor: &mut dyn Predictor, x: &[u32]| strpred::run(predictor, x.iter().copied()).mistakes;
+//!
+//! let thue_morse = seq::take(seq::thue_morse, 10_000);
+//! assert_eq!(mistakes(&mut Acp::new(), &thue_morse), 7);
+//!
+//! // The same after 100 random bits, of which about half are mistakes.
+//! let late = [seq::random(2, 5, 100), thue_morse].concat();
+//! let all = (
+//!     mistakes(&mut Acp::new(), &late),
+//!     mistakes(&mut RlbwtLzp::new(), &late),
+//!     mistakes(&mut P3::new(&[2, 3]), &late),
+//! );
+//! assert_eq!(all, (67, 150, 200));
 //! ```
 //!
 //! No predictor is good on every kind of sequence, so they vote:
@@ -190,6 +227,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod acp;
 pub mod bm;
 pub mod bwt;
 pub mod exact;

@@ -33,6 +33,15 @@ to believe. The proofs are in the documentation of
   rule was designed, where LZP makes 3.2 and 3.0 times `m + k`; 1.05 and
   1.31 times on nine sequences that had no part in it. Without noise
   nothing is lost.
+* **Around ACP** (§3.8) `Tolerant` makes 2 123 and 11 704 mistakes at 1% and 5%
+  on the eight sequences, against 3 968 and 13 227 around LZP, and 2 011 and
+  9 247 on the nine, against 2 574 and 11 063. That is 1.21 and 1.65 times
+  `m + k` on the eight and 1.12 and 1.18 times on the nine, for the `m` of ACP,
+  which is smaller. Most of these sequences had a part in the choice of ACP's
+  steps. On random members of eight classes, first looked at afterwards, it makes
+  2.1 times fewer mistakes than the tolerant LZP at 1% but only 1.1 times
+  fewer at 5%, up to 2.5 and 3.5 times `m + k`, and TP, told the base, is ahead
+  of it on random automata.
 * **Berlekamp-Massey is repaired for short registers** (§3.3): 1.0 to 1.1
   mistakes for a changed symbol at 1% and 5%, on registers of length up to
   16. A register has to be found between two changed symbols: one of
@@ -47,6 +56,8 @@ to believe. The proofs are in the documentation of
   times fewer mistakes than the best of them at 1%, and 1.2 to 1.5 times
   fewer at 5%. LZP alone, which is ahead of them without noise, is behind
   the best of them on seven of the eight sequences at 1%.
+  With the tolerant ACP as a fourth expert it makes 2 501 mistakes on the ten
+  sequences at 1% instead of 3 938, and 12 309 at 5% instead of 14 344 (§4.1).
 * **Against Chronos-2 and TimesFM 3.0** (§4.2), asked at 1 280 positions
   with a window of 2 048 symbols: without noise the vote that has read the
   whole past makes 7 mistakes where they make 91 and 157, and at 1% it
@@ -54,8 +65,15 @@ to believe. The proofs are in the documentation of
   that lead is one shift register: on the other nine sequences Chronos-2 is
   level with it, 111 against 118. A changed symbol costs that model less
   than it costs the vote.
+  With the tolerant ACP as a fourth expert the vote makes 2, 25 and 106
+  mistakes at these positions with the whole past, and 5, 27 and 111 when it
+  starts afresh from the same window as the models. At 5%, on the nine
+  sequences, it makes 96 and 101 where Chronos-2 makes 111.
 * **The price is the copies** (§3.7): with 16 of them the tolerant LZP
-  takes 14 to 21 µs for a symbol where LZP takes 0.6 to 1.3.
+  takes 14 to 21 µs for a symbol where LZP takes 0.6 to 1.3. LZP has
+  become faster since, and it is 8 to 14 µs now. The tolerant ACP takes 48 to
+  540 µs on the same sequence, and milliseconds where ACP understands nothing
+  (§3.8).
 * **What is left** (§6): a bound for the vote that keeps 16 copies; what a
   changed symbol costs at higher rates; noise inside TP and P³; registers
   that have no clean stretch; insertions and deletions; and, towards the
@@ -612,6 +630,253 @@ Microseconds per symbol on 16384 symbols, one run at a time. A round of the tole
   with 5% of the symbols changed it takes 0.5 to 28 milliseconds for a
   symbol (§1).
 
+### 3.8 ACP as the base
+
+ACP (README, "The claims") votes over copies along arithmetic progressions. It
+learns the sequences of LZP, of TP and of P³ without being told anything, with
+fewer mistakes than LZP on most of them. `Tolerant` takes it as a base like any
+other: 16 copies of ACP, each with its own history and its own 323 pairs of
+steps. The tables of this section are tables 5, 7 and 8 of
+`cargo run --release --bin acp_report`. LZP and the tolerant LZP are run again
+there, and make the mistakes of §3.1 and §3.2 in every row.
+
+Mistakes on 16384 symbols. LZ-ACP is ACP for the pair of steps `(1, 1)` alone.
+
+| sequence | changed | symbols changed | LZP | LZ-ACP | ACP | tolerant LZP | tolerant LZ-ACP | **tolerant ACP** |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 0 | 0 | 116 | 61 | 7 | 117 | 61 | 7 |
+| Thue-Morse | 0.1% | 12 | 218 | 159 | 40 | 159 | 109 | 21 |
+| Thue-Morse | 1% | 168 | 1133 | 833 | 390 | 360 | 339 | 178 |
+| Thue-Morse | 5% | 837 | 3157 | 2492 | 1792 | 1632 | 1436 | 915 |
+| Rudin-Shapiro | 0 | 0 | 187 | 169 | 16 | 186 | 173 | 16 |
+| Rudin-Shapiro | 0.1% | 12 | 329 | 259 | 50 | 239 | 209 | 31 |
+| Rudin-Shapiro | 1% | 168 | 1435 | 993 | 466 | 659 | 573 | 188 |
+| Rudin-Shapiro | 5% | 837 | 3899 | 3073 | 2053 | 2493 | 2378 | 1973 |
+| period-doubling | 0 | 0 | 150 | 62 | 8 | 75 | 42 | 8 |
+| period-doubling | 0.1% | 12 | 210 | 140 | 30 | 149 | 55 | 22 |
+| period-doubling | 1% | 168 | 1055 | 681 | 279 | 439 | 238 | 178 |
+| period-doubling | 5% | 837 | 2744 | 2137 | 1145 | 1190 | 1203 | 930 |
+| Fibonacci | 0 | 0 | 84 | 34 | 51 | 85 | 34 | 58 |
+| Fibonacci | 0.1% | 12 | 148 | 105 | 80 | 108 | 64 | 80 |
+| Fibonacci | 1% | 168 | 931 | 626 | 416 | 377 | 235 | 267 |
+| Fibonacci | 5% | 837 | 2722 | 2075 | 1571 | 1240 | 1155 | 1294 |
+| Tribonacci, 3 symbols | 0 | 0 | 42 | 43 | 68 | 42 | 43 | 69 |
+| Tribonacci, 3 symbols | 0.1% | 12 | 122 | 98 | 118 | 87 | 84 | 99 |
+| Tribonacci, 3 symbols | 1% | 168 | 769 | 608 | 648 | 361 | 339 | 336 |
+| Tribonacci, 3 symbols | 5% | 837 | 2446 | 2081 | 2258 | 1180 | 1213 | 1829 |
+| period 7 | 0 | 0 | 6 | 6 | 5 | 6 | 6 | 5 |
+| period 7 | 0.1% | 12 | 54 | 43 | 27 | 19 | 19 | 18 |
+| period 7 | 1% | 168 | 493 | 348 | 259 | 175 | 175 | 174 |
+| period 7 | 5% | 837 | 2025 | 1509 | 1199 | 846 | 845 | 846 |
+| period 100, 5 symbols | 0 | 0 | 86 | 83 | 86 | 86 | 83 | 86 |
+| period 100, 5 symbols | 0.1% | 12 | 153 | 134 | 110 | 110 | 104 | 104 |
+| period 100, 5 symbols | 1% | 168 | 951 | 703 | 398 | 267 | 260 | 259 |
+| period 100, 5 symbols | 5% | 837 | 3584 | 2701 | 1623 | 1535 | 1541 | 994 |
+| mixed radix, irregular 2s and 3s, width 6 | 0 | 0 | 679 | 634 | 176 | 715 | 667 | 185 |
+| mixed radix, irregular 2s and 3s, width 6 | 0.1% | 12 | 780 | 718 | 234 | 766 | 734 | 221 |
+| mixed radix, irregular 2s and 3s, width 6 | 1% | 168 | 1802 | 1574 | 887 | 1330 | 1283 | 543 |
+| mixed radix, irregular 2s and 3s, width 6 | 5% | 837 | 3793 | 3637 | 3071 | 3111 | 3032 | 2923 |
+| **all eight** | 0 | 0 | 1350 | 1092 | 417 | 1312 | 1109 | 434 |
+| **all eight** | 0.1% | 96 | 2014 | 1656 | 689 | 1637 | 1378 | 596 |
+| **all eight** | 1% | 1344 | 8569 | 6366 | 3743 | 3968 | 3442 | 2123 |
+| **all eight** | 5% | 6696 | 24370 | 19705 | 14712 | 13227 | 12803 | 11704 |
+
+The nine sequences of §3.2:
+
+| sequence | changed | symbols changed | LZP | LZ-ACP | ACP | tolerant LZP | tolerant LZ-ACP | **tolerant ACP** |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| paperfolding | 0 | 0 | 148 | 123 | 7 | 129 | 105 | 7 |
+| paperfolding | 0.1% | 12 | 249 | 196 | 37 | 179 | 139 | 20 |
+| paperfolding | 1% | 168 | 1213 | 837 | 275 | 496 | 616 | 176 |
+| paperfolding | 5% | 837 | 3283 | 2523 | 1241 | 1562 | 1843 | 846 |
+| Cantor | 0 | 0 | 19 | 21 | 7 | 19 | 21 | 7 |
+| Cantor | 0.1% | 12 | 77 | 78 | 34 | 43 | 47 | 21 |
+| Cantor | 1% | 168 | 376 | 350 | 265 | 210 | 267 | 176 |
+| Cantor | 5% | 837 | 1341 | 1310 | 1125 | 1208 | 1207 | 872 |
+| digit sum base 6, mod 2 | 0 | 0 | 42 | 33 | 14 | 47 | 33 | 14 |
+| digit sum base 6, mod 2 | 0.1% | 12 | 129 | 101 | 52 | 77 | 64 | 30 |
+| digit sum base 6, mod 2 | 1% | 168 | 808 | 629 | 451 | 243 | 244 | 184 |
+| digit sum base 6, mod 2 | 5% | 837 | 2589 | 2241 | 1847 | 1467 | 1398 | 858 |
+| Chacon | 0 | 0 | 73 | 41 | 55 | 80 | 41 | 57 |
+| Chacon | 0.1% | 12 | 164 | 115 | 121 | 102 | 72 | 82 |
+| Chacon | 1% | 168 | 871 | 665 | 569 | 321 | 284 | 253 |
+| Chacon | 5% | 837 | 2697 | 2243 | 2194 | 1707 | 1341 | 1451 |
+| Sturmian √2-1 | 0 | 0 | 36 | 33 | 37 | 36 | 33 | 40 |
+| Sturmian √2-1 | 0.1% | 12 | 126 | 97 | 90 | 75 | 69 | 74 |
+| Sturmian √2-1 | 1% | 168 | 824 | 581 | 410 | 254 | 232 | 269 |
+| Sturmian √2-1 | 5% | 837 | 2437 | 2007 | 1575 | 1054 | 1258 | 1150 |
+| Sturmian e-2 | 0 | 0 | 36 | 27 | 30 | 38 | 29 | 32 |
+| Sturmian e-2 | 0.1% | 12 | 131 | 88 | 70 | 65 | 58 | 54 |
+| Sturmian e-2 | 1% | 168 | 828 | 586 | 411 | 252 | 223 | 215 |
+| Sturmian e-2 | 5% | 837 | 2362 | 1972 | 1696 | 1056 | 1225 | 1315 |
+| Example D.1, u | 0 | 0 | 22 | 23 | 11 | 22 | 23 | 12 |
+| Example D.1, u | 0.1% | 12 | 86 | 77 | 50 | 51 | 52 | 28 |
+| Example D.1, u | 1% | 168 | 716 | 608 | 395 | 233 | 236 | 192 |
+| Example D.1, u | 5% | 837 | 2309 | 2251 | 1510 | 1097 | 963 | 857 |
+| quadratic growth, 3 symbols | 0 | 0 | 537 | 537 | 95 | 205 | 204 | 97 |
+| quadratic growth, 3 symbols | 0.1% | 12 | 536 | 534 | 125 | 221 | 220 | 131 |
+| quadratic growth, 3 symbols | 1% | 168 | 587 | 595 | 342 | 375 | 374 | 350 |
+| quadratic growth, 3 symbols | 5% | 837 | 1362 | 1327 | 1113 | 1028 | 1030 | 1016 |
+| period 31, 3 symbols | 0 | 0 | 21 | 19 | 27 | 21 | 19 | 27 |
+| period 31, 3 symbols | 0.1% | 12 | 84 | 66 | 52 | 34 | 32 | 40 |
+| period 31, 3 symbols | 1% | 168 | 756 | 541 | 343 | 190 | 188 | 196 |
+| period 31, 3 symbols | 5% | 837 | 2974 | 2148 | 1408 | 884 | 881 | 882 |
+| **all nine** | 0 | 0 | 934 | 857 | 283 | 597 | 508 | 293 |
+| **all nine** | 0.1% | 108 | 1582 | 1352 | 631 | 847 | 753 | 480 |
+| **all nine** | 1% | 1512 | 6979 | 5392 | 3461 | 2574 | 2664 | 2011 |
+| **all nine** | 5% | 7533 | 21354 | 18022 | 13709 | 11063 | 11146 | 9247 |
+
+* **On the six automatic sequences it is close to the least that is possible.**
+  (Thue-Morse, Rudin-Shapiro, period-doubling; paperfolding, Cantor, the digit
+  sum.) At 1% the tolerant ACP makes 1 080 mistakes on them in all, where 1 008
+  symbols were changed, which nobody can foresee; the tolerant LZP makes 2 407.
+  At 5% it makes 6 394 for 5 022 changed symbols, against 9 552. Five of the
+  six are then within 93 mistakes of the number of changed symbols.
+  Rudin-Shapiro is not: 1 973 for 837.
+* **In all it is ahead of the tolerant LZP**: 2 123 mistakes against 3 968 on the
+  eight sequences at 1%, and 11 704 against 13 227 at 5%; on the nine, 2 011
+  against 2 574 and 9 247 against 11 063. With `m` for ACP, 417 and 283 in all,
+  that is 1.21 and 1.65 times `m + k`, and 1.12 and 1.18 times.
+* **On the Sturmian words and their like it is not.** On the Fibonacci,
+  Tribonacci and Chacon words and the two Sturmian ones it makes 1 340 mistakes
+  against 1 565 at 1%, but 7 039 against 6 237 at 5%. The other steps are the
+  reason: they have little to add to these words, and vote all the same. The
+  tolerant LZ-ACP, which is the pair `(1, 1)` alone, makes 6 192 at 5%, and
+  without noise ACP makes more mistakes than LZ-ACP on all five (51 against 34
+  on the Fibonacci word).
+* **Of these seventeen sequences only four had no part in the choices of
+  either predictor**: Chacon, the two Sturmian words and the period of 31.
+  There the two are level, 933 mistakes against 1 017 at 1%, and 4 798
+  against 4 701 at 5%. The next table is the check on sequences that nobody
+  had looked at.
+* **A changed symbol costs the tolerant ACP 1.0 to 2.1 mistakes at 1%, 1.19 on
+  average over the seventeen sequences, and 1.0 to 3.3 at 5%, 1.42 on
+  average**, counted as in §1, from its own mistakes without noise. The tolerant
+  LZP pays 1.62 and 1.57. At 1% eleven of the
+  seventeen cost the tolerant ACP less than 1.1, at 5% nine.
+* **ACP alone pays for noise too**, less than LZP: on the eight sequences 2.1
+  times its `m + k` at both rates, where LZP is at 3.2 and 3.0 times. At 5% it
+  drops up to 118 of its 323 pairs of steps.
+
+**On sequences that nobody had looked at.** The step pairs of ACP were chosen on
+a list of sequences that has, without noise, six of the first eight above and
+five of the nine, and three of the eight with 1% changed. So here are random
+members of classes, from seeds that were not used before, each with another seed
+of the noise; and six sequences of the tables above, with eight seeds of the
+noise. Least, mean and largest number of mistakes; `m` is what the plain
+predictor makes without the noise.
+
+| class | changed | symbols changed | LZP, `m` | tolerant LZP | TP or P³, told | ACP, `m` | ACP | tolerant ACP |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| automaton, base 2, 6 states | 1% | 149, 172, 180 | 47, 322, 1251 | 308, 858, 2782 | 298, 371, 510 | 7, 40, 114 | 366, 532, 845 | 187, 343, 515 |
+| automaton, base 2, 6 states | 5% | 797, 820, 862 | 47, 322, 1251 | 1070, 1992, 4480 | 1298, 1434, 1709 | 7, 40, 114 | 1440, 1965, 3073 | 864, 1691, 3048 |
+| automaton, base 2, 12 states | 1% | 149, 172, 180 | 93, 1143, 1986 | 518, 2025, 3353 | 363, 570, 736 | 22, 113, 233 | 469, 825, 1122 | 211, 681, 985 |
+| automaton, base 2, 12 states | 5% | 797, 820, 862 | 93, 1143, 1986 | 1150, 3632, 4848 | 1374, 1890, 2123 | 22, 113, 233 | 1591, 2920, 3578 | 1328, 2775, 3427 |
+| automaton, base 3, 6 states | 1% | 149, 172, 180 | 194, 436, 871 | 672, 1094, 2028 | 356, 480, 557 | 33, 93, 153 | 550, 757, 940 | 507, 639, 830 |
+| automaton, base 3, 6 states | 5% | 797, 820, 862 | 194, 436, 871 | 1339, 2552, 4125 | 1456, 1642, 1815 | 33, 93, 153 | 1598, 2504, 3215 | 1399, 2414, 3106 |
+| automaton, base 5, 6 states | 1% | 149, 172, 180 | 345, 825, 1262 | 755, 1495, 2136 | 477, 583, 669 | 78, 158, 247 | 718, 952, 1248 | 696, 827, 1143 |
+| automaton, base 5, 6 states | 5% | 797, 820, 862 | 345, 825, 1262 | 1529, 2938, 4513 | 1567, 1858, 2101 | 78, 158, 247 | 1735, 2969, 3720 | 1573, 2857, 3858 |
+| automaton, base 10, 6 states | 1% | 149, 172, 180 | 778, 1391, 1820 | 1403, 2238, 2786 | 613, 786, 983 | 189, 296, 419 | 1149, 1304, 1549 | 965, 1149, 1440 |
+| automaton, base 10, 6 states | 5% | 797, 820, 862 | 778, 1391, 1820 | 3072, 3847, 4739 | 1933, 2162, 2386 | 189, 296, 419 | 3137, 3871, 4331 | 2939, 3856, 4397 |
+| 3 automata, base 2, 4 states, interleaved | 1% | 149, 172, 180 | 54, 775, 2165 | 264, 1422, 3154 | 453, 1075, 1474 | 17, 100, 192 | 327, 636, 845 | 197, 511, 709 |
+| 3 automata, base 2, 4 states, interleaved | 5% | 797, 820, 862 | 54, 775, 2165 | 929, 2692, 4196 | 1237, 2486, 3385 | 17, 100, 192 | 1270, 2103, 2773 | 852, 2001, 2829 |
+| mixed radix 2 and 3, irregular, width 6 | 1% | 149, 172, 180 | 440, 749, 1227 | 811, 1545, 2228 | 815, 1071, 1488 | 151, 194, 225 | 761, 903, 971 | 537, 710, 843 |
+| mixed radix 2 and 3, irregular, width 6 | 5% | 797, 820, 862 | 440, 749, 1227 | 2621, 3080, 3842 | 2205, 2481, 3062 | 151, 194, 225 | 2383, 2887, 3128 | 2193, 2786, 3261 |
+| Sturmian, random slope | 1% | 149, 172, 180 | 23, 28, 38 | 219, 260, 313 | - | 31, 35, 41 | 374, 443, 477 | 214, 272, 425 |
+| Sturmian, random slope | 5% | 797, 820, 862 | 23, 28, 38 | 937, 1190, 1975 | - | 31, 35, 41 | 1527, 1608, 1686 | 1052, 1351, 1637 |
+| Thue-Morse | 1% | 149, 172, 180 | 116, 116, 116 | 360, 461, 799 | 249, 304, 319 | 7, 7, 7 | 372, 416, 441 | 159, 184, 200 |
+| Thue-Morse | 5% | 797, 820, 862 | 116, 116, 116 | 1483, 1789, 2077 | 1212, 1263, 1368 | 7, 7, 7 | 1634, 1715, 1792 | 810, 879, 1028 |
+| Rudin-Shapiro | 1% | 149, 172, 180 | 187, 187, 187 | 489, 660, 924 | 365, 419, 443 | 16, 16, 16 | 429, 487, 527 | 181, 234, 442 |
+| Rudin-Shapiro | 5% | 797, 820, 862 | 187, 187, 187 | 1862, 2317, 2619 | 1522, 1595, 1707 | 16, 16, 16 | 1880, 2018, 2158 | 1485, 1767, 1978 |
+| period-doubling | 1% | 149, 172, 180 | 150, 150, 150 | 268, 370, 540 | 244, 297, 316 | 8, 8, 8 | 246, 286, 303 | 159, 184, 198 |
+| period-doubling | 5% | 797, 820, 862 | 150, 150, 150 | 980, 1131, 1293 | 1224, 1264, 1348 | 8, 8, 8 | 1141, 1162, 1209 | 815, 990, 1230 |
+| paperfolding | 1% | 149, 172, 180 | 148, 148, 148 | 414, 552, 795 | 267, 310, 336 | 7, 7, 7 | 256, 291, 313 | 157, 182, 193 |
+| paperfolding | 5% | 797, 820, 862 | 148, 148, 148 | 1059, 1375, 1777 | 1249, 1280, 1373 | 7, 7, 7 | 1168, 1212, 1271 | 807, 942, 1281 |
+| Cantor | 1% | 149, 172, 180 | 19, 19, 19 | 187, 258, 329 | 226, 261, 283 | 7, 7, 7 | 249, 276, 295 | 157, 193, 274 |
+| Cantor | 5% | 797, 820, 862 | 19, 19, 19 | 1015, 1147, 1335 | 1056, 1099, 1147 | 7, 7, 7 | 1072, 1109, 1171 | 807, 906, 1112 |
+| digit sum base 6, mod 2 | 1% | 149, 172, 180 | 42, 42, 42 | 243, 280, 307 | 283, 319, 337 | 14, 14, 14 | 405, 454, 486 | 168, 204, 239 |
+| digit sum base 6, mod 2 | 5% | 797, 820, 862 | 42, 42, 42 | 1055, 1487, 2088 | 1173, 1229, 1277 | 14, 14, 14 | 1710, 1784, 1870 | 858, 921, 958 |
+
+* **On random members too it is ahead of the tolerant LZP, but at 5% by little.**
+  At 1% it makes 1.7 to 3.0 times fewer mistakes on average on the seven
+  classes other than the Sturmian words, and 1.3 to 3.0 times fewer on the six
+  sequences. At 5% it is 1.0 to 1.3 times on the seven, level on the automata in
+  bases 5 and 10, and 1.1 to 2.0 times on the six. On random Sturmian words it
+  is behind, 272 against 260 and 1 351 against 1 190.
+* **A changed symbol costs much more on a random automaton than on the
+  classical ones**: 1.8 to 5.0 mistakes beyond `m` at 1%, more with more states and with a
+  larger base, where the six sequences cost 1.0 to 1.3. In all that is up to
+  2.5 times `m + k` at 1% and up to 3.5 times at 5%. The 1.21 and 1.65 times
+  of the table above are for sequences of a special kind.
+* **At 5% the tolerance itself saves little there**: 0% to 14% of the mistakes
+  of ACP alone on the seven classes, where it saves 12% to 49% on the six
+  sequences.
+* **TP, told the base, is ahead of it on random automata, and has no tolerance
+  at all**: at 5% in all five classes, from 1 434 against 1 691 with 6 states in
+  base 2 to 2 162 against 3 856 in base 10, and at 1% in four of the five. On the
+  six sequences TP is behind, but for Rudin-Shapiro at 5%. P³, told 2 and 3, is
+  behind on the interleaved automata; on the programs of twos and threes it
+  is behind at 1%, 1 071 against 710, and ahead at 5%, 2 481 against 2 786.
+
+**The votes on these random members.** The vote of §3.5, whose experts are the
+tolerant LZP, P³ with the arities 2 and 3, and the tolerant Berlekamp-Massey, and
+the same vote with the tolerant ACP as a fourth expert. Means over the eight
+members of a class.
+
+| class | no noise: vote of §3.5 | **with ACP** | 1% changed: vote of §3.5 | **with ACP** | 5% changed: vote of §3.5 | **with ACP** |
+|---|--:|--:|--:|--:|--:|--:|
+| automaton, base 2, 6 states | 135 | 44 | 749 | 346 | 1929 | 1660 |
+| automaton, base 2, 12 states | 324 | 118 | 1630 | 686 | 3289 | 2761 |
+| automaton, base 3, 6 states | 209 | 99 | 1066 | 643 | 2476 | 2366 |
+| automaton, base 5, 6 states | 895 | 166 | 1500 | 833 | 2943 | 2826 |
+| automaton, base 10, 6 states | 1488 | 309 | 2242 | 1154 | 3852 | 3718 |
+| 3 automata, base 2, 4 states, interleaved | 274 | 107 | 1001 | 517 | 2371 | 1995 |
+| mixed radix 2 and 3, irregular, width 6 | 230 | 201 | 1048 | 714 | 2450 | 2385 |
+| Sturmian, random slope | 30 | 30 | 260 | 252 | 1190 | 1113 |
+| **all eight, summed** | **3585** | **1074** | **9495** | **5143** | **20500** | **18823** |
+
+* **On no class and at no rate does ACP make the vote worse.** In all it makes
+  70% fewer mistakes with it without noise, 46% fewer at 1% and 8% fewer at 5%.
+* **The vote needs the others too when there is much noise**: the tolerant ACP
+  and the tolerant Berlekamp-Massey alone make 1 070, 5 145 and 19 733 mistakes
+  in all, against 1 074, 5 143 and 18 823.
+* **TP, told the base, stays ahead of the vote on random automata**: at 5% it
+  makes 1.2 to 1.7 times fewer mistakes in all five classes, and at 1% 1.2 to
+  1.5 times fewer in four of them. TP in several bases could join the vote as
+  further experts; that was not tried.
+
+**Time.** Microseconds per symbol on the sequences of §3.7, one run at a time, on
+a machine with an AMD Ryzen 7 7840HS processor; "pairs left" are the pairs of
+steps that ACP alone did not drop.
+
+| sequence | changed | LZP | LZ-ACP | ACP | pairs left | tolerant LZP | tolerant LZ-ACP | tolerant ACP |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 0 | 0.5 | 0.6 | 1.4 | 323 | 8.8 | 10.4 | 48.1 |
+| Thue-Morse | 0.1% | 0.4 | 0.6 | 4.6 | 323 | 8.4 | 10.5 | 86.9 |
+| Thue-Morse | 1% | 0.6 | 1.2 | 39.2 | 305 | 9.9 | 13.2 | 185.9 |
+| Thue-Morse | 5% | 1.0 | 2.5 | 146.2 | 226 | 14.1 | 23.9 | 539.7 |
+| period 100, 5 symbols | 0 | 0.4 | 0.4 | 1.9 | 323 | 0.5 | 0.5 | 2.1 |
+| period 100, 5 symbols | 0.1% | 0.5 | 0.4 | 4.7 | 323 | 8.3 | 8.1 | 87.7 |
+| period 100, 5 symbols | 1% | 0.6 | 0.8 | 22.1 | 323 | 9.2 | 8.7 | 178.6 |
+| period 100, 5 symbols | 5% | 1.1 | 1.8 | 95.1 | 273 | 11.6 | 11.2 | 380.1 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1 | 0 | 1.5 | 5.3 | 263.1 | 196 | 29.3 | 57.2 | 4151.3 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1 | 0.1% | 1.4 | 5.2 | 256.8 | 197 | 26.1 | 55.8 | 4049.9 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1 | 1% | 1.4 | 5.1 | 270.8 | 203 | 26.6 | 66.5 | 5252.7 |
+| shift register x^16 + x^5 + x^3 + x^2 + 1 | 5% | 1.3 | 4.9 | 428.3 | 183 | 25.5 | 58.5 | 8561.7 |
+
+* **The tolerant ACP takes 48 to 540 µs for a symbol of Thue-Morse and 2 to
+  380 µs on the period of 100**, 4 to 38 times what the tolerant LZP takes.
+* **On the shift register, which ACP does not understand, it takes 4 to 9
+  milliseconds.** ACP alone takes 0.3 to 0.4 there, and drops 120 to 140 of its
+  pairs.
+* **Noise alone makes ACP slow**: with 5% of the symbols changed, Thue-Morse
+  costs it 146 µs a symbol instead of 1.4, and 97 pairs.
+* **LZP is faster here than in §3.7**, because it now counts its votes run by run
+  (README, "Where the code departs from the papers"): the tolerant LZP takes 8
+  to 14 µs on Thue-Morse, where it took 14 to 21.
+* The process never held more than 0.9 GB: at 16 384 symbols the 16 copies of
+  ACP fit in that.
+
 ## 4. The earlier approaches, on the same noise
 
 ### 4.1 PPM, CTW and LZ78
@@ -715,6 +980,44 @@ the same mistakes within one (§3.5). PPM-C is then level with it on period
 7, with 5 mistakes each, and PPM-C and the back-off yardstick are ahead on
 period 100, with 78 and 82 against 88: the one row of the four tables on
 which another predictor wins.
+
+**With ACP among the experts.** The same comparison for a vote of four: the
+tolerant LZP, the tolerant ACP of §3.8, P³ and the tolerant Berlekamp-Massey.
+(The runs are those of `votes` in `experiments/arithmetic-copying/` of the
+workspace, where the columns for LZP, P³, the tolerant LZP, the tolerant
+Berlekamp-Massey and the vote of §3.5 come out as in the tables above, at every
+rate.)
+
+| sequence | no noise: best of the others | vote of §3.5 | **vote of four** | 1% changed: best of the others | vote of §3.5 | **vote of four** | 5% changed: best of the others | vote of §3.5 | **vote of four** |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Thue-Morse | 319 | 64 | 10 | 786 | 361 | 181 | 2273 | 1634 | 918 |
+| Rudin-Shapiro | 329 | 143 | 17 | 1010 | 661 | 189 | 2876 | 2494 | 1974 |
+| period-doubling | 194 | 48 | 9 | 588 | 440 | 179 | 1814 | 1192 | 931 |
+| Fibonacci | 133 | 87 | 62 | 534 | 379 | 271 | 1700 | 1242 | 1247 |
+| Tribonacci, 3 symbols | 177 | 44 | 43 | 637 | 363 | 338 | 1809 | 1182 | 1181 |
+| period 7 | 5 | 5 | 5 | 204 | 174 | 174 | 1046 | 844 | 844 |
+| period 100, 5 symbols | 78 | 88 | 89 | 655 | 268 | 263 | 2354 | 1536 | 994 |
+| mixed radix, irregular 2s and 3s, width 6 | 1095 | 204 | 190 | 1818 | 937 | 548 | 3506 | 2407 | 2405 |
+| shift register of length 8, period 255 | 189 | 8 | 9 | 1002 | 177 | 178 | 3365 | 847 | 848 |
+| shift register of length 16, period 65535 | 8134 | 7 | 9 | 8085 | 178 | 180 | 8166 | 966 | 967 |
+| **the first eight** | **2330** | **683** | **425** | **6232** | **3583** | **2143** | **17378** | **12531** | **10494** |
+| **all ten** | **10653** | **698** | **443** | **15319** | **3938** | **2501** | **28909** | **14344** | **12309** |
+
+* **At 1% it makes 1.2 to 5.3 times fewer mistakes than the best of the
+  others** on the first eight sequences, **and at 5% 1.2 to 2.5 times fewer**.
+  For the vote of §3.5 that is 1.2 to 2.4 and 1.2 to 1.5.
+* **In all ten it makes 2 501 mistakes at 1% where the vote of §3.5 makes 3 938,
+  and 12 309 at 5% against 14 344.** On no row is it more than 5 mistakes
+  behind that vote.
+* **Without noise** it makes 443 in all, where the vote of §3.5 makes 698, and as
+  before another predictor wins only on period 100, 78 against 89.
+* **At 5% it needs all four.** The tolerant ACP and the tolerant
+  Berlekamp-Massey alone make 456, 2 486 and 13 515 mistakes without noise, at 1%
+  and at 5%: at 5% the tolerant LZP is the better expert on the Fibonacci and
+  Tribonacci words, and P³ on the mixed-radix sequence. On no row is the vote
+  of four more than 5 mistakes behind the better of the two smaller votes.
+* **Most of the ten had a part in the choice of ACP's steps.** The end of §3.8
+  has the same votes on sequences that had none.
 
 ### 4.2 Two pretrained forecasting models
 
@@ -825,6 +1128,46 @@ Without noise:
   a forecast, against microseconds for a symbol — except that P³ takes
   milliseconds on noisy sequences (§1).
 
+**With ACP in the vote, and from the window alone.** The vote of §3.5 and the
+vote of four (§4.1) at the same positions, having read the whole past, and
+starting afresh from the 2 048 symbols of the window, as the models do. (The runs
+are those of `models` in `experiments/arithmetic-copying/` of the workspace. The
+columns for LZP, the tolerant LZP and the vote of §3.5 with the whole past come
+out as above.)
+
+| changed | sequences | positions | with a changed symbol | Chronos-2 | TimesFM 3.0 | vote of §3.5, whole past | **vote of four, whole past** | vote of §3.5, from the window | **vote of four, from the window** |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
+| none | all ten | 1280 | 0 | 91 | 157 | 7 | 2 | 8 | 5 |
+| none | the first nine | 1152 | 0 | 27 | 97 | 7 | 2 | 8 | 5 |
+| 1% | all ten | 1280 | 19 | 120 | 176 | 30 | 25 | 41 | 27 |
+| 1% | the first nine | 1152 | 18 | 57 | 122 | 29 | 24 | 40 | 26 |
+| 5% | all ten | 1280 | 66 | 175 | 257 | 128 | 106 | 135 | 111 |
+| 5% | the first nine | 1152 | 60 | 111 | 193 | 118 | 96 | 125 | 101 |
+
+* **Without noise and at 1% it is far ahead of both models even from their
+  window**: 5 mistakes where Chronos-2 makes 91 and TimesFM 3.0 157, and 27 at
+  1%, where they make 120 and 176. On the nine sequences without the long
+  register, which Chronos-2 does not learn from its window, it makes 5 and 26
+  against 27 and 57. At 1% 18 of those positions hold a changed symbol.
+* **At 5% it is level with Chronos-2 or a little ahead**, on those nine
+  sequences: 96 mistakes with the whole past and 101 from the window, against
+  111, where 60 positions hold a changed symbol. Differences of 15 and 10 are
+  what chance can make of so few positions. With the long register, which it
+  has from Berlekamp-Massey, the totals are 106 and 111 against 175.
+* **Where the mistakes are, at 5%**: it has fewer than Chronos-2 on Thue-Morse (8
+  with the whole past and 11 from the window against 16), on Rudin-Shapiro (21
+  and 15 against 27) and on the register of length 8 (6 and 6 against 11), and
+  more on period 100 (10 and 17 against 8).
+* **ACP helps from the window as well as with the whole past**: without it the
+  vote makes 8, 41 and 135 mistakes from the window, where the vote of four makes
+  5, 27 and 111.
+* **A changed symbol still costs the vote more than it costs Chronos-2.** From
+  no noise to 5%, on the nine sequences, the vote of four goes from 2 mistakes to
+  96 with the whole past and from 5 to 101 from the window, and Chronos-2 from 27
+  to 111: 94 and 96 more, against 84 more.
+* Six of the ten sequences had a part, without their noise, in the choice of
+  ACP's steps (§3.8). The models are used as they were published.
+
 ## 5. How it is checked
 
 `Tolerant` keeps, for every hypothesis, a copy of the base and a few
@@ -840,12 +1183,12 @@ from its start, and the vote is counted in big integers.
 | Costs, records, settledness and guesses of all hypotheses, their order, and the outcome of the vote, after every symbol | against the reference | every binary word of length 14 and every ternary word of length 8, same bases and settings, nothing dropped (up to 610 hypotheses side by side) |
 | With a width, what is dropped is what the definition drops | the reference keeps the same number of hypotheses, the raw one always | the same words at widths 1 to 5 (more than 50 000 hypotheses dropped); 160 random sequences with random parameters and widths up to 13, over four bases, two of them LZP and Berlekamp-Massey with a cap |
 | Theorem 1, Theorem 2 for every hypothesis and Corollaries 1 and 2 for every admissible sequence | asserted on the reference; Theorem 2 also as an inequality between integers, on the total weight | every short word above |
-| On long runs with a width: one raw hypothesis, which guesses and errs as the base alone and has paid at most `b M + 2` bits; the order; the certificate; Theorem 2 in integers | asserted after every symbol | LZP on four sequences of 6 000 symbols at four rates of noise, widths and penalties; Berlekamp-Massey with a cap on the output of a register at three rates |
+| On long runs with a width: one raw hypothesis, which guesses and errs as the base alone and has paid at most `b M + 2` bits; the order; the certificate; Theorem 2 in integers | asserted after every symbol | LZP on four sequences of 6 000 symbols at four rates of noise, widths and penalties; Berlekamp-Massey with a cap on the output of a register at three rates; ACP with the powers of two up to 64 on two sequences of 2 000 symbols at three rates, widths and penalties |
 | Corollary 2 on noise that is planted where it applies | up to three symbols of a periodic sequence are changed where the base is settled and right; the sequence without them is among the beliefs, with `m + k` disagreements and `k` trusts, and bounds the vote | 60 random periodic sequences of 40 symbols; those that have such a place, more than half of them |
 | A choice that was made two and a half times as often as the other is free; the raw hypothesis pays twice one bit | the bits of all records up to 300 choices of each kind, caps 2, 3 and 8 | — |
 | In a vote of `strpred::wm` a tolerant predictor errs as it does alone, and the vote keeps its bound; a copy is independent of the original | asserted | two sequences of 5 000 symbols; one of 600 |
 | Without noise little is lost; with noise it does what it is for | at most a tenth more mistakes than LZP, and 5; with 2% of the symbols changed, less than half of the mistakes of LZP and less than twice `m + k` on Thue-Morse, and the changed symbols and fewer than 80 more on a register | five sequences of 6 000 symbols; two of 8 000 |
-| The mutants | 38 one-line bugs in `src/noise.rs` and in the generator of the noise: a hypothesis that follows without paying, choices that cost nothing or the wrong thing, a settled state reached one round early or late, heirs in the wrong order, a raw hypothesis that is dropped or mistaken for another, a width that is off by one, votes counted by head or won by the smallest mass, bits rounded down, a cap that is off by one, the three bound formulas, a changed symbol that may stay the same | all 38 are caught; the whole crate now has 157 mutants, all caught |
+| The mutants | 38 one-line bugs in `src/noise.rs` and in the generator of the noise: a hypothesis that follows without paying, choices that cost nothing or the wrong thing, a settled state reached one round early or late, heirs in the wrong order, a raw hypothesis that is dropped or mistaken for another, a width that is off by one, votes counted by head or won by the smallest mass, bits rounded down, a cap that is off by one, the three bound formulas, a changed symbol that may stay the same | all 38 are caught; the whole crate now has 228 mutants, all caught |
 
 The report asserts Theorem 2, Corollary 1 and the bound of the weighted
 majority vote in every run behind every table of §3, and the benchmark
@@ -863,7 +1206,9 @@ harness has a test that its noisy suite is the one of this document.
    sees a window is level with the vote that has read everything (§4.2).
    LZP takes its longest match at its word, and a vote over copies of LZP
    inherits that; a base for which a match with a few wrong symbols is
-   still a match would be another predictor, with another proof.
+   still a match would be another predictor, with another proof. With ACP
+   as the base a changed symbol costs 1.42 mistakes on average at 5% over
+   the seventeen sequences of §3.8, and 1.57 with LZP.
 3. **The cost is the width times the base**, plus a copy of the state of
    the base when a hypothesis splits and both children are kept: 16
    predictors instead of one. Sharing the state between hypotheses that
@@ -880,7 +1225,9 @@ harness has a test that its noisy suite is the one of this document.
    its mistakes, but its state grows with every changed symbol; P³ pays
    more mistakes and much more time. For them noise has to be dealt with
    inside the predictor — states that are forgotten, votes that are
-   discounted — and the papers have no such rule.
+   discounted — and the papers have no such rule. ACP learns the sequences
+   of both classes when their steps are among its own, and the vote repairs
+   it (§3.8); the price is the whole history.
 6. **One kind of noise.** Symbols replaced independently, at rates up to
    5%. Insertions and deletions, which shift everything after them, were
    not tried: a hypothesis can replace a symbol, not skip one. Nor were
@@ -915,3 +1262,12 @@ cargo test --test noise
 runs the checks of §5, and `cargo run --release --example mutation_testing`
 the mutants. For §4, see [`bench/README.md`](bench/README.md): the suite is
 `noisy 14 RATE 1`.
+
+```bash
+cargo run --release --bin acp_report -- --table 5
+```
+
+prints the first two tables of §3.8; tables 8 and 7 are its third and fifth
+(on 8 cores 4, 30 and 7 minutes). The votes with ACP of §3.8 and §4.1 and the
+positions of §4.2 are those of `fresh`, `votes` and `models` in
+`experiments/arithmetic-copying/` of the workspace.

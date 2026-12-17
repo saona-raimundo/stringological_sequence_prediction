@@ -9,6 +9,7 @@
 //! big integers. The theorems of the module are then checked on every
 //! short sequence, with nothing dropped, and on long ones with a width.
 
+use strpred::acp::{Acp, Steps};
 use strpred::bm::BerlekampMassey;
 use strpred::exact::Nat;
 use strpred::lzp::RlbwtLzp;
@@ -507,6 +508,15 @@ fn the_bounds_hold_whatever_is_dropped() {
     for rate in [0.0, 0.01, 0.05] {
         let y = seq::with_noise(&register(n), 2, rate, 3);
         check_a_long_run(|| BerlekampMassey::with_cap(2, 32), 16, 2, &y);
+    }
+    // ACP with the powers of two up to 64, on a sequence that it learns and
+    // on one that it does not.
+    let steps: Vec<Steps> = (0..7).flat_map(|i| (i..7).map(move |j| Steps::new(1 << i, 1 << j))).collect();
+    for x in [seq::take(seq::rudin_shapiro, n), seq::random(2, 5, n)] {
+        for (rate, width, penalty) in [(0.0, 4, 2), (0.01, 16, 2), (0.05, 3, 1)] {
+            let y = seq::with_noise(&x[..n / 3], 2, rate, 12);
+            check_a_long_run(|| Acp::with_steps(&steps), width, penalty, &y);
+        }
     }
 }
 

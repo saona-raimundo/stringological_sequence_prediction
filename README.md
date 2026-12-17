@@ -12,6 +12,10 @@ The algorithms come from
 * O. Avnery, *Efficient Lempel-Ziv Prediction with the Run-Length BWT*
   ([arXiv:2611.01874](https://arxiv.org/abs/2611.01874)).
 
+One predictor, ACP, is our own. It is made from ideas of Kosoy II and of M. G.
+Mayer, *Copying along Arithmetic Progressions Cannot Simulate Interleaving
+with Polylogarithmic Loss* ([arXiv:2611.20980](https://arxiv.org/abs/2611.20980)).
+
 Those papers are theory only. This crate is an implementation that stays as
 close to them as possible, built to answer one question first: **do the
 guarantees show up in practice on noiseless deterministic sequences?**
@@ -32,11 +36,12 @@ paper.
 | **LZM**, Lempel-Ziv Majority | few LZ77 phrases | Avnery Alg. 2 | implemented and checked |
 | **TP**, Tabular Plurality | a small automaton reading the digits of the position in a given base, least significant first | Kosoy II §3 | implemented and checked |
 | **P³**, Path Plurality of Pluralities | the same over mixed radices from a given set, in an unknown order | Kosoy III §4 | implemented and checked |
+| **ACP**, Arithmetic-Copy Plurality | few copies along arithmetic progressions whose steps come from a given set: few LZ77 phrases, a small automaton in any of many bases, interleaved sequences and records, and pieces of these one after the other | after Kosoy II §4 and Mayer 2026 — the predictor and its theorem are ours | implemented and checked |
 | **BM**, Berlekamp-Massey | a short linear recurrence over a prime field: the output of a shift register | Massey 1969 — not from the papers | implemented and checked |
 | **WM**, Weighted Majority vote over any of the above | whatever one of its experts predicts well | Littlestone & Warmuth 1994 (see Kosoy III §D.2) | implemented and checked |
 | **Tolerant**, a vote over what the sequence might have been, around any one of the above | what its base predicts well, with a few symbols changed | after Ben-David, Pál & Shalev-Shwartz 2009 — not from the papers | implemented and checked |
 | HDP, Hierarchical Dictionary Plurality | a small automaton reading the digits most significant first | Kosoy I §3 | not implemented |
-| ARC-MUWU | small arithmetic repetition complexity | Kosoy II §4 | not implemented |
+| ARC-MUWU | small arithmetic repetition complexity: copies with any steps | Kosoy II §4 | not implemented; ACP is its idea over a finite set of steps |
 
 ## The claims
 
@@ -87,8 +92,61 @@ order, with a different transition table at every digit.
 > where `r = max R` and `σ` is the size of the alphabet, and it keeps fewer
 > than `4 (s + σ)` states per modulus.
 
-**BM**, Berlekamp-Massey, is the one predictor here that does not come from
-the papers. The head-to-head of [BENCHMARKS.md](BENCHMARKS.md) found a class
+**ACP** looks at the past again, for copies along arithmetic progressions:
+equations `x[σ + a t] = x[σ' + b t]` for `t = 0, 1, …, ℓ - 1`, whose *source*
+moves by `a` while their *target* moves by `b`. With `a = b = 1` an equation
+copies a substring, as LZ77 does. `x[2t] = x[t]` and `x[4t + 1] = x[2t + 1]`
+are two of the three equations that make the Thue-Morse sequence; `(2, 2)`
+copies within two interleaved sequences and `(12, 12)` within the columns of
+records of 12 symbols. ACP is given a finite set of step pairs `(a, b)` and
+follows all equations with these steps at once. Each votes for the next
+symbol with a weight; one that is wrong is dropped, and its weight is shared
+among those that were right. After a mistake, all equations start that would
+have been right.
+
+> **Theorem** (proved in `src/acp/mod.rs`, after Kosoy II, Thm 4.11). Let `l`
+> literals and `e` equations with steps among the `p` pairs of ACP determine
+> the first `n < 2²⁸` symbols, each equation copying from earlier positions.
+> Then the number `M` of mistakes satisfies
+> `M ≤ l + e (1 + log₂(p M (n + 1)))`.
+
+One theorem covers several classes, and sequences that are made of pieces
+from different ones:
+
+* the LZ77 phrases of a sequence are such literals and equations, with steps
+  `(1, 1)`;
+* a synchronous zipline program `P` gives `|P|` of them, with equal steps
+  `(d, d)` (Kosoy II, Prop. 4.9): interleaved sequences and records;
+* the class of P³: with the steps `(d, d)` for the products `d` of the arities
+  in `R`, at most `r ⌈log₂ n⌉ (s + σ)` of them for `s = LZLC_R` (Kosoy III,
+  Cor. 12), so `O(r (s + σ) log² n)` mistakes, as Kosoy notes for ARC-MUWU
+  after Thm 17. That is less than the bound of P³ by logarithmic factors;
+* a `k`-automatic sequence whose `k`-kernel has `s` elements has `s (k - 1) +
+  1` literals and as many equations, with steps `(kⁱ, kʲ)`, for every prefix
+  (Proposition 2 in `src/acp/mod.rs`): `O(s k log n)` mistakes, in any base
+  whose powers are among the steps, and wherever the sequence starts;
+* a zipline program whose arities are powers of one integer, synchronous or
+  not, has `2 |P|` (Mayer, Remark A.6).
+
+The limit of the idea is in Mayer's paper too. With *all* steps, `l + e` can
+be as small as the arithmetic repetition complexity `ARC`, and that is at
+most `2 n^(1/4)` times the size of the smallest zipline program; but the
+exponent `1/4` cannot be improved (Thm 1.1 and Cor. 1.3). So no predictor
+whose guarantee goes through `ARC` is within polylogarithmic factors of the
+smallest zipline program on every sequence. And ACP keeps the whole history,
+where TP and P³ keep a state of polylogarithmic size on their classes: that,
+and no smaller number of mistakes, is what Kosoy III adds to ARC-MUWU.
+
+By default ACP has 323 pairs: all `(a, b)` in which `a` divides `b ≤ 32`; the
+pairs of powers of one base up to 4 096, for every base up to 16; and `(d, d)`
+for the products `d ≤ 4 096` of twos and threes. Its equations have a budget of
+memory. On a sequence that it does not understand it runs into that budget,
+and then drops its longest steps, for which the theorem holds no more.
+**LZ-ACP** is ACP for the pair `(1, 1)` alone, on the run-length BWT of Avnery:
+a second Lempel-Ziv predictor, with the bound above for the phrases.
+
+**BM**, Berlekamp-Massey, is the one predictor here that has nothing to do
+with the papers. The head-to-head of [BENCHMARKS.md](BENCHMARKS.md) found a class
 of simple sequences on which all of the above are at chance, the outputs of
 shift registers, and a classical algorithm that learns them. BM reads the
 symbols as elements of a prime field, keeps the shortest linear recurrence
@@ -151,26 +209,27 @@ online from an empty state. All tables, with every prefix length, are in
 
 Mistakes on the first 65 536 symbols (4 096 for the random bits) of twelve
 sequences; `z` is the number of LZ77 phrases. TP is run in bases 2, 3 and 6,
-P³ over the arities {2, 3}, and the last column is the weighted majority vote
-over LZP and P³. A cell `stopped at t (p% wrong)` means that after
+P³ over the arities {2, 3}, ACP with its default steps, which were chosen with
+most of these sequences in view, and the last column is the weighted majority
+vote over LZP and P³. A cell `stopped at t (p% wrong)` means that after
 `t` symbols TP held more than 200 states for one digit — which proves that no
 automaton with 200 states computes that prefix in that base (Kosoy II,
 Lemma A.8) — having mispredicted `p`% of the symbols until then.
 
-| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) | vote |
-|---|---|--:|--:|--:|--:|--:|--:|--:|--:|
-| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 | 9 |
-| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 | 113 |
-| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 | 72 |
-| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 | 167 |
-| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 | 23 |
-| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 | 51 |
-| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 | 348 |
-| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 | 25 |
-| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 | 297 |
-| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 | 245 |
-| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 | 243 |
-| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 | 2013 |
+| sequence | structure | n | z | LZP | TP(2) | TP(3) | TP(6) | P³({2,3}) | ACP | vote |
+|---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| period 7 | periodic | 65536 | 7 | 8 | 143 | 171 | 249 | 86 | 9 | 9 |
+| Fibonacci | Sturmian | 65536 | 23 | 113 | stopped at 57978 (2% wrong) | stopped at 34901 (4% wrong) | 1589 | 1688 | 59 | 113 |
+| Thue-Morse | 2-automatic | 65536 | 32 | 149 | 32 | stopped at 2540 (45% wrong) | stopped at 64769 (6% wrong) | 70 | 7 | 72 |
+| Rudin-Shapiro | 2-automatic | 65536 | 54 | 255 | 67 | stopped at 2367 (49% wrong) | stopped at 11233 (25% wrong) | 164 | 16 | 167 |
+| Cantor | 3-automatic | 65536 | 21 | 21 | stopped at 44245 (2% wrong) | 21 | 98 | 41 | 7 | 23 |
+| digit sum base 6, mod 2 | 6-automatic | 65536 | 19 | 50 | stopped at 2793 (45% wrong) | stopped at 7147 (22% wrong) | 46 | 50 | 14 | 51 |
+| Example D.1, v_8 | small automaton, digits read right to left | 65536 | 484 | 2079 | 84 | stopped at 5134 (20% wrong) | stopped at 39427 (6% wrong) | 348 | 27 | 348 |
+| Example D.1, u_8 | small automaton, digits read left to right | 65536 | 17 | 25 | stopped at 32969 (2% wrong) | stopped at 8807 (12% wrong) | stopped at 32965 (8% wrong) | 230 | 11 | 25 |
+| random automaton, base 2, 8 states | automaton, digits read right to left | 65536 | 214 | 888 | 109 | stopped at 3627 (31% wrong) | stopped at 20577 (13% wrong) | 291 | 142 | 297 |
+| mixed radix 2, 3, 2, 3, ..., width 6 | layered zipline program | 65536 | 329 | 1464 | stopped at 4004 (27% wrong) | stopped at 4574 (25% wrong) | 149 | 239 | 259 | 245 |
+| mixed radix, irregular 2s and 3s, width 6 | layered zipline program | 65536 | 340 | 1493 | stopped at 5357 (24% wrong) | stopped at 3972 (27% wrong) | 797 | 242 | 243 | 243 |
+| random bits | control | 4096 | 385 | 2008 | stopped at 2372 (49% wrong) | stopped at 2304 (50% wrong) | stopped at 2305 (50% wrong) | 2082 | 2041 | 2013 |
 
 * **Each theorem holds where it applies, and each predictor is the right one
   somewhere.** LZP needs 8 mistakes for a periodic sequence and 113 for the
@@ -194,7 +253,11 @@ Lemma A.8) — having mispredicted `p`% of the symbols until then.
   kind ([RESULTS.md](RESULTS.md)), P³ stays between 211 and 314 mistakes
   whatever the order; TP(6) makes 136 to 152 when the radices alternate and
   121 to 1 071 when they do not, depending on how many powers of 6 are
-  partial products of the radices.
+  partial products of the radices. ACP, below, learns these sequences too.
+* **ACP, which is told nothing, makes fewer mistakes than both LZP and P³ on
+  eight of the eleven that are not random**, and at most 20 more on the others:
+  the steps they need, 1, powers of 2, 3 and 6 and products of 2 and 3, are
+  among its own ([below](#acp)).
 * **Nobody predicts random bits**: every predictor is at chance on the control.
 * **The vote gets the best of both.** It makes 9 mistakes on the periodic
   sequence (LZP 8, P³ 86), 113 on the Fibonacci word (LZP 113, P³ 1 688), 72
@@ -301,6 +364,126 @@ and how far the vote was above the better expert after 10³, 10⁴, … symbols.
   444 µs on the first 10⁵ symbols of the Fibonacci word, where P³ loses. P³
   is slowest exactly on the sequences it cannot predict, because its capacity
   keeps doubling; this is why the Fibonacci row stops at 10⁵ symbols.
+
+### ACP
+
+Least, mean and largest number of mistakes on the first 65 536 symbols, over
+eight random members of each class that were first looked at after the step
+pairs of ACP were fixed. TP is told the base and P³ the arities, for
+interleaved automata those of their number and 2; ACP is told nothing.
+[RESULTS.md](RESULTS.md) has all twenty classes.
+
+| class | LZP | TP or P³, told | LZ-ACP | ACP |
+|---|--:|--:|--:|--:|
+| automaton, base 2, 12 states | 475, 1 581, 3 255 | 75, 135, 195 | 456, 1 455, 2 907 | 50, 143, 371 |
+| automaton, base 3, 6 states | 498, 704, 1 401 | 73, 91, 119 | 465, 663, 1 229 | 30, 97, 197 |
+| automaton, base 5, 6 states | 586, 1 410, 2 010 | 98, 120, 156 | 583, 1 296, 1 794 | 158, 217, 296 |
+| automaton, base 7, 6 states | 941, 1 784, 2 343 | 102, 154, 168 | 840, 1 639, 2 223 | 126, 262, 371 |
+| automaton, base 10, 6 states | 798, 2 079, 2 701 | 110, 170, 202 | 757, 1 859, 2 507 | 179, 337, 437 |
+| automaton, base 16, 6 states | 2 168, 3 200, 4 224 | 171, 231, 284 | 1 903, 2 765, 3 675 | 272, 447, 661 |
+| automaton, base 17, 6 states | 2 229, 3 126, 3 637 | 218, 241, 268 | 1 946, 2 742, 3 274 | 1 653, 2 131, 2 552 |
+| 3 automata, base 2, 4 states, interleaved | 575, 1 151, 1 956 | 261, 377, 657 | 565, 1 067, 1 798 | 62, 98, 134 |
+| 12 automata, base 2, 4 states, interleaved | 7 488, 12 479, 18 283 | 1 197, 1 309, 1 449 | 5 809, 10 099, 14 677 | 486, 591, 679 |
+| 40 automata, base 2, 4 states, interleaved | 18 311, 22 153, 24 257 | 5 398, 5 755, 6 175 | 14 626, 18 861, 21 021 | 4 549, 5 530, 6 431 |
+| mixed radix 2 and 3, alternating, width 6 | 765, 1 227, 1 756 | 196, 231, 257 | 735, 1 141, 1 725 | 193, 237, 261 |
+| mixed radix 2 and 3, irregular, width 6 | 1 095, 1 284, 1 561 | 203, 257, 289 | 1 040, 1 187, 1 407 | 218, 243, 258 |
+| mixed radix 3 and 5, alternating, width 6 | 1 352, 1 582, 1 840 | 277, 297, 328 | 1 214, 1 464, 1 686 | 505, 560, 612 |
+| mixed radix 5 and 7, irregular, width 6 | 1 655, 2 131, 2 452 | 329, 375, 405 | 1 549, 1 965, 2 227 | 374, 1 778, 2 668 |
+| Sturmian, random slope | 29, 38, 41 | - | 27, 32, 35 | 35, 40, 43 |
+
+* **In bases 2 and 3 and on programs of twos and threes ACP is about level
+  with the predictor that is made for the class and told its parameter.** In
+  bases 5 to 16 it makes between 1.4 and 2 times the mistakes of TP.
+* **Interleaved sequences are where it gains most**: on twelve automata in turn
+  it makes 591 mistakes on average, where P³, told 2 and 3, makes 1 309 and
+  LZP 12 479.
+* **Outside its steps it falls back to little more than LZ-ACP**: base 17, and
+  the radices 5 and 7. `Acp::with_steps` takes other steps.
+* **The classical automatic sequences have small kernels, and cost it next to
+  nothing**: 7 mistakes on the first 10⁶ symbols of Thue-Morse and 16 on
+  Rudin-Shapiro, all of them among the first 10³, where TP, told the base,
+  makes 40 and 87.
+
+Single sequences of other kinds, 65 536 symbols each. Most of them were on the
+list on which the step pairs were chosen, so this table shows what the steps
+are for, and the one above how far they reach. P³ is told the prime factors of
+the number of columns, and 2; on the Tribonacci word it has 2 and 3.
+
+| sequence | z | LZP | P³ | LZ-ACP | ACP |
+|---|--:|--:|--:|--:|--:|
+| Thue-Morse and Fibonacci, interleaved | 460 | 2 733 | 2 087 | 1 830 | 65 |
+| periods 3, 5, 7, 11, 13, interleaved | 2 865 | 18 197 | 1 085 | 14 645 | 52 |
+| a counter in records of 12 bits | 3 625 | 24 820 | 505 | 17 477 | 89 |
+| a counter in records of 40 bits | 1 967 | 11 441 | 539 | 12 165 | 82 |
+| binary Champernowne | 4 329 | 30 905 | 17 457 | 26 625 | 807 |
+| 100 random bits, then Thue-Morse | 48 | 199 | 142 | 116 | 67 |
+| Thue-Morse, Rudin-Shapiro, Fibonacci, paperfolding, a quarter each | 112 | 604 | 1 584 | 484 | 122 |
+| Tribonacci | 20 | 53 | 8 138 | 54 | 81 |
+
+* **A copy with steps `(d, d)` stays within one column of records of `d`
+  symbols, or within one of `d` interleaved sequences.** The counters need no
+  more than that, nor does the binary Champernowne word, whose records grow; an
+  interleaving needs the steps of its sequences times `d`. Told the width, ACP
+  with that one pair makes 63 and 53 mistakes on the counters in records of 12
+  and 40 bits. Its default pairs, which have no `(40, 40)`, make 26 and 29
+  more.
+* **A sequence may start late, or change to another.** On Thue-Morse after a
+  hundred random bits ACP makes 67 mistakes, 50 of them on the bits themselves,
+  and P³, told base 2, makes 142. On a quarter each of four sequences it makes
+  122, where LZP makes 604 and P³ 1 584.
+* **It is behind LZP where its extra steps have nothing to say**, as on the
+  Tribonacci word.
+
+**LZ-ACP**, the pair `(1, 1)` alone, is a predictor for the sequences of LZP, at
+0.9 to 1.4 times its time on them. Mistakes of LZP and of LZ-ACP, without and
+with the extra starts of `Starts::Doubling`:
+
+| sequence | n | LZP | LZ-ACP | doubling starts |
+|---|--:|--:|--:|--:|
+| Thue-Morse | 10⁴ | 102 | 57 | 57 |
+|  | 10⁶ | 227 | 91 | 91 |
+|  | 10⁸ | 388 | 123 | 123 |
+| period-doubling | 10⁴ | 135 | 60 | 25 |
+|  | 10⁶ | 317 | 118 | 38 |
+|  | 10⁸ | 561 | 206 | 51 |
+| Rudin-Shapiro | 10⁴ | 161 | 147 | 100 |
+|  | 10⁶ | 427 | 355 | 211 |
+|  | 10⁸ | 778 | 616 | 347 |
+| paperfolding | 10⁴ | 129 | 107 | 76 |
+|  | 10⁶ | 283 | 240 | 181 |
+|  | 10⁸ | 458 | 398 | 311 |
+| Cantor | 10⁴ | 18 | 20 | 27 |
+|  | 10⁶ | 26 | 28 | 40 |
+|  | 10⁸ | 35 | 37 | 57 |
+| Fibonacci | 10⁴ | 75 | 32 | 31 |
+|  | 10⁶ | 184 | 51 | 50 |
+|  | 10⁸ | 327 | 70 | 69 |
+| Sturmian √2-1 | 10⁴ | 35 | 33 | 19 |
+|  | 10⁶ | 72 | 67 | 29 |
+|  | 10⁸ | 121 | 113 | 37 |
+
+* **On Thue-Morse and the Fibonacci word the mistakes of LZ-ACP grow like
+  `log n`**: from 10⁴ to 10⁶ symbols and from there to 10⁸ it adds 34 and 32,
+  and 19 and 19, where LZP adds 125 and 161, and 109 and 143. LZP forgets its
+  matches at the end of every phrase; LZ-ACP goes on with those that have not
+  failed, and there are one to three intervals of them.
+* **On text** it makes 7% to 10% fewer mistakes than LZP, for 1.0 to 1.8 times
+  the time. The files are the documents of this crate, its Rust code, and all
+  versions of four of its files, at commit `193cf4a`; the table has the share of
+  the bytes that was not predicted, and µs for a byte.
+
+| file | bytes | LZP | µs | LZM | µs | LZ-ACP | µs | doubling starts | µs | every start | µs |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| documents | 301 261 | 38.19% | 7.1 | 40.85% | 1.6 | 35.32% | 10.5 | 34.64% | 19.2 | 34.31% | 36.6 |
+| code | 598 117 | 29.85% | 6.6 | 31.90% | 1.5 | 26.89% | 11.9 | 25.97% | 29.9 | 25.51% | 64.2 |
+| versions | 1 716 134 | 4.11% | 1.6 | 4.36% | 1.3 | 3.80% | 1.6 | 3.69% | 2.8 | 3.64% | 41.2 |
+
+* **The price of ACP** is the whole history, 11 to 17 bytes for a symbol of an
+  automatic sequence, and time on what it does not understand: 1.2 ms for a
+  symbol on 65 536 random bits, where it has dropped 186 of its 323 pairs to
+  stay within its budget. On automatic sequences a symbol takes 1.1 to 1.4 µs.
+
+Reproduce with `cargo run --release --bin acp_report` (about an hour on 8 cores).
 
 ### Linear recurrences, and the vote with Berlekamp-Massey
 
@@ -459,6 +642,12 @@ approaches on the same noise, and the limits.
   `5.8 (m + k)` is for a vote that keeps every copy.
 * **Nothing is lost without noise**: 1 312 mistakes where LZP makes 1 350,
   and 597 for 934 on the nine others.
+* **Around ACP `Tolerant` does better still** ([NOISE.md](NOISE.md) §3.8):
+  2 123 mistakes at 1% and 11 704 at 5% on the eight sequences, and 2 011 and
+  9 247 on the nine others. Most of these had a part in the choice of ACP's
+  steps. On random members of eight classes, first looked at afterwards, it
+  makes 2.1 times fewer mistakes than the tolerant LZP at 1%, but only 1.1 times
+  fewer at 5%, and TP, told the base, is ahead of it on random automata.
 * **Berlekamp-Massey is repaired for short registers.** Alone, it is lost
   from a changed symbol at position `t` until position `2 t`. Its tolerant
   version makes 1.0 to 1.1 mistakes for a changed symbol at 1% and 5% on
@@ -474,22 +663,31 @@ approaches on the same noise, and the limits.
 * **In the vote of the crate** the tolerant LZP and the tolerant
   Berlekamp-Massey take the place of the plain ones: 361 mistakes instead
   of 1 135 on Thue-Morse at 1%, 966 instead of 7 581 on a shift register at
-  5%.
+  5%. The tolerant ACP is worth a place next to them: on the random members of
+  the eight classes the vote makes 46% fewer mistakes with it at 1%, and 8%
+  fewer at 5%.
 * **Against PPM-C, CTW and LZ78 on the same noisy sequences**, each with
   its best parameter for each sequence: LZP alone, which is ahead of them
   without noise, is behind the best of them on seven of the eight sequences
   at 1% and on all eight at 5%. The vote with the tolerant experts makes
   1.2 to 2.4 times fewer mistakes than the best of them at 1%, and 1.2 to
-  1.5 times fewer at 5%.
+  1.5 times fewer at 5%. With the tolerant ACP as a fourth expert it makes 1.2
+  to 5.3 times fewer at 1%, and 1.2 to 2.5 times fewer at 5%.
 * **Against Chronos-2 and TimesFM 3.0**, asked at 1 280 positions of ten
   sequences with a window of 2 048 symbols: they make 91 and 157 mistakes
   without noise, 120 and 176 at 1%, and 175 and 257 at 5%, where the vote
   that has read the whole past makes 7, 30 and 128. At 5% that lead is one
   shift register: on the other nine sequences Chronos-2 is level with the
   vote, 111 mistakes against 118. Noise costs that model less than it
-  costs the vote.
+  costs the vote. With the tolerant ACP as a fourth expert the vote makes 2, 25
+  and 106 mistakes at these positions, and starting afresh from the same window
+  as the models 5, 27 and 111. On those nine sequences at 5% it makes 96 with the
+  whole past and 101 from the window: level with Chronos-2, or a little ahead.
 * **The price is 16 copies of the base**: 14 to 21 µs for a symbol on
-  Thue-Morse, where LZP takes 0.6 to 1.3.
+  Thue-Morse, where LZP takes 0.6 to 1.3. LZP counts its votes run by run
+  since then, and the 16 copies take 8 to 14 µs now. Those of ACP take 48 to
+  540 µs there, and 4 to 9 ms on a shift register, which ACP does not
+  understand.
 
 Reproduce with `cargo run --release --bin noise_report` (a quarter of an
 hour, most of it for P³).
@@ -571,7 +769,7 @@ of training is open, and takes a GPU to find out.
 
 ## How it is checked
 
-No predictor is trusted on its own. The Lempel-Ziv predictors have a
+No predictor is trusted on its own. The Lempel-Ziv predictors and ACP have a
 definition, so they are compared with slow implementations of it. TP and P³
 do not — their state depends on the order in which they met the data — so
 every statement that the papers prove about their state and their vote is
@@ -588,7 +786,8 @@ reference in which a hypothesis is nothing but the sequence that it believes.
 | Maintained BWT, sentinel row, suffix-array interval | brute-force suffix sort of the reversed history | same inputs, every round |
 | Phrase count and phrase length | independent LZ77 (definition; suffix automaton for long inputs) | same inputs, every round; structured families to n = 150 000, unstructured ones to n = 20 000 |
 | Votes and prediction on long inputs | `VoterListLzp` (explicit voter list) | all structured families to n = 150 000, seven of them to n = 4 000 000 (`--ignored`) |
-| `BTreeRle` queries (`rank`, `C_L`, `lf`, `get`, runs) | `NaiveRle` (a plain `Vec`) | random, run-extending, end-only and single-position insertion patterns, fan-outs 4–32, alphabets up to `u32::MAX`; tree invariants after every insertion |
+| `BTreeRle` queries (`rank`, `C_L`, `lf`, `get`, runs, the runs of a range) | `NaiveRle` (a plain `Vec`) | random, run-extending, end-only and single-position insertion patterns, fan-outs 4–32, alphabets up to `u32::MAX`; tree invariants after every insertion; every range of strings of up to 40 symbols, random ranges of longer ones |
+| The votes of `RlbwtLzp` counted run by run | the votes by rank queries | every round on random words of 400 symbols over 2, 3 and 30 letters, with any number of runs allowed, exactly enough, one too few, and none |
 | `candidate` (range majority) | exact majority by counting | every range `[a, b)` of strings built by 500 insertions, fan-outs 4–32 |
 | `BTreeRle` undoing its last insertions | a copy taken before the insertion, equal node for node and label for label; `NaiveRle` for every query | drafts of up to 1–33 insertions with their last ones undone, fan-outs 4–32, both augmentations, alphabets of 1–40 letters; new runs at one place, which use up the labels |
 | `pop` of `RlbwtState`, `RlbwtLzp` and `RlbwtLzm` | the same predictor built from scratch on the history that remains: every field, the BWT, the trees node for node, predictions and votes | every binary word to length 9 and ternary to 7, cut at every point, popped one symbol at a time and pushed again; drafting loops of 1–16 guesses (its own or random) on the 19 structured and 9 unstructured families at n = 1 500 and 700 |
@@ -619,6 +818,17 @@ multi-level trees and label reassignment happen on short inputs.
 | Keeping the divergence tables changes nothing | `P3::new` in lockstep with `P3::strict` | same inputs, and five sequences of 46 656 to 150 000 symbols |
 | `P³({k})` is TP in base `k` inside the capacity-doubling wrapper | same prediction in every round, same tables; a fresh TP at every restart | every binary word of length 13 (k = 2) and 11 (k = 5), every ternary word of length 8 (k = 3); 120 random automata in bases 2, 3, 4, 7 |
 | Capacity below `4 (s + σ)` (Lemma 44); no restart from a capacity of `2 (s + σ)` (Lemma 43); wrong forecasts per chain link (Lemma 54); mistakes per epoch (Lemma 56) and in total (**Lemma 57**) | asserted; Lemmas 43, 44 and 57 against the width of the generating program | Lemmas 54 and 56 in every run above; the others on the random layered programs, on automatic sequences through Proposition 14 and Corollary 15, and on the five long sequences |
+
+### ACP
+
+| What | How | Coverage |
+|---|---|---|
+| The sources of `Acp`, the weight of every one, the votes and the prediction | `Definition`: the equation of a source is followed back to its first start, and the rounds since then are replayed on one number. It keeps neither sets nor weights | every binary word of length 10, ternary 6, 4 letters 5 (and all their prefixes), for six sets of step pairs, some with sources that move faster than their targets, and for each of the three rules of starting; the 28 structured and unstructured families at n = 260 and 200; steps of 63 to 130, around the width of a machine word; alphabets that mix frequent and rare symbols |
+| `RlbwtAcp` does what `Acp` does with the pair `(1, 1)` | votes, weights and predictions, in lockstep | every binary word of length 12, ternary 8, 4 letters 6, for each rule of starting, counting by runs, by rank queries and by both; the 28 families at n = 1 500 and 700, on the trees and on `NaiveRle` |
+| **Theorem 1**, at every round, and every step of its proof for every equation: the source starts at the first mistake on the equation, is never dropped, its weight never falls and doubles at every further mistake | representations that are built for the word and checked against it: its LZ77 phrases, and subsequences compared across the scales of several lists of arities | every binary word of length 9 and ternary 6; the 28 families at n = 1 200 and 300; a mixed-radix program, interleaved sequences, records, Thue-Morse |
+| **Proposition 2**: at most `s (k - 1) + 1` literals and as many equations, with steps `(kⁱ, kʲ)`, `i ≤ j ≤ s` | the representation of its proof is built from the automaton | 8 classical automata in bases 2, 3, 6 and 10, and 18 random ones in bases 2, 3 and 5, for five lengths up to 1 500; the steps of the classical ones are among the default pairs |
+| The budget: the sources are never counted for more than it allows while there is a pair to drop, the pair with the longest steps goes first, and a dropped pair is forgotten | `Definition` for the pairs that are left; the count is recomputed from the sets | every binary word of length 8 with four budgets, and the 28 families at n = 150 with three; the runs end with every number of pairs from one to all 14 |
+| `pop` of `Acp` and `RlbwtAcp` | the same predictor built on the history that remains | 72 random sequences of 250 pushes and pops, with depths 1 to 8, three sets of pairs and the three rules of starting; half of them with a budget that drops pairs, which a pop brings back |
 
 ### The arithmetic of P³'s vote
 
@@ -670,15 +880,15 @@ that sequence from its start, and the vote is counted in big integers.
 |---|---|---|
 | The hypotheses are exactly the sequences that the definition admits | every sequence over the alphabet is tried as a believed sequence and replayed from the definition | every binary word of length 11 and every ternary word of length 7, for three bases and five settings of the parameters: 413 113 hypotheses |
 | Costs, records and guesses of all hypotheses, their order, and the outcome of the vote | against the reference, after every symbol | every binary word of length 14 and every ternary word of length 8, nothing dropped, and at widths 1 to 5; 160 random sequences over four bases, LZP and Berlekamp-Massey among them |
-| The two theorems and the two corollaries of `src/noise.rs` | asserted for every hypothesis of the reference; the bound of the vote also as an inequality between integers | every short word above; Theorem 2 and Corollary 1 also after every symbol of long runs with 3 to 16 copies, over LZP at four rates of noise and over Berlekamp-Massey at three |
+| The two theorems and the two corollaries of `src/noise.rs` | asserted for every hypothesis of the reference; the bound of the vote also as an inequality between integers | every short word above; Theorem 2 and Corollary 1 also after every symbol of long runs with 3 to 16 copies, over LZP at four rates of noise, and over Berlekamp-Massey and ACP at three |
 | In a vote of `wm` a tolerant predictor errs as it does alone | asserted | two sequences of 5 000 symbols |
 
 The whole table is in [NOISE.md](NOISE.md), §5.
 
 ### Do the tests have teeth?
 
-`examples/mutation_testing.rs` injects 172 deliberate one-line bugs, one at a
-time, and re-runs a fast subset of the tests: 47 in the Lempel-Ziv code
+`examples/mutation_testing.rs` injects 228 deliberate one-line bugs, one at a
+time, and re-runs a fast subset of the tests: 53 in the Lempel-Ziv code
 (off-by-one errors in `rank`, in the sentinel shift and in the interval
 update, stale tree summaries, a wrong split order, broken labels, wrong
 cancellation, three bugs in the test oracles themselves; and in taking
@@ -699,8 +909,11 @@ that forgets the symbol that caused it), and 38 in the noise-tolerant vote
 and in the generator of the noise (a hypothesis that follows without
 paying, choices that cost nothing, a split one round early or late, a raw
 hypothesis that is dropped, a width that is off by one, bits rounded down,
-the three bound formulas, a changed symbol that may stay the same). All 172
-are caught.
+the three bound formulas, a changed symbol that may stay the same). The
+other 50 are in ACP: sources that start without sharing their weight, votes
+of the losers that are lost, sets cut at the wrong limit, pairs that are
+dropped too late or that a pop does not bring back. All 228 are caught,
+three of them because the tests no longer finish.
 
 Two of the arithmetic bugs survived at first: dropping the bound on the
 neglected tail of a series changes nothing at the precisions P³ works with,
@@ -731,6 +944,8 @@ with `cargo test -- --ignored`, and the mutants with
 | Kosoy II Alg. 3 | `Predict`: the plurality vote | `Tp::ballot`, `Tp::predict` |
 | Kosoy II Alg. 4–6 | `Initialize`, `Preprocess`, `Update` | `Tp::update` |
 | Kosoy II Thm 3.4, Lemma A.8 | mistake bound with explicit constants, state bound | `tp::mistake_bound`, `Tp::width` |
+| Kosoy II Def. 4.1, Thm 4.11, Alg. 7–8; Mayer Lemma B.1, Remark A.6 | equations between arithmetic progressions; a multiplicative vote over them, here for a finite set of steps | `acp::Acp`, `acp::Steps`, `acp::mistake_bound` |
+| Avnery Alg. 1, Lemma 17, for a chain of contexts | the same vote for the steps `(1, 1)` on the run-length BWT | `acp::RlbwtAcp` |
 | Kosoy III Def. 5 and 9, Lemma 18 | layered zipline programs | `seq::LayeredZlp` |
 | Kosoy III Alg. 1–4, 8–9 | `Eval`, `Diverge`, `Initialize`, `Preprocess`, `Update`, `Post-process` | `P3::eval`, `P3::divergence_tables`, `P3::update` |
 | Kosoy III Alg. 5, Lemma 36 | `Bisect`, the exponent `η̂` and the weights `ρ_r` | `exact::Weights` |
@@ -776,21 +991,39 @@ with `cargo test -- --ignored`, and the mutants with
   compatible state; P³'s `Eval` follows the smallest arity; and when no chain
   has a forecast (the time index is itself a modulus) P³ predicts its model's
   own value, which is what makes `P³({k})` agree with TP round by round.
-* **The vote is not from the four papers.** It is the Weighted Majority
+* **LZP counts its votes by runs first.** Avnery's Algorithm 1 asks two rank
+  queries for every symbol of the alphabet. `RlbwtLzp::predict` first walks
+  over the runs of the interval, and turns to the rank queries only if there
+  are more than four runs per symbol. The votes are the same and the bound on
+  the time is too; on texts, where the interval is short and the alphabet is
+  not, it is several times faster.
+* **ACP is not ARC-MUWU.** Kosoy II gives each of the up to `n⁴` equations
+  (Lemma C.3) a weight, doubles the weights of those that were right when the
+  vote was wrong (Algorithm 7, after Joshi et al.), and is of theoretical
+  interest. ACP differs in four ways. It takes a finite set of step pairs, so
+  that a source and the class of its target determine the equation. Equations
+  start only after a mistake, when their first symbol has just been seen, so
+  there are no equations that have never been right. The equations of one
+  start share a fixed weight, whatever their number. And after every round,
+  mistake or not, the weight of those that were wrong goes to those that were
+  right, which is at least a doubling after a mistake. The theorem is proved
+  for this version, in `src/acp/mod.rs`; a finite set of steps gives up the
+  guarantee in terms of `ARC`.
+* **The vote is not from the papers.** It is the Weighted Majority
   algorithm of Littlestone and Warmuth, which Kosoy III §D.2 compares the
   vote inside P³ with, adapted in three ways: with more than two symbols the
   vote is a plurality; an expert that abstains is charged like one that is
   wrong, as in the papers; and `β` is a power of `1/2`, so that the weights
   are compared exactly however far apart they are. The bound `2 m + 1` for
   two experts is proved in `src/wm.rs`.
-* **Noise is not in the four papers.** `Tolerant` follows the construction
+* **Noise is not in the papers.** `Tolerant` follows the construction
   of Ben-David, Pál and Shalev-Shwartz for agnostic online learning, with
   three changes: a run of the base is created when it first differs from
   another, and shares the weight of its parent; the shares follow Laplace's
   rule on what the run has done so far, instead of being equal; and all but
   16 runs are dropped, which their analysis does not cover. The first bound
   of the theorem survives the third change, the second does not.
-* **Taking symbols back is in neither paper.** A drafter guesses several
+* **Taking symbols back is not in the papers.** A drafter guesses several
   symbols ahead by feeding a predictor its own guesses, and then takes back
   the wrong ones. `with_undo(depth)` makes `RlbwtState`, `RlbwtLzp` and
   `RlbwtLzm` keep what their last `depth` updates overwrote, and `pop`
@@ -813,6 +1046,7 @@ with `cargo test -- --ignored`, and the mutants with
 ## Using it
 
 ```rust
+use strpred::acp::Acp;
 use strpred::bm::BerlekampMassey;
 use strpred::lzp::{RlbwtLzm, RlbwtLzp};
 use strpred::noise::Tolerant;
@@ -838,7 +1072,18 @@ assert_eq!(stats.mistakes, 34);                // the theorem allows 460
 let stats = strpred::run(&mut P3::new(&[2, 3]), (0..10_000).map(seq::thue_morse));
 assert_eq!(stats.mistakes, 60);
 
-// One predictor for every kind of sequence above: the vote.
+// Copies along arithmetic progressions need no base, and no position zero:
+// the same sequence after 100 random bits.
+let late = [seq::random(2, 5, 100), seq::take(seq::thue_morse, 10_000)].concat();
+let stats = strpred::run(&mut Acp::new(), late.iter().copied());
+assert_eq!(stats.mistakes, 67);                // 50 of them in the 100 bits; LZP 150, P³({2}) 125
+
+// A counter in records of 12 bits. Nobody says how long the records are.
+let counter = (0..12_000).map(|t| ((1000 + t / 12) >> (11 - t % 12) & 1) as u32);
+let stats = strpred::run(&mut Acp::new(), counter);
+assert_eq!(stats.mistakes, 80);                // LZP 5 981, P³({2, 3}) 367
+
+// One predictor for several kinds of sequences: the vote.
 let mut vote = WeightedMajority::new().with(RlbwtLzp::new()).with(P3::new(&[2, 3]));
 let stats = strpred::run(&mut vote, (0..10_000).map(seq::thue_morse));
 assert_eq!(stats.mistakes, 62);                // LZP 102, P³ 60; at most 2 · 60 + 1
@@ -886,9 +1131,10 @@ assert_eq!(passes, 11_203);                    // at most ⌈100 000 / 9⌉ + LZ
 ```
 
 Symbols are `u32`; the alphabet does not have to be declared. TP takes its
-base, P³ its set of arities, BM a prime that is larger than every symbol
-(and, in a vote, a cap), the vote its experts, and `Tolerant` its base;
-nothing else is configured. See `examples/quickstart.rs`.
+base, P³ its set of arities, ACP a set of step pairs if the default one does
+not fit, BM a prime that is larger than every symbol (and, in a vote, a cap),
+the vote its experts, and `Tolerant` its base; nothing else is configured. See
+`examples/quickstart.rs`.
 
 ## Layout
 
@@ -900,6 +1146,9 @@ src/rle/btree.rs       the dynamic run-length string: B+-trees, labels, majority
 src/rle/mod.rs         the IncrementalRle / AugmentedRle interface, NaiveRle
 src/tp.rs              Tabular Plurality (Kosoy II, Algorithms 1-6)
 src/p3.rs              Path Plurality of Pluralities (Kosoy III, Algorithms 1-9)
+src/acp/mod.rs         Arithmetic-Copy Plurality: the predictor, its theorem and the proofs
+src/acp/sets.rs        ACP for any step pairs, on sets of positions
+src/acp/rlbwt.rs       LZ-ACP: the pair (1, 1), on the run-length BWT
 src/exact.rs           big naturals, interval arithmetic, the weights of P³
 src/bm.rs              Berlekamp-Massey as an online predictor
 src/wm.rs              the Weighted Majority vote over any of the predictors
@@ -909,6 +1158,7 @@ src/bwt.rs             brute-force BWT (test oracle)
 src/seq.rs             exact sequence generators
 src/bin/lzp_report.rs      the experiments on LZP and LZM
 src/bin/digits_report.rs   the experiments on TP, P³, BM and the vote
+src/bin/acp_report.rs      the experiments on ACP
 src/bin/noise_report.rs    the experiments with noise (NOISE.md)
 tests/                 differential, exhaustive, invariant and bound tests
 examples/              quickstart, mutation testing
@@ -940,16 +1190,20 @@ figures/               the figures of NEURAL.md
 3. **Speed of P³** on the sequences it does predict: its vote is recomputed
    from scratch at every round, in exact arithmetic, although the set of
    chains changes rarely.
-4. Speed of LZP: queries that do not build root-to-leaf paths, shared lookups
-   across the symbols of a prediction, and counting votes by scanning the runs
-   of the interval so that LZP stops paying for the alphabet size.
+4. Speed of LZP: queries that do not build root-to-leaf paths, and shared
+   lookups across the symbols of a prediction. Counting votes by scanning the
+   runs of the interval is done: a byte of 301 KB of text takes 7.2 µs instead
+   of 44.1. The times of LZP in the other tables are from before that, but for
+   those next to ACP.
 5. **Noise inside the predictors.** `Tolerant` handles a few wrong symbols
    from the outside, for LZP and for short linear recurrences
    ([NOISE.md](NOISE.md)). Open on that side: a rule for the copies to keep
    under which the bound in `m + k` survives; what a changed symbol costs
    when there are many, which is 1.7 mistakes on average at 5% and more
    than it costs Chronos-2; TP and P³, whose state and time grow with every
-   changed symbol and which would have to forget; copies that start afresh
+   changed symbol and which would have to forget (on random automata with 5%
+   changed TP, told the base, is ahead of the tolerant ACP as it is, so this
+   is the promising way there); copies that start afresh
    at later positions, for bases that need a clean stretch to learn;
    insertions and deletions.
 6. **Towards forecasting benchmarks**: real values. Cut into symbols, a
@@ -974,3 +1228,15 @@ figures/               the figures of NEURAL.md
    predictors do not (about two thirds of what they lose on the outputs of
    programs is lost on the first 16 symbols), and TP and P³ at a bounded
    cost on long sequences outside their class (item 1).
+8. **ACP**: steps that grow with the sequence. A pair has nothing to predict
+   before the sequence is longer than its larger step, so a pair that is added
+   then costs nothing until then, and the theorem holds with the number of
+   pairs that were added; what is open is the time. Less time and memory on
+   sequences that it does not understand: random bits cost 1.2 ms a symbol, and
+   with noise the 16 copies of the tolerant one cost 4 to 9 ms. The
+   vote should have it as an expert: on the 36 sequences of 2¹⁴ symbols of
+   `experiments/arithmetic-copying/` of the workspace the vote of LZP, P³ and
+   Berlekamp-Massey makes 18 619 mistakes, and 5 660 with ACP as a fourth. On
+   random members of eight classes that had no part in the choice of its steps
+   the means add up to 3 585 without it and 1 074 with it
+   ([NOISE.md](NOISE.md) §3.8, where the vote has the tolerant experts).

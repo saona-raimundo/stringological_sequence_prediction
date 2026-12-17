@@ -673,6 +673,35 @@ impl<A: Augment> Tree<A> {
         acc
     }
 
+    /// Calls `f(run, length)` on the runs of the positions `lo..hi` of the
+    /// subtree of `x` (counted from the start of that subtree), cut to this
+    /// range, from left to right. Returns false when there are more than
+    /// `most` of them, and stops there; `most` becomes what is left of it.
+    fn scan_range(&self, x: u32, lo: u64, hi: u64, most: &mut usize, f: &mut dyn FnMut(u32, u64)) -> bool {
+        let node = &self.nodes[x as usize];
+        let mut start = 0;
+        for e in &node.e {
+            if start >= hi {
+                break;
+            }
+            let end = start + e.w;
+            if end > lo {
+                if !node.leaf {
+                    if !self.scan_range(e.id, lo.saturating_sub(start), hi.min(end) - start, most, f) {
+                        return false;
+                    }
+                } else if *most == 0 {
+                    return false;
+                } else {
+                    *most -= 1;
+                    f(e.id, end.min(hi) - start.max(lo));
+                }
+            }
+            start = end;
+        }
+        true
+    }
+
     /// Calls `f` on every leaf entry, from left to right.
     fn for_each_leaf(&self, x: u32, f: &mut dyn FnMut(&Entry<A>)) {
         let node = &self.nodes[x as usize];
@@ -1045,6 +1074,16 @@ impl<A: Augment> IncrementalRle for BTreeRle<A> {
 
     fn for_each_run(&self, f: &mut dyn FnMut(Symbol, u64)) {
         self.l_tree.for_each_leaf(self.l_tree.root, &mut |e| f(self.runs.sym[e.id as usize], e.w));
+    }
+
+    /// One descent in the L-tree, to its part that holds the range.
+    fn runs_in(&self, a: u64, b: u64, mut most: usize, f: &mut dyn FnMut(Symbol, u64)) -> bool {
+        assert!(a <= b && b <= self.l_tree.total, "range out of bounds");
+        // An empty range may lie inside a run.
+        a == b
+            || self.l_tree.scan_range(self.l_tree.root, a, b, &mut most, &mut |run, length| {
+                f(self.runs.sym[run as usize], length)
+            })
     }
 }
 

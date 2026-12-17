@@ -70,6 +70,13 @@ pub trait IncrementalRle {
     /// Calls `f(symbol, length)` for every run of `L`, from left to right.
     fn for_each_run(&self, f: &mut dyn FnMut(Symbol, u64));
 
+    /// Calls `f(symbol, length)` for the runs of `L[a..b]`, cut to this
+    /// range, from left to right, for `0 <= a <= b <= N`. Returns whether
+    /// there were no more than `most` runs; if there are more, it calls `f`
+    /// for the first `most` of them. Not in the paper: it is the faster way
+    /// to count the symbols of a range with few runs.
+    fn runs_in(&self, a: u64, b: u64, most: usize, f: &mut dyn FnMut(Symbol, u64)) -> bool;
+
     /// The string, spelled out. Linear in `N`: for tests and debugging.
     fn to_vec(&self) -> Vec<Symbol> {
         let mut out = Vec::with_capacity(self.len() as usize);
@@ -155,6 +162,14 @@ impl IncrementalRle for NaiveRle {
         }
     }
 
+    fn runs_in(&self, a: u64, b: u64, most: usize, f: &mut dyn FnMut(Symbol, u64)) -> bool {
+        let runs: Vec<&[Symbol]> = self.data[a as usize..b as usize].chunk_by(|c, d| c == d).collect();
+        for run in runs.iter().take(most) {
+            f(run[0], run.len() as u64);
+        }
+        runs.len() <= most
+    }
+
     fn to_vec(&self) -> Vec<Symbol> {
         self.data.clone()
     }
@@ -202,5 +217,16 @@ mod tests {
         let mut runs = Vec::new();
         l.for_each_run(&mut |c, e| runs.push((c, e)));
         assert_eq!(runs, vec![(3, 1), (5, 3), (9, 1)]);
+        for (a, b, most, expected) in [
+            (0, 5, 3, vec![(3, 1), (5, 3), (9, 1)]),
+            (0, 5, 2, vec![(3, 1), (5, 3)]),
+            (2, 5, 2, vec![(5, 2), (9, 1)]),
+            (2, 3, 1, vec![(5, 1)]),
+            (4, 4, 0, vec![]),
+        ] {
+            let mut runs = Vec::new();
+            let all = l.runs_in(a, b, most, &mut |c, e| runs.push((c, e)));
+            assert_eq!((all, runs), ((a, b, most) != (0, 5, 2), expected), "{a}..{b}, {most}");
+        }
     }
 }

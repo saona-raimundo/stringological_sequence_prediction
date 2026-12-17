@@ -171,6 +171,21 @@ impl<R: IncrementalRle> RlbwtState<R> {
         self.b - self.a - 1
     }
 
+    /// The symbols with votes, in order, and their votes: what
+    /// [`votes_for`](Self::votes_for) says, found by visiting the runs of the
+    /// interval. `None` if it has more than `most` runs.
+    fn votes_by_run(&self, most: usize) -> Option<Vec<(Symbol, u64)>> {
+        let mut votes = Vec::new();
+        let all = self.rle.runs_in(self.a, self.b - 1, most, &mut |c, length| votes.push((c, length)));
+        votes.sort_unstable();
+        votes.dedup_by(|next, kept| {
+            let same = next.0 == kept.0;
+            kept.1 += if same { next.1 } else { 0 };
+            same
+        });
+        all.then_some(votes)
+    }
+
     /// Reads the symbol `c`: Algorithm 1, lines 2 and 4-9. Returns whether
     /// `c` occurs in the history for the first time (line 3).
     pub fn push(&mut self, c: Symbol) -> bool {
@@ -237,6 +252,9 @@ impl<R: IncrementalRle> RlbwtState<R> {
 /// and a prediction `O(σ log r)`, where `r` is the number of runs of the BWT
 /// and `σ` the number of distinct symbols; the space is `O(r)` words. For a
 /// history with `z` phrases, `r = O(z log z log n)` (Avnery 2026, Lemma 20).
+/// A prediction first visits up to `4 σ` runs of the interval, and counts
+/// with rank queries only if there are more: when the current phrase is long
+/// the interval has few runs, and then the alphabet does not matter.
 ///
 /// Ties between symbols are broken towards the smallest symbol. With
 /// [`with_alphabet`](Self::with_alphabet), all the symbols of the declared
@@ -326,11 +344,16 @@ impl<R: IncrementalRle> Predictor for RlbwtLzp<R> {
     /// Algorithm 1, lines 10-16.
     fn predict(&self) -> Option<Symbol> {
         let mut best: Option<(u64, Symbol)> = None;
-        for &c in &self.candidates {
-            let v = self.state.votes_for(c);
+        let mut count = |c, v| {
             if best.is_none_or(|(most, sym)| v > most || (v == most && c < sym)) {
                 best = Some((v, c));
             }
+        };
+        match self.state.votes_by_run(4 * self.candidates.len()) {
+            // Somebody votes: the symbols without votes do not matter.
+            Some(votes) if !votes.is_empty() => votes.into_iter().for_each(|(c, v)| count(c, v)),
+            Some(_) => self.candidates.iter().for_each(|&c| count(c, 0)),
+            None => self.candidates.iter().for_each(|&c| count(c, self.state.votes_for(c))),
         }
         best.map(|(_, c)| c)
     }
@@ -544,6 +567,38 @@ mod tests {
         m.update(Symbol::from(b'c'));
         m.update(Symbol::from(b'c'));
         assert_eq!(m.predict(), Some(Symbol::from(b'c')));
+    }
+
+    /// Votes counted by visiting runs are those of the rank queries, and
+    /// the guess does not depend on which of the two is used.
+    #[test]
+    fn votes_by_run_are_the_votes() {
+        let (mut by_run, mut by_rank) = (0, 0);
+        for (sigma, seed) in [(2, 1), (3, 2), (30, 3)] {
+            let mut p = RlbwtLzp::new();
+            for c in crate::seq::random(sigma, seed, 400) {
+                let votes: Vec<(Symbol, u64)> = p.votes().into_iter().filter(|&(_, v)| v > 0).collect();
+                let runs = {
+                    let mut runs = 0;
+                    let rows = p.state.bwt()[p.state.a as usize..p.state.b as usize].to_vec();
+                    rows.into_iter().flatten().fold(None, |last, c| {
+                        runs += usize::from(last != Some(c));
+                        Some(c)
+                    });
+                    runs
+                };
+                for most in [0, runs.max(1) - 1, runs, usize::MAX] {
+                    let expected = (runs <= most).then(|| votes.clone());
+                    assert_eq!(p.state.votes_by_run(most), expected, "{runs} runs, at most {most}");
+                }
+                let most = votes.iter().map(|v| v.1).max();
+                let guess = votes.iter().find(|v| Some(v.1) == most).map(|v| v.0);
+                assert_eq!(p.predict(), guess.or(p.candidates.iter().copied().min()));
+                *if runs <= 4 * p.candidates.len() { &mut by_run } else { &mut by_rank } += 1;
+                p.update(c);
+            }
+        }
+        assert!(by_run > 100 && by_rank > 100, "{by_run} and {by_rank}");
     }
 
     #[test]

@@ -25,6 +25,25 @@ fn compare<A: Augment>(fast: &BTreeRle<A>, slow: &NaiveRle, probes: &[Symbol], r
             assert_eq!(fast.lf(c, i), slow.lf(c, i), "lf({c}, {i})");
         }
     }
+    // The runs of a range: all of them, and no more than a few.
+    let ranges: Vec<(u64, u64)> = if exhaustive && n <= 40 {
+        (0..=n).flat_map(|a| (a..=n).map(move |b| (a, b))).collect()
+    } else {
+        let mut range = || {
+            let a = rng.below(n + 1);
+            (a, a + rng.below(n - a + 1))
+        };
+        vec![range(), range(), range(), (0, n)]
+    };
+    for (a, b) in ranges {
+        for most in [usize::MAX, rng.below(5) as usize] {
+            let runs = |l: &dyn IncrementalRle| {
+                let mut runs = vec![];
+                (l.runs_in(a, b, most, &mut |c, length| runs.push((c, length))), runs)
+            };
+            assert_eq!(runs(fast), runs(slow), "the runs of {a}..{b}, at most {most}");
+        }
+    }
     if exhaustive {
         assert_eq!(fast.to_vec(), slow.to_vec());
         for i in 0..n {
