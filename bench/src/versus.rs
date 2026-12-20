@@ -474,6 +474,34 @@ pub fn guesses(name: &str, suite: &Suite, out: &mut impl Write) {
     }
 }
 
+/// Writes, for every sequence of a suite, the `horizon` symbols that come
+/// next by one of the crate's predictors: it reads the sequence, then is
+/// fed its own guesses. One line per sequence, as `guesses` writes them.
+///
+/// Panics if the predictor has no guess, which the predictors of the crate
+/// only do before their first symbol: an empty sequence has no forecast.
+pub fn rollout(name: &str, horizon: usize, suite: &Suite, out: &mut impl Write) {
+    for row in &suite.rows {
+        let mut predictor = named(name, row.alphabet);
+        for &c in &row.x {
+            predictor.update(c);
+        }
+        let mut line = String::with_capacity(2 * horizon);
+        for step in 0..horizon {
+            let guess = predictor
+                .predict()
+                .unwrap_or_else(|| panic!("{name} has no guess for {} after {} symbols", row.name, row.x.len() + step));
+            if !line.is_empty() {
+                line.push(' ');
+            }
+            line.push_str(&guess.to_string());
+            predictor.update(guess);
+        }
+        writeln!(out, "{line}").expect("the output");
+        out.flush().expect("the output");
+    }
+}
+
 /// What a program answered for one sequence.
 pub struct Answer {
     pub guesses: Vec<Option<Symbol>>,
@@ -1113,5 +1141,109 @@ mod tests {
         let mut out = Vec::new();
         export(&suite, &mut out);
         assert_eq!(String::from_utf8(out).unwrap(), "3 4 0 2 1 1\n");
+    }
+
+    /// A suite of the given sequences, each with its alphabet.
+    fn suite_of(sequences: Vec<(u32, Vec<Symbol>)>) -> Suite {
+        let rows = sequences
+            .into_iter()
+            .enumerate()
+            .map(|(i, (alphabet, x))| Row {
+                name: format!("sequence {}", i + 1),
+                control: false,
+                group: 0,
+                alphabet,
+                x,
+            })
+            .collect();
+        Suite {
+            title: String::new(),
+            rows,
+            groups: vec![String::new()],
+            by_row: true,
+            percent: false,
+            own: Vec::new(),
+            backoff: 2,
+        }
+    }
+
+    /// The lines of a written output, as numbers.
+    fn numbers(out: Vec<u8>) -> Vec<Vec<i64>> {
+        let text = String::from_utf8(out).unwrap();
+        text.lines().map(|line| line.split_whitespace().map(|t| t.parse().unwrap()).collect()).collect()
+    }
+
+    #[test]
+    fn a_rollout_is_what_the_predictor_guesses_when_fed_its_own_guesses() {
+        // Against `guesses`, another path: on the sequence followed by its
+        // rollout, the guesses at the rollout's positions are the rollout.
+        let mut state = 12345u64;
+        let mut random = |alphabet: u32, n: usize| -> Vec<Symbol> {
+            (0..n)
+                .map(|_| {
+                    state = state.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+                    ((state >> 33) % u64::from(alphabet)) as Symbol
+                })
+                .collect()
+        };
+        let mut sequences = vec![
+            (3, (0..90).map(|t| [0, 1, 1, 0, 2][t % 5]).collect::<Vec<Symbol>>()),
+            (2, (0..64u32).map(|t| t.count_ones() % 2).collect()),
+            (1, vec![0]),
+        ];
+        sequences.push((4, random(4, 70)));
+        sequences.push((2, random(2, 50)));
+        let horizon = 24;
+        for name in ["lzp", "lzm", "tlzp", "bm", "tp2", "p3", "vote", "tvote", "majority"] {
+            let suite = suite_of(sequences.clone());
+            let mut out = Vec::new();
+            rollout(name, horizon, &suite, &mut out);
+            let rolled = numbers(out);
+            assert_eq!(rolled.len(), sequences.len(), "{name}: one line per sequence");
+            let extended = suite_of(
+                sequences
+                    .iter()
+                    .zip(&rolled)
+                    .map(|((alphabet, x), r)| {
+                        let mut y = x.clone();
+                        y.extend(r.iter().map(|&c| c as Symbol));
+                        (*alphabet, y)
+                    })
+                    .collect(),
+            );
+            let mut out = Vec::new();
+            guesses(name, &extended, &mut out);
+            for (((_, x), r), g) in sequences.iter().zip(&rolled).zip(numbers(out)) {
+                assert_eq!(r.len(), horizon, "{name}");
+                assert_eq!(&g[x.len()..], &r[..], "{name}: the rollout is not what the predictor guesses");
+            }
+        }
+    }
+
+    #[test]
+    fn a_shorter_rollout_is_the_start_of_a_longer_one() {
+        let suite = suite_of(vec![(3, vec![2, 0, 1, 2, 2, 0, 1]), (2, vec![1, 1, 0])]);
+        let (mut short, mut long) = (Vec::new(), Vec::new());
+        rollout("tvote", 5, &suite, &mut short);
+        rollout("tvote", 17, &suite, &mut long);
+        for (s, l) in numbers(short).iter().zip(numbers(long)) {
+            assert_eq!(s[..], l[..5]);
+        }
+    }
+
+    #[test]
+    fn lzp_rolls_a_period_out() {
+        let period = [0, 1, 1, 0, 2];
+        let x: Vec<Symbol> = (0..40).map(|t| period[t % 5]).collect();
+        let mut out = Vec::new();
+        rollout("lzp", 13, &suite_of(vec![(3, x)]), &mut out);
+        let expected: Vec<i64> = (40..53).map(|t| i64::from(period[t % 5])).collect();
+        assert_eq!(numbers(out), vec![expected]);
+    }
+
+    #[test]
+    #[should_panic(expected = "lzp has no guess for sequence 1 after 0 symbols")]
+    fn an_empty_sequence_has_no_rollout() {
+        rollout("lzp", 3, &suite_of(vec![(2, Vec::new())]), &mut Vec::new());
     }
 }

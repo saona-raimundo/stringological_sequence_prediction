@@ -434,6 +434,12 @@ fn main() {
             let out = std::io::stdout();
             versus::guesses(&args[1], &versus::suite(&args[2..]), &mut std::io::BufWriter::new(out.lock()));
         }
+        Some("rollout") if args.len() >= 4 => {
+            let horizon: usize = args[2].parse().expect("a horizon: a number of symbols");
+            let out = std::io::stdout();
+            let suite = versus::suite(&args[3..]);
+            versus::rollout(&args[1], horizon, &suite, &mut std::io::BufWriter::new(out.lock()));
+        }
         Some("sampled") if args.len() >= 3 => {
             let context: usize = args[1].parse().expect("a number of symbols");
             let cut = args.iter().position(|a| a == "--").unwrap_or(args.len());
@@ -458,7 +464,7 @@ fn main() {
         }
         _ => {
             eprintln!(
-                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP] | sample [--test PREFIX | --trace] SOURCE SEED COUNT LENGTH | regret TEST_PREFIX [options] [-- NAME=PREFIX...]"
+                "usage: strpred-bench corpus TITLE FILE... | large TITLE FILE... | synthetic [EXP] | oeis SEQ_DIR [MIN_TERMS [CSV]] | export SUITE... | guess PREDICTOR SUITE... | rollout PREDICTOR HORIZON SUITE... | versus [--programs-only] SUITE... -- NAME=GUESSES... | sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES... | agree GUESSES GUESSES [SKIP] | sample [--test PREFIX | --trace] SOURCE SEED COUNT LENGTH | regret TEST_PREFIX [options] [-- NAME=PREFIX...]"
             );
             std::process::exit(2);
         }

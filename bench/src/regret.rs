@@ -86,8 +86,9 @@ impl TestSet {
         }
         assert_eq!(family.len(), rows.len(), "{prefix}.meta: one line per sequence");
         let theta = fs::read(format!("{prefix}.theta")).ok().map(|bytes| {
-            let mut numbers =
-                bytes.chunks_exact(4).map(|b| f64::from(f32::from_le_bytes(b.try_into().expect("four bytes"))));
+            let (floats, rest) = bytes.as_chunks::<4>();
+            assert!(rest.is_empty(), "{prefix}.theta: four bytes per probability");
+            let mut numbers = floats.iter().map(|&b| f64::from(f32::from_le_bytes(b)));
             let theta: Vec<Vec<f64>> = rows.iter().map(|x| numbers.by_ref().take(x.len()).collect()).collect();
             assert!(
                 numbers.next().is_none() && theta.iter().zip(&rows).all(|(p, x)| p.len() == x.len()),
@@ -493,7 +494,9 @@ impl Program {
             fs::read(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
         };
         let floats = |bytes: Vec<u8>| -> Vec<f32> {
-            bytes.chunks_exact(4).map(|b| f32::from_le_bytes(b.try_into().expect("four bytes"))).collect()
+            let (floats, rest) = bytes.as_chunks::<4>();
+            assert!(rest.is_empty(), "{prefix}: a file of 32-bit floats, four bytes each");
+            floats.iter().map(|&b| f32::from_le_bytes(b)).collect()
         };
         let log_probability = floats(read("lp"));
         let most_probable = read("arg");

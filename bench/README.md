@@ -111,7 +111,7 @@ with a share `RATE` of their symbols changed, and the tolerant predictors of
 `oeis SEQ_DIR MIN_TERMS`, `lists DIR MIN LIMIT` (OEIS term lists) and
 `lines FILE`.
 
-Three more commands:
+Four more commands:
 
 * `guess PREDICTOR SUITE...` writes the guesses of one of the crate's own
   predictors (`lzp`, `lzm`, `tp2`, `tp3`, `tp6`, `p3`, `bm`, `vote`,
@@ -119,6 +119,11 @@ Three more commands:
   same format, so that a slow run is made once;
   `versus --programs-only SUITE... -- NAME=GUESSES...` then builds a table
   from files alone.
+* `rollout PREDICTOR HORIZON SUITE...` forecasts: the predictor reads each
+  sequence, then is fed its own guesses for `HORIZON` more symbols, which
+  it writes one line per sequence. A predictor with no guess (before its
+  first symbol) stops it with an error. The multi-step forecasts of the
+  probes on real values, which are not in this repository, are made so.
 * `sampled CONTEXT [--own A,B] SUITE... -- NAME=GUESSES...` is for programs
   that only answer at some positions (the forecasting models): it compares
   there, and also runs the crate's predictors afresh on the `CONTEXT`
