@@ -466,9 +466,9 @@ reaches is in the next one.
   records of 12, 16 and 40 bits, where P³, told arities that fit each width,
   makes 505, 275 and 539, and LZP 24 820, 30 325 and 11 441. The pair `(d, d)`
   for the width `d` of the records would be enough: alone it makes 63, 57 and
-  53 (`records` in `experiments/arithmetic-copying/` of the workspace). A
-  width of 40 is not among the steps: there `(8, 8)` alone makes 118, and all
-  the pairs together 82.
+  53 (`records` in `experiments/arithmetic-copying/`, a probe outside this
+  repository). A width of 40 is not among the steps: there `(8, 8)` alone makes
+  118, and all the pairs together 82.
 * **So it is on interleaved sequences and the Champernowne word**, whose
   records grow: 65, 61 and 52 mistakes on the three interleavings, where P³
   makes 2 087, 340 and 1 085, and 807 on the Champernowne word, where P³ makes
@@ -635,7 +635,7 @@ ACP drops its longest steps when its sources take more than 32 MiB and 1 KiB for
 
 ### Files
 
-The share of the bytes that was not predicted, and µs/byte. The files are made from the history of this repository up to commit `193cf4a`, by `experiments/arithmetic-copying/texts.sh` of the workspace: its documents, its Rust code, and all versions of four of its files one after the other.
+The share of the bytes that was not predicted, and µs/byte. The files are made from the history of this repository up to commit `193cf4a`, by `experiments/arithmetic-copying/texts.sh`, a script outside this repository: its documents, its Rust code, and all versions of four of its files one after the other.
 
 | file | bytes | LZP | µs | LZM | µs | LZ-ACP | µs | LZ-ACP, doubling starts | µs | LZ-ACP, every start | µs |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|

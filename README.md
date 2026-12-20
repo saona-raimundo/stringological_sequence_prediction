@@ -1,5 +1,10 @@
 # strpred — stringological sequence prediction
 
+[![Download](https://img.shields.io/crates/d/strpred)](https://crates.io/crates/strpred)
+[![License](https://img.shields.io/crates/l/strpred)](https://github.com/saona-raimundo/stringological_sequence_prediction)
+[![Docs](https://docs.rs/strpred/badge.svg)](https://docs.rs/strpred/)
+[![Crate](https://img.shields.io/crates/v/strpred.svg)](https://crates.io/crates/strpred)
+
 Online next-symbol predictors with **provable mistake bounds** on highly
 repetitive sequences, in safe Rust with no dependencies.
 
@@ -27,6 +32,9 @@ that is *trained* buys over predictors that are not, and what it costs.
 [NEURAL.md](NEURAL.md) puts them next to the Transformer of *Learning
 Universal Predictors* (Grau-Moya et al., ICML 2024), in the design of that
 paper.
+
+**⚠ Notice:** This is an AI-coder project, i.e.: the AI is the main coder,
+while I set the research direction.
 
 ## Status
 
@@ -1045,6 +1053,8 @@ with `cargo test -- --ignored`, and the mutants with
 
 ## Using it
 
+Add it with `cargo add strpred`. It needs Rust 1.88 or later.
+
 ```rust
 use strpred::acp::Acp;
 use strpred::bm::BerlekampMassey;
@@ -1235,8 +1245,12 @@ figures/               the figures of NEURAL.md
    sequences that it does not understand: random bits cost 1.2 ms a symbol, and
    with noise the 16 copies of the tolerant one cost 4 to 9 ms. The
    vote should have it as an expert: on the 36 sequences of 2¹⁴ symbols of
-   `experiments/arithmetic-copying/` of the workspace the vote of LZP, P³ and
-   Berlekamp-Massey makes 18 619 mistakes, and 5 660 with ACP as a fourth. On
-   random members of eight classes that had no part in the choice of its steps
-   the means add up to 3 585 without it and 1 074 with it
+   `experiments/arithmetic-copying/`, a probe outside this repository, the vote
+   of LZP, P³ and Berlekamp-Massey makes 18 619 mistakes, and 5 660 with ACP as
+   a fourth. On random members of eight classes that had no part in the choice
+   of its steps the means add up to 3 585 without it and 1 074 with it
    ([NOISE.md](NOISE.md) §3.8, where the vote has the tolerant experts).
+
+## Licence
+
+Any of MIT, Apache-2.0, CC0-1.0 or the Unlicense, at your option.

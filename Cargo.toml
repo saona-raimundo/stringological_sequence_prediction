@@ -1,9 +1,21 @@
 [package]
 name = "strpred"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
+rust-version = "1.88" # update by running > cargo-msrv find
+authors = ["Raimundo Saona <raimundo.saona@gmail.com>"]
+license = "MIT OR Unlicense OR CC0-1.0 OR Apache-2.0"
+readme = "README.md"
+repository = "https://github.com/saona-raimundo/stringological_sequence_prediction"
+documentation = "https://docs.rs/strpred"
 description = "Stringological sequence prediction: online predictors with provable mistake bounds for highly repetitive sequences"
-publish = false
+keywords = ["sequence-prediction", "online-learning", "mistake-bound", "lempel-ziv", "bwt"]
+categories = ["algorithms", "science", "mathematics"]
+# The benchmark harness is a separate crate that depends on this one by path,
+# with its drivers for other people's predictors and the runs of NEURAL.md;
+# the figures are NEURAL.md's, 1.5 MB of them. Neither is needed to build or
+# use the crate: they stay in the repository.
+exclude = ["bench", "figures"]
 
 # No dependencies, on purpose: the whole crate is safe Rust on top of `std`,
 # and `unsafe` is rejected at compile time in every target of the package.

@@ -983,10 +983,10 @@ which another predictor wins.
 
 **With ACP among the experts.** The same comparison for a vote of four: the
 tolerant LZP, the tolerant ACP of §3.8, P³ and the tolerant Berlekamp-Massey.
-(The runs are those of `votes` in `experiments/arithmetic-copying/` of the
-workspace, where the columns for LZP, P³, the tolerant LZP, the tolerant
-Berlekamp-Massey and the vote of §3.5 come out as in the tables above, at every
-rate.)
+(The runs are those of `votes` in `experiments/arithmetic-copying/`, a probe
+outside this repository, where the columns for LZP, P³, the tolerant LZP, the
+tolerant Berlekamp-Massey and the vote of §3.5 come out as in the tables above,
+at every rate.)
 
 | sequence | no noise: best of the others | vote of §3.5 | **vote of four** | 1% changed: best of the others | vote of §3.5 | **vote of four** | 5% changed: best of the others | vote of §3.5 | **vote of four** |
 |---|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -1131,9 +1131,9 @@ Without noise:
 **With ACP in the vote, and from the window alone.** The vote of §3.5 and the
 vote of four (§4.1) at the same positions, having read the whole past, and
 starting afresh from the 2 048 symbols of the window, as the models do. (The runs
-are those of `models` in `experiments/arithmetic-copying/` of the workspace. The
-columns for LZP, the tolerant LZP and the vote of §3.5 with the whole past come
-out as above.)
+are those of `models` in `experiments/arithmetic-copying/`, a probe outside this
+repository. The columns for LZP, the tolerant LZP and the vote of §3.5 with the
+whole past come out as above.)
 
 | changed | sequences | positions | with a changed symbol | Chronos-2 | TimesFM 3.0 | vote of §3.5, whole past | **vote of four, whole past** | vote of §3.5, from the window | **vote of four, from the window** |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -1270,4 +1270,4 @@ cargo run --release --bin acp_report -- --table 5
 prints the first two tables of §3.8; tables 8 and 7 are its third and fifth
 (on 8 cores 4, 30 and 7 minutes). The votes with ACP of §3.8 and §4.1 and the
 positions of §4.2 are those of `fresh`, `votes` and `models` in
-`experiments/arithmetic-copying/` of the workspace.
+`experiments/arithmetic-copying/`, a probe outside this repository.

@@ -1,0 +1,65 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      # Every predictor against an oracle written from its definition: in
+      # lockstep, exhaustively on short words, with the papers' invariants and
+      # the mistake bounds asserted after every symbol. The three longest runs
+      # are #[ignore]d; `cargo test -- --ignored` runs them.
+      - run: cargo test
+      # The documentation as docs.rs builds it, with rustdoc's warnings as
+      # errors: a link to a private item, or to nothing, is broken there.
+      - run: cargo doc --no-deps
+        env:
+          RUSTDOCFLAGS: -D warnings
+
+  # The declared rust-version is a promise; check it holds rather than
+  # discovering otherwise from a bug report.
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: msrv
+        run: echo "version=$(cargo metadata --format-version 1 --no-deps | jq -r '.packages[0].rust_version')" >> "$GITHUB_OUTPUT"
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ steps.msrv.outputs.version }}
+      - run: cargo check --all-targets
+
+  # The benchmark harness is a consumer of the crate: a crate of its own that
+  # depends on this one by path, and is not published. Its tests need the
+  # system's gzip, bzip2 and xz, which GitHub's Ubuntu image has; its runs
+  # need data and other people's programs, which CI does not fetch.
+  bench:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: bench
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: bench
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test

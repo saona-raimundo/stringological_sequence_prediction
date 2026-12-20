@@ -70,9 +70,9 @@ fn check_ballot(vote: &WeightedMajority, shrink: &Nat) {
     let ballot = vote.ballot();
     let (n, bits) = (vote.len(), vote.penalty_bits());
     assert_eq!((ballot.votes.len(), ballot.mistakes.len()), (n, n));
-    for i in 0..n {
-        assert_eq!(ballot.mistakes[i], vote.mistakes(i));
-        assert!(ballot.mistakes[i] <= vote.rounds());
+    for (i, &mistakes) in ballot.mistakes.iter().enumerate() {
+        assert_eq!(mistakes, vote.mistakes(i));
+        assert!(mistakes <= vote.rounds());
     }
     let top = ballot.mistakes.iter().copied().max().unwrap_or(0);
     let scale = i128::from(bits) * i128::from(top);
