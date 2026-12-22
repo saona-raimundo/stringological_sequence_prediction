@@ -273,6 +273,7 @@ src/noise.rs           the vote over beliefs, which makes a predictor tolerate n
 src/lz77.rs            LZ77 factorization (test oracle)
 src/bwt.rs             brute-force BWT (test oracle)
 src/seq.rs             exact sequence generators
+src/rng.rs             a small deterministic random generator, for tests and controls
 src/bin/lzp_report.rs      the experiments on LZP and LZM
 src/bin/digits_report.rs   the experiments on TP, P³, BM and the vote
 src/bin/acp_report.rs      the experiments on ACP
@@ -389,9 +390,9 @@ What running them shows:
 6. **Towards forecasting benchmarks**: real values. Cut into symbols, a
    noisy real-valued series has most of its symbols moved to a neighbouring
    one, which is not a few wrong symbols and needs a notion of *near* that
-   nothing here has. Then multi-step forecasts, by rolling a clone of the
-   predictor forward (the predictors are `Clone` and their state is small),
-   and probabilities, for which the weights of the votes are candidates.
+   nothing here has. Multi-step forecasts are made by feeding a predictor its
+   own guesses, as the harness's `rollout` command does; probabilities are
+   not, and the weights of the votes are candidates for them.
    The comparisons with TimesFM and Chronos (BENCHMARKS.md §5.7 and
    NOISE.md §4.2) say where the distance is. Without noise, and with 1% of
    the symbols changed, the vote that reads the whole past is well ahead

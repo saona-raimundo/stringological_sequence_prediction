@@ -692,8 +692,9 @@ In short:
 * **Against algorithms with a class of their own**, at 4 096 symbols: told
   the base, RPNI (automata learning) needs 4 mistakes on Thue-Morse, where TP
   needs 24 and the vote 56, and is lost on mixed radices and on the Fibonacci
-  word; Berlekamp-Massey needs 5 on any shift register, where every
-  predictor of this crate is at chance.
+  word; Berlekamp-Massey needs 5 on any shift register, and on the long ones
+  nothing else here predicts anything. The crate's own BM, added after this
+  comparison, is the same algorithm, online.
 * **Real, highly repetitive data**: on the Fibonacci word of the Pizza&Chili
   corpus, 268 million symbols, LZM makes 366 mistakes; on 93 MB of versions
   of a Wikipedia article it is wrong once in 850 bytes. On the releases of
