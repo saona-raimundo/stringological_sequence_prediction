@@ -48,7 +48,7 @@ struct Undo {
 /// With `r` runs and `K` intervals, an update takes `O(K log r)` time, and a
 /// count of the votes for every interval: by visiting its runs when they are
 /// few, and otherwise by two rank queries for each symbol. `K` is at most the
-/// number of mistakes; in practice it is small (`README.md`). With
+/// number of mistakes; in practice it is small (`CLAIMS.md`). With
 /// [`Starts::Always`] it can grow like `n`, on a periodic sequence.
 ///
 /// ```

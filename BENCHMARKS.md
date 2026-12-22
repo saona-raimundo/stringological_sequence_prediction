@@ -423,7 +423,7 @@ The sequences with 2 to 4 values, by what their name says they are: mean error r
 
 ### 4.6 The crate's sequences against the compressors
 
-The sequences of the first table of the [README](README.md), 65 536 symbols
+The sequences of the first table of [CLAIMS.md](CLAIMS.md), 65 536 symbols
 each (4 096 random bits). Mistakes for LZP, P³, their vote and the back-off
 yardstick (best order up to 16); then sizes in bytes: the codes induced by
 the vote and by the yardstick, and the compressors, which are given one
@@ -620,7 +620,7 @@ and 64, and of the binary CTW at depths 16, 64 and 256.
   order 5 and 57 s at order 64, the binary CTW 2 s at depth 16 and 43 s at
   depth 256, DeepMind's CTW (pure Python) 5 minutes at depth 64. The vote
   takes 8 to 15 µs per symbol where P³ fits, about a second per sequence
-  ([README](README.md)).
+  ([CLAIMS.md](CLAIMS.md)).
 
 ### 5.3 The six predictors of the JAIR study, 8 192 symbols
 

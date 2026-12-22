@@ -91,8 +91,8 @@ predictor has seen.
 **The sequences.** Three that are automatic in base 2 (Thue-Morse,
 Rudin-Shapiro, period-doubling), two morphic ones (the Fibonacci word, and
 the Tribonacci word over three symbols), two periodic ones (period 7, and
-period 100 over five symbols), and the irregular mixed-radix sequence of the
-[README](README.md), which P³ predicts and LZP does not.
+period 100 over five symbols), and the irregular mixed-radix sequence of
+[CLAIMS.md](CLAIMS.md), which P³ predicts and LZP does not.
 
 ### What noise does to the predictors
 
@@ -355,7 +355,7 @@ sequences of the first table (the mixed-radix sequence joined them late, in
 the place of one that turned out to be constant). These nine had no part in
 it: the paperfolding sequence, the Cantor word and the sum of digits in
 base 6 (automatic), the Chacon word, two Sturmian words, the word `u` of
-Kosoy II, Example D.1, the quadratic-growth word of the README, and a
+Kosoy II, Example D.1, the quadratic-growth word of CLAIMS.md, and a
 period of 31 over three symbols.
 
 The table above, for nine sequences that were not looked at while the rule of `strpred::noise` and its parameters were chosen. `k` symbols of 16384 are changed, and `m` is the number of mistakes of LZP on the sequence without its noise: the hypothesis that believes that sequence disagrees `m + k` times. The certificate is the bound of Theorem 2 for the run at width 16, `cost / λ` for the cheapest hypothesis that is left; the last column is the bound of Corollary 1, `(2 M + 2) / λ` for the `M` mistakes of LZP. Both are asserted, at every width.
@@ -407,7 +407,7 @@ The table above, for nine sequences that were not looked at while the rule of `s
   in all, where LZP is at 2.9 and 2.5; on single sequences, between 1.01
   and 1.88 times, and less than once on the quadratic-growth word. Without
   that word the totals are 1.26 and 1.41 times `m + k`.
-* **The quadratic-growth word** is the sequence of the README on which the
+* **The quadratic-growth word** is the sequence of CLAIMS.md on which the
   Lempel-Ziv bound is weak: `z = Θ(√n)`, and LZP makes 537 mistakes on it.
   The vote over its beliefs makes 205 without any noise, and with 5% of the
   symbols changed fewer mistakes (1 028) than LZP does (1 362).
@@ -632,7 +632,7 @@ Microseconds per symbol on 16384 symbols, one run at a time. A round of the tole
 
 ### 3.8 ACP as the base
 
-ACP (README, "The claims") votes over copies along arithmetic progressions. It
+ACP (CLAIMS.md, "The claims") votes over copies along arithmetic progressions. It
 learns the sequences of LZP, of TP and of P³ without being told anything, with
 fewer mistakes than LZP on most of them. `Tolerant` takes it as a base like any
 other: 16 copies of ACP, each with its own history and its own 323 pairs of
@@ -882,7 +882,7 @@ steps that ACP alone did not drop.
 ### 4.1 PPM, CTW and LZ78
 
 [BENCHMARKS.md](BENCHMARKS.md) §5 runs the earlier approaches, in the
-implementations of their authors, on the sequences of the README. Here they
+implementations of their authors, on the sequences of CLAIMS.md. Here they
 are run on the eight sequences of §1 and on two shift registers, with the
 same changed symbols: PPM-C and binary CTW from the Java code of Begleiter,
 El-Yaniv and Yona (JAIR 2004) and the LZ78 sequential probability assignment
@@ -1021,7 +1021,7 @@ at every rate.)
 
 ### 4.2 Two pretrained forecasting models
 
-[BENCHMARKS.md](BENCHMARKS.md) §5.7 gives the sequences of the README,
+[BENCHMARKS.md](BENCHMARKS.md) §5.7 gives the sequences of CLAIMS.md,
 without noise, to pretrained forecasting models. The symbols are read as
 numbers; a model sees a window of them and forecasts one step; the symbol
 nearest to its median forecast is its guess. Here the two best models of

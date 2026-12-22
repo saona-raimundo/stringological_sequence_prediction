@@ -266,7 +266,7 @@ pub fn default_steps() -> Vec<Steps> {
 ///
 /// The guarantee needs them to start after a mistake. More starts keep the
 /// guarantee, with `n` in the place of `M` in the logarithm, and give more
-/// contexts a say: on text they are worth it (`README.md`).
+/// contexts a say: on text they are worth it (`CLAIMS.md`).
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub enum Starts {
     /// After every mistake.
