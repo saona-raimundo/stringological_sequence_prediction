@@ -1,3 +1,31 @@
+// This file ports to Rust parts of `data/ctw_data_generator.py` and `data/utms.py` of
+// https://github.com/google-deepmind/neural_networks_solomonoff_induction, at commit
+// d938e6343e7780f086df63772dbfcff262a73e4a. Both files carry this notice:
+//
+//     Copyright 2024 DeepMind Technologies Limited
+//
+//     Licensed under the Apache License, Version 2.0 (the "License");
+//     you may not use this file except in compliance with the License.
+//     You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+//     Unless required by applicable law or agreed to in writing, software
+//     distributed under the License is distributed on an "AS IS" BASIS,
+//     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+//     See the License for the specific language governing permissions and
+//     limitations under the License.
+//
+// `ContextTree`, `voms` and `emit` follow the first file; `INSTRUCTIONS`, `Status`, `Run`,
+// `brainphoque`, `random_run` and `utm` the second. They were changed: they are written in Rust
+// and draw their random numbers from `strpred::rng::SplitMix64`; `ContextTree` can also match its
+// leaves against the suffixes of the history, as the paper describes; and `brainphoque` draws the
+// program while it runs it, without the input instruction.
+//
+// Because of these ports, this file is distributed under the Apache License, Version 2.0 only,
+// and not under the other licences that the rest of the repository may be used under. The
+// licence is in LICENSE-APACHE, at the root of the repository.
+
 //! Random sources of sequences, for the comparison with neural sequence
 //! models in the design of Grau-Moya et al., "Learning Universal
 //! Predictors" (ICML 2024). See NEURAL.md.

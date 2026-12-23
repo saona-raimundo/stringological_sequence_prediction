@@ -425,3 +425,8 @@ What running them shows:
 ## Licence
 
 Any of MIT, Apache-2.0, CC0-1.0 or the Unlicense, at your option.
+
+One file is the exception: [`bench/src/sources.rs`](bench/src/sources.rs), part of
+the benchmark harness and not of the crate, ports code of DeepMind
+Technologies Limited that is under Apache-2.0, and is under Apache-2.0 only.
+Its first lines say which code, and how it was changed.
