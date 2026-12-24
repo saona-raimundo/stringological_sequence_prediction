@@ -188,6 +188,11 @@ Release build, one core. Every number was produced by running the predictor
 online from an empty state. All tables, with every prefix length, are in
 [RESULTS.md](RESULTS.md).
 
+The times of LZP, except those in the section on ACP, were measured before
+LZP counted its votes run by run, which makes it several times faster on
+text with the same predictions (the README, "Where the code departs from the
+papers").
+
 ### Which predictor handles what
 
 Mistakes on the first 65 536 symbols (4 096 for the random bits) of twelve

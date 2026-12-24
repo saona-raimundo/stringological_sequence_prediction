@@ -824,8 +824,7 @@ two classes that it predicts and grows with the sequence on the others,
 where its register does. P³ costs 16 µs per symbol on the zipline sequences,
 the class it is made for, and 1.6 milliseconds on shift registers, which it
 does not predict; TP(2) costs 185 µs there. An expert that is losing is the
-one that costs, and the mixture pays for it on every symbol: this is the
-first item of what is next in the [README](README.md#next), and on long
+one that costs, and the mixture pays for it on every symbol: on long
 sequences it decides the time of the five.
 
 ## 6. How it is checked

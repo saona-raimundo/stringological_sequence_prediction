@@ -344,83 +344,22 @@ What running them shows:
   zipline sequence or shift register, the predictors, mixed and untrained,
   lose 91.3 bits per sequence and the network 110.5 after an hour. On that
   paper's own sources the network is ahead.
+* **Where they are weak.** An expert gets slow off its class, and the vote
+  pays for it on every symbol: over LZP and P³ it takes 8 to 15 µs a symbol
+  where P³ is at home, and 444 µs on the first 10⁵ symbols of the Fibonacci
+  word, where P³ loses. ACP takes 1.2 ms a symbol on random bits. Nothing
+  here takes real values: cut into symbols, a noisy series has most of them
+  moved to a neighbouring one, and nothing here knows which symbols are
+  near. And the predictors start from nothing: on the outputs of random
+  programs LZP loses 26.5 of its 41.6 bits on the first 16 symbols
+  ([NEURAL.md](NEURAL.md) §5.3), which a trained network has learned to
+  expect.
 * **How it is checked.** Each predictor is compared with a slow
   implementation of its definition or, for TP and P³, which have none, with
   every statement that the papers prove about their state, re-derived from
   the raw history after every symbol. The bounds are asserted along the runs,
   and the tests catch all 228 one-line bugs that
   `examples/mutation_testing.rs` injects.
-
-## Next
-
-1. **The cost of a losing expert.** The vote runs every expert on every
-   symbol, and P³ is slowest exactly where it loses: on the Fibonacci word
-   its capacity keeps doubling, its tables are recomputed after every change,
-   and it takes about a millisecond per symbol by 10⁵ symbols. Either the
-   divergence tables are maintained incrementally, or P³ gets a cap on its
-   capacity: by Lemma 43 of Kosoy III it never restarts on a program that
-   fits under the cap, so it keeps its guarantee for those and stays cheap
-   on everything else.
-2. **More experts**: TP and P³ over several sets of arities, and HDP (Kosoy
-   I §3) for automata that read the digits from the most significant end
-   (the row `u_8` of the first table of [CLAIMS.md](CLAIMS.md)). The vote
-   pays `log₂ N` for them. Berlekamp-Massey, the candidate that the
-   head-to-head suggested, is in; its relatives for other kinds of equations
-   (recurrences with polynomial coefficients, as the guessers of computer
-   algebra find them) are not.
-3. **Speed of P³** on the sequences it does predict: its vote is recomputed
-   from scratch at every round, in exact arithmetic, although the set of
-   chains changes rarely.
-4. Speed of LZP: queries that do not build root-to-leaf paths, and shared
-   lookups across the symbols of a prediction. Counting votes by scanning the
-   runs of the interval is done: a byte of 301 KB of text takes 7.2 µs instead
-   of 44.1. The times of LZP in the tables of [CLAIMS.md](CLAIMS.md) are from
-   before that, but for those next to ACP.
-5. **Noise inside the predictors.** `Tolerant` handles a few wrong symbols
-   from the outside, for LZP and for short linear recurrences
-   ([NOISE.md](NOISE.md)). Open on that side: a rule for the copies to keep
-   under which the bound in `m + k` survives; what a changed symbol costs
-   when there are many, which is 1.7 mistakes on average at 5% and more
-   than it costs Chronos-2; TP and P³, whose state and time grow with every
-   changed symbol and which would have to forget (on random automata with 5%
-   changed TP, told the base, is ahead of the tolerant ACP as it is, so this
-   is the promising way there); copies that start afresh
-   at later positions, for bases that need a clean stretch to learn;
-   insertions and deletions.
-6. **Towards forecasting benchmarks**: real values. Cut into symbols, a
-   noisy real-valued series has most of its symbols moved to a neighbouring
-   one, which is not a few wrong symbols and needs a notion of *near* that
-   nothing here has. Multi-step forecasts are made by feeding a predictor its
-   own guesses, as the harness's `rollout` command does; probabilities are
-   not, and the weights of the votes are candidates for them.
-   The comparisons with TimesFM and Chronos (BENCHMARKS.md §5.7 and
-   NOISE.md §4.2) say where the distance is. Without noise, and with 1% of
-   the symbols changed, the vote that reads the whole past is well ahead
-   of both. With 5% changed, Chronos-2 with a window of 2 048 symbols is
-   level with it on everything but shift registers. So the distance is in
-   noise at higher rates and in real values on this side, and in memory,
-   cost and guarantees on theirs.
-7. **Against trained networks, at scale** ([NEURAL.md](NEURAL.md) §7): the
-   paper's three sizes of Transformer for its 500 000 steps on the classes,
-   from several seeds, which takes a GPU; the same networks on longer
-   sequences, and an LSTM; then the paper's tasks of the Chomsky hierarchy,
-   and the OEIS. The comparison also shows what is missing on this side: a
-   prior for the start of a sequence, which a trained network has and the
-   predictors do not (about two thirds of what they lose on the outputs of
-   programs is lost on the first 16 symbols), and TP and P³ at a bounded
-   cost on long sequences outside their class (item 1).
-8. **ACP**: steps that grow with the sequence. A pair has nothing to predict
-   before the sequence is longer than its larger step, so a pair that is added
-   then costs nothing until then, and the theorem holds with the number of
-   pairs that were added; what is open is the time. Less time and memory on
-   sequences that it does not understand: random bits cost 1.2 ms a symbol, and
-   with noise the 16 copies of the tolerant one cost 4 to 9 ms. The
-   vote should have it as an expert: on the 36 sequences of 2¹⁴ symbols of
-   `experiments/arithmetic-copying/`, a probe outside this repository, the vote
-   of LZP, P³ and Berlekamp-Massey makes 18 619 mistakes, and 5 660 with ACP as
-   a fourth. On random members of eight classes that had no part in the choice
-   of its steps the means add up to 3 585 without it and 1 074 with it
-   ([NOISE.md](NOISE.md) §3.8, where the vote has the tolerant experts).
 
 ## Licence
 
